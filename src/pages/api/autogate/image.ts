@@ -24,7 +24,8 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
     }
     if (target.origin !== allowed.origin
         || !['http:', 'https:'].includes(target.protocol)
-        || !/^\/web\/image\/\d+$/.test(target.pathname)
+        || !target.pathname.startsWith('/web/image/')
+        || !Number.isSafeInteger(Number(target.pathname.slice('/web/image/'.length)))
         || target.username || target.password) {
         return res.status(400).end();
     }
@@ -34,7 +35,7 @@ export default function handler(req: NextApiRequest, res: NextApiResponse) {
         headers: { Accept: 'image/*' },
     }, (upstream) => {
         const mime = String(upstream.headers['content-type'] || '').split(';')[0].toLowerCase();
-        if (upstream.statusCode !== 200 || !/^image\/(png|jpeg|webp|gif|svg\+xml)$/.test(mime)) {
+        if (upstream.statusCode !== 200 || !['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'image/svg+xml'].includes(mime)) {
             upstream.resume();
             res.status(502).end();
             return;
