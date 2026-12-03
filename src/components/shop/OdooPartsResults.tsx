@@ -40,8 +40,10 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     const [result, setResult] = useState<PartsResult | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
+    const [scanning, setScanning] = useState(false);
+    const [scanNotice, setScanNotice] = useState('');
 
-    useEffect(() => { setPage(1); }, [query, make, model, year, engine]);
+    useEffect(() => { setPage(1); setScanNotice(''); }, [query, make, model, year, engine]);
 
     useEffect(() => {
         let active = true;
@@ -75,7 +77,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
         return [pair?.name_en, pair?.name_ar].some((name) => !!name && equivalents.some((x) => normalized(name) === x));
     };
     const requestedYear = Number(year);
-    const matches = (result?.data || []).filter((part) => {
+    const matchesPart = (part: Part) => {
         const fields = [part.default_code || '', part.name?.name_ar || '', part.name?.name_en || ''];
         if (needle && !fields.some((field) => normalized(String(field)).includes(needle))) return false;
         if (!make) return true;
@@ -90,7 +92,38 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                 && fit.end_year >= requestedYear
             ))
         ));
-    });
+    };
+    const matches = (result?.data || []).filter(matchesPart);
+    const findNextMatchingPage = async () => {
+        if (!result || scanning) return;
+        setScanning(true);
+        setScanNotice('');
+        const lastPage = Math.min(result.total_pages, page + 10);
+        try {
+            for (let nextPage = page + 1; nextPage <= lastPage; nextPage += 1) {
+                const response = await fetch('/api/autogate/parts?page=' + nextPage);
+                if (!response.ok) throw new Error('Backend error');
+                const data: PartsResult = await response.json();
+                if (data.data.some(matchesPart)) {
+                    setPage(nextPage);
+                    setScanNotice(ar
+                        ? 'تم العثور على قطع مطابقة في صفحة لاحقة من Odoo.'
+                        : 'Matching products found on a later Odoo page.');
+                    return;
+                }
+            }
+            setPage(lastPage);
+            setScanNotice(ar
+                ? 'لم توجد مطابقة في الصفحات العشر التالية؛ هذا ليس بحثًا شاملًا في المخزون.'
+                : 'No match in the next ten pages; this is not a full-inventory search.');
+        } catch (_) {
+            setScanNotice(ar
+                ? 'تعذر استكمال فحص صفحات Odoo. حاول مرة أخرى.'
+                : 'Could not continue checking Odoo pages. Please retry.');
+        } finally {
+            setScanning(false);
+        }
+    };
     const money = (price?: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', {
         style: 'currency',
         currency: 'SAR',
@@ -124,7 +157,19 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                     <p>{ar ? 'نتائج مطابقة في هذه الصفحة: ' : 'Matches on this page: '}{matches.length}
                         {' · '}{ar ? 'إجمالي المنتجات المسجلة: ' : 'Reported total products: '}{result.total}
                     </p>
-                    {matches.length === 0 && <p>{ar ? 'لا توجد نتائج مطابقة في الصفحة الحالية.' : 'No matches on this page.'}</p>}
+                    {matches.length === 0 && (
+                        <p role="status">{ar
+                            ? 'لم توجد قطع مطابقة في هذه الصفحة فقط، ولا يعني ذلك عدم توفر قطع للسيارة في مخزون Odoo.'
+                            : 'No matching parts on this page only. This does not mean Odoo has no parts for this vehicle.'}</p>
+                    )}
+                    {scanNotice && <p role="status" className="alert alert-secondary">{scanNotice}</p>}
+                    {matches.length === 0 && result.page < result.total_pages && (
+                        <button type="button" className="btn btn-primary mb-3"
+                            disabled={scanning || loading} onClick={findNextMatchingPage}>
+                            {scanning ? (ar ? 'جارٍ فحص الصفحات التالية...' : 'Checking subsequent pages...')
+                                : (ar ? 'ابحث في الصفحات العشر التالية' : 'Search next ten pages')}
+                        </button>
+                    )}
                     <div className="row">
                         {matches.map((part, i) => (
                             <div className="col-12 col-md-6 col-lg-4 mb-4" key={(part.default_code || 'part') + '-' + i}>
