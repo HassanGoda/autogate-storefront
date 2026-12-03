@@ -5,10 +5,8 @@ import { FormattedMessage } from 'react-intl';
 import { useRouter } from 'next/router';
 // application
 import Decor from '~/components/shared/Decor';
-import url from '~/services/url';
 import VehicleSelect from '~/components/shared/VehicleSelect';
 import { baseUrl } from '~/services/utils';
-import { hrefToRouterArgs } from '~/services/router';
 import { IVehicle } from '~/interfaces/vehicle';
 import { useGarageSetCurrent } from '~/store/garage/garageHooks';
 import SelectedVehicleIdentity from '~/components/shared/SelectedVehicleIdentity';
@@ -26,11 +24,17 @@ function BlockFinder() {
         }
 
         setCurrentVehicle(vehicle);
-        router.push(
-            ...hrefToRouterArgs(url.products({
-                filters: vehicle.fitmentUnverified ? {} : { filter_vehicle: vehicle.id.toString() },
-            })),
-        ).then();
+        // Send selected vehicle details instead of local mock vehicle IDs.
+        // Odoo parts API exposes manufacturer/model/year, not the storefront IDs.
+        router.push({
+            pathname: '/catalog/products',
+            query: {
+                vehicle_make: vehicle.make,
+                vehicle_model: vehicle.model,
+                vehicle_year: String(vehicle.year),
+                vehicle_engine: vehicle.engine,
+            },
+        }).then();
     };
 
     return (
