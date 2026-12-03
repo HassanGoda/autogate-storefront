@@ -5,8 +5,8 @@ interface NamePair { name_ar?: string; name_en?: string; }
 interface Fitment {
     manufacturer?: NamePair;
     vehicle_model?: NamePair;
-    start_year?: number;
-    end_year?: number;
+    start_year?: number | string;
+    end_year?: number | string;
 }
 interface Part {
     name?: NamePair;
@@ -84,10 +84,12 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
             && sameName(fit.vehicle_model, model)
             && (!year || (
                 Number.isInteger(requestedYear)
-                && typeof fit.start_year === 'number'
-                && typeof fit.end_year === 'number'
-                && fit.start_year <= requestedYear
-                && fit.end_year >= requestedYear
+                && Number.isInteger(Number(fit.start_year))
+                && Number.isInteger(Number(fit.end_year))
+                && Number(fit.start_year) >= 1900
+                && Number(fit.end_year) <= 2200
+                && Number(fit.start_year) <= requestedYear
+                && Number(fit.end_year) >= requestedYear
             ))
         ));
     });
@@ -130,7 +132,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                             <div className="col-12 col-md-6 col-lg-4 mb-4" key={(part.default_code || 'part') + '-' + i}>
                                 <div className="card h-100">
                                     {part.image_url && (
-                                        <img src={part.image_url} className="card-img-top"
+                                        <img src={'/api/autogate/image?url=' + encodeURIComponent(part.image_url)} className="card-img-top"
                                             alt={label(part.name)} style={{ height: 180, objectFit: 'contain' }} />
                                     )}
                                     <div className="card-body">
