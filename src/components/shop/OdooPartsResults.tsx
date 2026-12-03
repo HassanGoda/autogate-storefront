@@ -26,7 +26,14 @@ interface PartsResult {
 const normalized = (value: string) => value.normalize('NFKC').toLowerCase().trim()
     .replace(/[أإآٱ]/g, 'ا').replace(/[ً-ْـ]/g, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 
-export default function OdooPartsResults({ query }: { query: string }) {
+interface SearchProps {
+    query: string;
+    make?: string;
+    model?: string;
+    year?: string;
+    engine?: string;
+}
+export default function OdooPartsResults({ query, make = '', model = '', year = '', engine = '' }: SearchProps) {
     const router = useRouter();
     const ar = router.locale === 'ar';
     const [page, setPage] = useState(1);
@@ -34,7 +41,7 @@ export default function OdooPartsResults({ query }: { query: string }) {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
 
-    useEffect(() => { setPage(1); }, [query]);
+    useEffect(() => { setPage(1); }, [query, make, model, year, engine]);
 
     useEffect(() => {
         let active = true;
@@ -53,13 +60,31 @@ export default function OdooPartsResults({ query }: { query: string }) {
             .catch(() => { if (active) setError(true); })
             .finally(() => { if (active) setLoading(false); });
         return () => { active = false; controller.abort(); };
-    }, [page, query]);
+    }, [page, query, make, model, year, engine]);
 
     const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const needle = normalized(query);
+    const sameName = (pair: NamePair | undefined, selection: string) => {
+        if (!selection) return true;
+        const requested = normalized(selection);
+        return [pair?.name_en, pair?.name_ar].some((name) => !!name && normalized(name) === requested);
+    };
+    const requestedYear = Number(year);
     const matches = (result?.data || []).filter((part) => {
         const fields = [part.default_code || '', part.name?.name_ar || '', part.name?.name_en || ''];
-        return fields.some((field) => normalized(String(field)).includes(needle));
+        if (needle && !fields.some((field) => normalized(String(field)).includes(needle))) return false;
+        if (!make) return true;
+        return (part.part_model || []).some((fit) => (
+            sameName(fit.manufacturer, make)
+            && sameName(fit.vehicle_model, model)
+            && (!year || (
+                Number.isInteger(requestedYear)
+                && typeof fit.start_year === 'number'
+                && typeof fit.end_year === 'number'
+                && fit.start_year <= requestedYear
+                && fit.end_year >= requestedYear
+            ))
+        ));
     });
     const money = (price?: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', {
         style: 'currency',
@@ -69,12 +94,22 @@ export default function OdooPartsResults({ query }: { query: string }) {
     return (
         <div className="container py-4" dir={ar ? 'rtl' : 'ltr'}>
             <h2>{ar ? 'نتائج البحث من مخزون AutoGate' : 'AutoGate backend search results'}</h2>
-            <p className="text-muted">{ar ? 'البحث عن: ' : 'Searching for: '}<strong>{query}</strong></p>
+            <p className="text-muted">
+                {ar ? 'معايير البحث: ' : 'Search criteria: '}
+                <strong>{[query, make, model, year, engine].filter(Boolean).join(' / ')}</strong>
+            </p>
             <p className="alert alert-info" role="status">
                 {ar
                     ? 'يبحث النظام حاليًا ضمن منتجات الصفحة المحمّلة من Odoo فقط. ابحث في الصفحات التالية للمزيد من النتائج؛ البحث الشامل يحتاج دعم التصفية في API.'
                     : 'Search currently matches products on the loaded Odoo page only. Check subsequent pages for more matches; full-catalog search needs backend filtering.'}
             </p>
+            {!!engine && (
+                <p className="alert alert-warning" role="status">
+                    {ar
+                        ? 'بيانات API الحالية لا تحتوي على حقل المحرك، لذلك لا يمكن تأكيد التوافق مع المحرك المختار.'
+                        : 'The current API response has no engine field, so compatibility with the selected engine cannot be confirmed.'}
+                </p>
+            )}
             {loading && <p role="status">{ar ? 'جارٍ تحميل القطع من الباك إند...' : 'Loading products from backend...'}</p>}
             {error && <p role="alert" className="alert alert-danger">
                 {ar ? 'تعذر الاتصال بخدمة قطع الغيار. يرجى المحاولة لاحقًا.' : 'Parts service is unavailable. Please try again later.'}
