@@ -54,7 +54,12 @@ export function getModels(year: number, make: string): Promise<string[]> {
     // Odoo-exported models have no year restriction; show them as search
     // choices rather than falsely claiming year-specific availability.
     odooModels.filter((v) => sameMake(v.make, make))
-        .forEach((v) => names.add(v.model.trim()));
+        .forEach((v) => {
+            // Some Odoo-export rows contain only a brand and no model.
+            if (typeof v.model === 'string' && v.model.trim()) {
+                names.add(v.model.trim());
+            }
+        });
     return Promise.resolve(Array.from(names).sort((a, b) => a.localeCompare(b)));
 }
 
