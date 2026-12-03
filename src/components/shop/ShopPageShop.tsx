@@ -42,12 +42,13 @@ function ShopPageShop(props: Props) {
     const intl = useIntl();
     const router = useRouter();
     const term = router.query.filter_query;
+    const make = router.query.vehicle_make;
     const isVin = typeof term === 'string' && /^[A-HJ-NPR-Z0-9]{17}$/i.test(term.trim());
     const shopState = useShop();
 
     // Replace current url.
     useEffect(() => {
-        if (!shopState.init) {
+        if (!shopState.init || typeof router.query.filter_query === 'string' || typeof router.query.vehicle_make === 'string') {
             return;
         }
 
@@ -84,8 +85,14 @@ function ShopPageShop(props: Props) {
     }, [intl, shopState.category]);
 
     // Search results come exclusively from Odoo; never mix mock inventory with live results.
-    if (typeof term === 'string' && term.trim()) {
-        return <OdooPartsResults query={term.trim()} />;
+    if ((typeof term === 'string' && term.trim()) || (typeof make === 'string' && make.trim())) {
+        return <OdooPartsResults
+            query={typeof term === 'string' ? term.trim() : ''}
+            make={typeof make === 'string' ? make : ''}
+            model={typeof router.query.vehicle_model === 'string' ? router.query.vehicle_model : ''}
+            year={typeof router.query.vehicle_year === 'string' ? router.query.vehicle_year : ''}
+            engine={typeof router.query.vehicle_engine === 'string' ? router.query.vehicle_engine : ''}
+        />;
     }
 
     if (shopState.categoryIsLoading || (shopState.productsListIsLoading && !shopState.productsList)) {
