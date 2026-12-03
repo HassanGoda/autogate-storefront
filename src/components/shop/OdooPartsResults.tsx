@@ -84,8 +84,10 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
             && sameName(fit.vehicle_model, model)
             && (!year || (
                 Number.isInteger(requestedYear)
-                && /^\\d{4}$/.test(String(fit.start_year || ''))
-                && /^\\d{4}$/.test(String(fit.end_year || ''))
+                && Number.isInteger(Number(fit.start_year))
+                && Number.isInteger(Number(fit.end_year))
+                && Number(fit.start_year) >= 1900
+                && Number(fit.end_year) <= 2200
                 && Number(fit.start_year) <= requestedYear
                 && Number(fit.end_year) >= requestedYear
             ))
