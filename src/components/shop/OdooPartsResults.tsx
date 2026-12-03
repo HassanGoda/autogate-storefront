@@ -64,10 +64,15 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
 
     const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const needle = normalized(query);
-    const sameName = (pair: NamePair | undefined, selection: string) => {
+    const makeAliases: Record<string, string[]> = {
+        bmw: ['bmw'], mg: ['mg'], 'mercedes benz': ['mercedes', 'mercedes-benz'],
+        'link & co': ['lynk & co', 'lynk co'],
+    };
+    const sameName = (pair: NamePair | undefined, selection: string, manufacturer = false) => {
         if (!selection) return true;
         const requested = normalized(selection);
-        return [pair?.name_en, pair?.name_ar].some((name) => !!name && normalized(name) === requested);
+        const equivalents = manufacturer ? [requested, ...(makeAliases[requested] || [])] : [requested];
+        return [pair?.name_en, pair?.name_ar].some((name) => !!name && equivalents.some((x) => normalized(name) === x));
     };
     const requestedYear = Number(year);
     const matches = (result?.data || []).filter((part) => {
@@ -75,7 +80,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
         if (needle && !fields.some((field) => normalized(String(field)).includes(needle))) return false;
         if (!make) return true;
         return (part.part_model || []).some((fit) => (
-            sameName(fit.manufacturer, make)
+            sameName(fit.manufacturer, make, true)
             && sameName(fit.vehicle_model, model)
             && (!year || (
                 Number.isInteger(requestedYear)
