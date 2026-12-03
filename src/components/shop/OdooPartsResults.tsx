@@ -1,0 +1,130 @@
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
+
+interface NamePair { name_ar?: string; name_en?: string; }
+interface Fitment {
+    manufacturer?: NamePair;
+    vehicle_model?: NamePair;
+    start_year?: number;
+    end_year?: number;
+}
+interface Part {
+    name?: NamePair;
+    default_code?: string | false;
+    list_price?: number;
+    part_model?: Fitment[];
+    image_url?: string | false;
+}
+interface PartsResult {
+    page: number;
+    page_size: number;
+    total: number;
+    total_pages: number;
+    data: Part[];
+}
+
+const normalized = (value: string) => value.normalize('NFKC').toLowerCase().trim()
+    .replace(/[أإآٱ]/g, 'ا').replace(/[ً-ْـ]/g, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+
+export default function OdooPartsResults({ query }: { query: string }) {
+    const router = useRouter();
+    const ar = router.locale === 'ar';
+    const [page, setPage] = useState(1);
+    const [result, setResult] = useState<PartsResult | null>(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(false);
+
+    useEffect(() => { setPage(1); }, [query]);
+
+    useEffect(() => {
+        let active = true;
+        const controller = new AbortController();
+        setLoading(true);
+        setError(false);
+        setResult(null);
+        fetch('/api/autogate/parts?page=' + page, { signal: controller.signal })
+            .then((response) => {
+                if (!response.ok) throw new Error('API error');
+                return response.json();
+            })
+            .then((data: PartsResult) => {
+                if (active) setResult(data);
+            })
+            .catch(() => { if (active) setError(true); })
+            .finally(() => { if (active) setLoading(false); });
+        return () => { active = false; controller.abort(); };
+    }, [page, query]);
+
+    const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
+    const needle = normalized(query);
+    const matches = (result?.data || []).filter((part) => {
+        const fields = [part.default_code || '', part.name?.name_ar || '', part.name?.name_en || ''];
+        return fields.some((field) => normalized(String(field)).includes(needle));
+    });
+    const money = (price?: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', {
+        style: 'currency',
+        currency: 'SAR',
+    }).format(Number(price || 0));
+
+    return (
+        <div className="container py-4" dir={ar ? 'rtl' : 'ltr'}>
+            <h2>{ar ? 'نتائج البحث من مخزون AutoGate' : 'AutoGate backend search results'}</h2>
+            <p className="text-muted">{ar ? 'البحث عن: ' : 'Searching for: '}<strong>{query}</strong></p>
+            <p className="alert alert-info" role="status">
+                {ar
+                    ? 'يبحث النظام حاليًا ضمن منتجات الصفحة المحمّلة من Odoo فقط. ابحث في الصفحات التالية للمزيد من النتائج؛ البحث الشامل يحتاج دعم التصفية في API.'
+                    : 'Search currently matches products on the loaded Odoo page only. Check subsequent pages for more matches; full-catalog search needs backend filtering.'}
+            </p>
+            {loading && <p role="status">{ar ? 'جارٍ تحميل القطع من الباك إند...' : 'Loading products from backend...'}</p>}
+            {error && <p role="alert" className="alert alert-danger">
+                {ar ? 'تعذر الاتصال بخدمة قطع الغيار. يرجى المحاولة لاحقًا.' : 'Parts service is unavailable. Please try again later.'}
+            </p>}
+            {!loading && !error && result && (
+                <React.Fragment>
+                    <p>{ar ? 'نتائج مطابقة في هذه الصفحة: ' : 'Matches on this page: '}{matches.length}
+                        {' · '}{ar ? 'إجمالي المنتجات المسجلة: ' : 'Reported total products: '}{result.total}
+                    </p>
+                    {matches.length === 0 && <p>{ar ? 'لا توجد نتائج مطابقة في الصفحة الحالية.' : 'No matches on this page.'}</p>}
+                    <div className="row">
+                        {matches.map((part, i) => (
+                            <div className="col-12 col-md-6 col-lg-4 mb-4" key={(part.default_code || 'part') + '-' + i}>
+                                <div className="card h-100">
+                                    {part.image_url && (
+                                        <img src={part.image_url} className="card-img-top"
+                                            alt={label(part.name)} style={{ height: 180, objectFit: 'contain' }} />
+                                    )}
+                                    <div className="card-body">
+                                        <h5 className="card-title">{label(part.name)}</h5>
+                                        <p className="mb-2">{ar ? 'رقم القطعة: ' : 'Part number: '}{part.default_code || '—'}</p>
+                                        <strong>{money(part.list_price)}</strong>
+                                        <div className="mt-2">
+                                            <small>{ar ? 'السيارات المسجلة: ' : 'Listed vehicle applications: '}</small>
+                                            {(part.part_model || []).map((fit, j) => (
+                                                <div key={j} className="small text-muted">
+                                                    {[label(fit.manufacturer), label(fit.vehicle_model),
+                                                        fit.start_year && fit.end_year
+                                                            ? fit.start_year + '–' + fit.end_year : ''].filter(Boolean).join(' ')}
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="d-flex align-items-center justify-content-center my-4" style={{ gap: 16 }}>
+                        <button type="button" className="btn btn-secondary"
+                            disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                            {ar ? 'السابق' : 'Previous'}
+                        </button>
+                        <span>{ar ? 'صفحة' : 'Page'} {result.page} / {result.total_pages}</span>
+                        <button type="button" className="btn btn-primary"
+                            disabled={page >= result.total_pages} onClick={() => setPage(page + 1)}>
+                            {ar ? 'التالي' : 'Next'}
+                        </button>
+                    </div>
+                </React.Fragment>
+            )}
+        </div>
+    );
+}
