@@ -9,6 +9,7 @@ import { useRouter } from 'next/router';
 import BlockHeader from '~/components/blocks/BlockHeader';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import ProductsView from '~/components/shop/ProductsView';
+import OdooPartsResults from '~/components/shop/OdooPartsResults';
 import ShopSidebar from '~/components/shop/ShopSidebar';
 import url from '~/services/url';
 import { getCategoryParents } from '~/services/utils';
@@ -81,6 +82,11 @@ function ShopPageShop(props: Props) {
 
         return <BlockHeader pageTitle={pageTitle} breadcrumb={breadcrumb} />;
     }, [intl, shopState.category]);
+
+    // Search results come exclusively from Odoo; never mix mock inventory with live results.
+    if (typeof term === 'string' && term.trim()) {
+        return <OdooPartsResults query={term.trim()} />;
+    }
 
     if (shopState.categoryIsLoading || (shopState.productsListIsLoading && !shopState.productsList)) {
         return null;
