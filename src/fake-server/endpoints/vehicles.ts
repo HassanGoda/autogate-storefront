@@ -3,6 +3,7 @@ import { clone, delayResponse, error } from '~/fake-server/utils';
 import { IVehicle } from '~/interfaces/vehicle';
 import { userVehicles, vehicles } from '~/fake-server/database/vehicles';
 import odooModels from '~/data/autogate-vehicles.json';
+import brandDirectory from '~/data/autogate-car-brands.json';
 
 export function getYears(): Promise<number[]> {
     return Promise.resolve(Array.from({ length: 20 }, (_, index) => 2027 - index));
@@ -15,6 +16,7 @@ const brandAliases: Record<string, string> = {
     bmw: 'BMW',
     mg: 'MG',
     mercedes: 'Mercedes Benz',
+    'mercedes-benz': 'Mercedes Benz',
     'mercedes benz': 'Mercedes Benz',
     'link & co': 'LInk & Co',
 };
@@ -23,6 +25,7 @@ const sameMake = (a: string, b: string) => canonical(a).toLowerCase() === canoni
 const displayMakes = Array.from(new Set([
     ...vehicles.map((v) => canonical(v.make)),
     ...odooModels.map((v) => canonical(v.make)),
+    ...brandDirectory.map((v) => canonical(v.name)),
 ])).sort((a, b) => a.localeCompare(b));
 
 function placeholderVehicle(year: number, make: string, model: string): IVehicle {
@@ -60,6 +63,11 @@ export function getModels(year: number, make: string): Promise<string[]> {
                 names.add(v.model.trim());
             }
         });
+    // A brand without a record for the selected year can still be selected:
+    // offer known catalogue models as unverified candidates, never claim fitment.
+    if (!names.size) {
+        vehicles.filter((v) => sameMake(v.make, make)).forEach((v) => names.add(v.model));
+    }
     return Promise.resolve(Array.from(names).sort((a, b) => a.localeCompare(b)));
 }
 
