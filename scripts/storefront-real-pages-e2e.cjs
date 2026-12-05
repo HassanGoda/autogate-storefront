@@ -32,7 +32,21 @@ async function test(locale, market, city, payment, isMobile) {
         await page.waitForURL(/cart\/checkout(\?|$)/);
         await page.locator('#store-checkout-city').selectOption(city);
         await page.locator('#store-checkout-payment').selectOption(payment);
-        await page.locator('input[type="checkbox"]').last().check();
+        if (market === 'SA') {
+            // Saudi sales: reject cash-on-delivery, installments and partial/no payment.
+            const values = await page.locator('#store-checkout-payment option').evaluateAll(
+                opts => opts.map(x => x.value.toLowerCase()),
+            );
+            assert(!values.includes('cod') && !values.includes('cash') && !values.includes('tabby') && !values.includes('tamara'));
+            await page.locator('input[type="checkbox"]').last().check();
+            assert(await page.locator('#store-checkout-place').isDisabled(), 'Order must be blocked before full online payment');
+            await page.locator('#store-checkout-simulate-full-payment').click();
+            assert(await page.locator('#store-checkout-place').isDisabled(), 'Consent must be reconfirmed after payment choice/confirmation');
+            await page.locator('input[type="checkbox"]').last().check();
+            assert(await page.locator('#store-checkout-place').isEnabled(), 'Full-payment simulation should unlock checkout');
+        } else {
+            await page.locator('input[type="checkbox"]').last().check();
+        }
         await page.locator('#store-checkout-place').click();
         await page.waitForURL(/cart\/checkout\/DEMO-STORE-AUDI-0000212/);
         await page.getByText('DEMO-STORE-AUDI-0000212').first().waitFor();
