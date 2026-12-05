@@ -103,6 +103,13 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     return (
         <div className="container py-4" dir={ar ? 'rtl' : 'ltr'}>
             <h2>{ar ? 'نتائج البحث من مخزون AutoGate' : 'AutoGate backend search results'}</h2>
+            <div className="alert alert-info">
+                <strong>{ar ? 'جرّب رحلة شراء كاملة دون دفع فعلي:' : 'Try a full checkout journey without a real payment:'}</strong>
+                {' '}
+                <a href="/cart?demo=audi-brakes" className="btn btn-sm btn-primary">
+                    {ar ? 'تجربة شراء فرامل Audi A8 حتى التسليم' : 'Demo Audi A8 brake purchase to delivery'}
+                </a>
+            </div>
             <p className="text-muted">
                 {ar ? 'معايير البحث: ' : 'Search criteria: '}
                 <strong>{[query, make, model, year, engine].filter(Boolean).join(' / ')}</strong>
