@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import AppLink from '~/components/shared/AppLink';
 import MarketSelector from '~/components/shop/MarketSelector';
+import PaymentTestSelector from '~/components/shop/PaymentTestSelector';
 import { AutoGateMarket, gatewaySuggestions, paymentSuggestions, getAutoGateMarket, MARKET_CHANGED } from '~/services/commerce/market';
 import {
     OdooReviewItem, readOdooReview, REVIEW_CHANGED,
@@ -79,6 +80,7 @@ export default function OdooReviewCart() {
                 {ar ? 'لا يتم حجز المخزون ولا تسجيل أي طلب في Odoo. هذا الرقم ليس عرض سعر نهائيًا.'
                     : 'No stock is reserved and no order is created in Odoo. This is not a final quotation.'}
             </p>
+            <PaymentTestSelector market={market} />
             <div className="row my-3">
                 <div className="col-md-6 mb-3">
                     <h3 className="h6">{ar ? 'طرق الدفع المحلية المرشحة' : 'Candidate local payment methods'}</h3>
