@@ -4,9 +4,13 @@ import AppLink from '~/components/shared/AppLink';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import PageTitle from '~/components/shared/PageTitle';
 import CommerceJourney from '~/components/shop/CommerceJourney';
+import AudiBrakesDemo from '~/components/shop/AudiBrakesDemo';
+import { useRouter } from 'next/router';
 
 export default function TrackOrderPage() {
     const intl = useIntl();
+    const router = useRouter();
+    if (router.isReady && router.query.demo === 'audi-brakes') return <AudiBrakesDemo mode="tracking" />;
     const ar = intl.locale === 'ar';
     return (
         <React.Fragment>
