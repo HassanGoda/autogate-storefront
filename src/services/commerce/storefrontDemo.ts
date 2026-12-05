@@ -2,6 +2,24 @@
 // No real registration, Odoo order, payment, inventory reservation, shipping or legal invoice.
 export const STORE_DEMO_KEY = 'autogate-store-purchase-demo-v1';
 export const STORE_DEMO_CHANGED = 'autogate-store-demo-changed';
+const TEST_ACCESS_KEY = 'autogate-hassan-demo-active-v1';
+// Explicit temporary test route; this is NOT a credential or authentication control.
+export const HASSAN_DEMO_ENTRY = '/account/login?hassan-demo=1';
+export function isHassanDemoActive(): boolean {
+    if (typeof window === 'undefined') return false;
+    try { return window.sessionStorage.getItem(TEST_ACCESS_KEY) === '1'; }
+    catch (_) { return false; }
+}
+export function activateHassanDemo(): void {
+    if (typeof window === 'undefined') return;
+    try { window.sessionStorage.setItem(TEST_ACCESS_KEY, '1'); } catch (_) { /* No persistence */ }
+    window.dispatchEvent(new Event(STORE_DEMO_CHANGED));
+}
+export function deactivateHassanDemo(): void {
+    if (typeof window === 'undefined') return;
+    try { window.sessionStorage.removeItem(TEST_ACCESS_KEY); } catch (_) { /* No persistence */ }
+    window.dispatchEvent(new Event(STORE_DEMO_CHANGED));
+}
 export const DEMO_NAME = 'Hassan Goda';
 export const DEMO_EMAIL = 'masrnet2030@gmail.com';
 export const DEMO_SKU = 'DEMO-BRAKE-A8-2023';
@@ -53,6 +71,7 @@ export function writeStoreDemo(value: StoreDemo) {
 export function resetStoreDemo() {
     if (typeof window === 'undefined') return;
     window.sessionStorage.removeItem(STORE_DEMO_KEY);
+    deactivateHassanDemo();
     window.dispatchEvent(new Event(STORE_DEMO_CHANGED));
 }
 export function updateStoreDemo(change: Partial<StoreDemo>) {
