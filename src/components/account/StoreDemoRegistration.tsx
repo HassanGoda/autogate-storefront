@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import StoreDemoApiStep from '~/components/shop/StoreDemoApiStep';
-import { DEMO_EMAIL, DEMO_NAME, demoSearchUrl, readStoreDemo, updateStoreDemo } from '~/services/commerce/storefrontDemo';
+import { DEMO_EMAIL, DEMO_NAME, demoSearchUrl, readStoreDemo, updateStoreDemo, activateHassanDemo } from '~/services/commerce/storefrontDemo';
 
 // Test-only form inside existing /account/login page; no password, SMS or backend request.
 export default function StoreDemoRegistration() {
@@ -14,6 +14,7 @@ export default function StoreDemoRegistration() {
     const [error, setError] = useState(false);
     const [consent, setConsent] = useState(false);
     const [showMarketHandoff, setShowMarketHandoff] = useState(false);
+    useEffect(() => { activateHassanDemo(); }, []);
     return (
         <section className="card mb-4" aria-label={ar ? 'التسجيل التجريبي على الموقع' : 'Storefront test registration'}>
             <div className="card-body">
