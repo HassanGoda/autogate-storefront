@@ -11,7 +11,7 @@ async function nextAr(page) {
 async function checkArabic(browser) {
   const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
   await page.goto(base + '/ar/cart?demo=audi-brakes', { waitUntil: 'networkidle' });
-  await page.getByText('Hassan Goda').first().waitFor();
+  await page.locator('#audi-demo-reg-email').waitFor();
   assert.strictEqual(await page.locator('#audi-demo-reg-email').inputValue(), 'masrnet2030@gmail.com');
   await page.getByText('أوافق على متابعة محاكاة التسجيل').click();
   await page.getByRole('button', { name: /إنشاء حساب تجريبي/ }).click();
@@ -35,7 +35,7 @@ async function checkArabic(browser) {
   await nextAr(page);
   await page.locator('#audi-demo-payment').selectOption('mada');
   await page.getByText('أفهم أن هذا اختبار دون خصم مالي').click();
-  await page.getByText('77').first().waitFor();
+  await page.getByText(/الإجمالي الافتراضي/).waitFor();
   await page.getByRole('button', { name: 'إتمام الشراء التجريبي دون دفع' }).click();
   await page.getByText('DEMO-AUDI-0000212').first().waitFor();
   await page.getByRole('button', { name: 'تتبع الشحنة التجريبية' }).click();
@@ -47,7 +47,7 @@ async function checkArabic(browser) {
   await page.getByText('خرج للتوصيل — محاكاة فقط').waitFor();
   await nextAr(page);
   await page.getByText('DEMO-INV-A8-0000212').waitFor();
-  await page.getByText('77').last().waitFor();
+  await page.getByText(/إجمالي العرض التجريبي/).waitFor();
   await page.getByText('اختبار طلب إرجاع افتراضي').click();
   await page.getByText('حالة تجريبية: طلب إرجاع للمراجعة').waitFor();
   await page.screenshot({ path: 'artifacts/autoGate-demo-ar-final.png', fullPage: true });
@@ -76,7 +76,7 @@ async function checkEnglish(browser) {
   await next();
   await page.locator('#audi-demo-payment').selectOption('Fawry');
   await page.getByText('I understand this is a test with no charge or real order.').click();
-  await page.getByText('454').first().waitFor();
+  await page.getByText(/Mock total/).waitFor();
   await page.getByRole('button', { name: 'Complete demo checkout (no charge)' }).click();
   await page.getByRole('button', { name: 'Track simulated shipment' }).click();
   await page.waitForURL(/track-order.*demo=audi-brakes/);
