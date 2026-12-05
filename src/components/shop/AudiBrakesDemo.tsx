@@ -257,7 +257,7 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                 <strong>{ar ? 'قطعة فرامل افتراضية — رقم 0000212' : 'Illustrative brake part — reference 0000212'}</strong>
                                 <p>{ar ? 'سعر نموذجي افتراضي 50 ر.س؛ لا يُعتبر سعر Odoo معتمدًا ولا تأكيدًا للتوافق.' : 'Illustrative 50 SAR price; not an Odoo quotation or fitment confirmation.'}</p>
                             </div>}
-                            {demo.step === 4 && <div className="form-group">
+                            {demo.step === 3 && <div className="form-group">
                                 <label htmlFor="audi-demo-qty">{ar ? 'الكمية في السلة التجريبية' : 'Demo cart quantity'}</label>
                                 <select id="audi-demo-qty" className="form-control" style={{ maxWidth: 110 }}
                                     value={demo.qty} onChange={(e) => save({ ...demo, qty: Number(e.target.value) })}>
@@ -266,7 +266,7 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                 <p className="mt-2">{ar ? 'إجمالي توضيحي للقطعة قبل الضريبة والشحن: ' : 'Illustrative item subtotal before tax/shipping: '}
                                     {demo.market === 'SA' ? (50 * demo.qty) + ' SAR' : (ar ? 'يلزم سعر EGP معتمد من Odoo' : 'Verified Odoo EGP quote required')}</p>
                             </div>}
-                            {demo.step === 3 && <div className="form-group">
+                            {demo.step === 4 && <div className="form-group">
                                 <label htmlFor="audi-demo-market">{ar ? 'سوق التوصيل التجريبي' : 'Demo delivery market'}</label>
                                 <select id="audi-demo-market" className="form-control" value={demo.market}
                                     onChange={(e) => changeMarket(e.target.value === 'EG' ? 'EG' : 'SA')}>
