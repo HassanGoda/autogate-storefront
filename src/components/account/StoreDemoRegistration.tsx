@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/router';
+import StoreDemoApiStep from '~/components/shop/StoreDemoApiStep';
 import { DEMO_EMAIL, DEMO_NAME, demoSearchUrl, readStoreDemo, updateStoreDemo } from '~/services/commerce/storefrontDemo';
 
 // Test-only form inside existing /account/login page; no password, SMS or backend request.
@@ -12,6 +13,7 @@ export default function StoreDemoRegistration() {
     );
     const [error, setError] = useState(false);
     const [consent, setConsent] = useState(false);
+    const [showMarketHandoff, setShowMarketHandoff] = useState(false);
     return (
         <section className="card mb-4" aria-label={ar ? 'التسجيل التجريبي على الموقع' : 'Storefront test registration'}>
             <div className="card-body">
@@ -60,6 +62,9 @@ export default function StoreDemoRegistration() {
                 </React.Fragment>}
                 {stage === 'done' && <React.Fragment>
                     <p className="alert alert-success">{ar ? 'تم تفعيل هوية حسن جودة التجريبية داخل المتصفح. ابدأ البحث عن الفرامل عبر صفحة الكتالوج الأصلية.' : 'Hassan Goda demo identity active in browser. Continue to the original storefront catalog.'}</p>
+                    <StoreDemoApiStep step={1} completed onContinue={() => setShowMarketHandoff(true)} />
+                    {showMarketHandoff && <StoreDemoApiStep step={2} completed
+                        onContinue={() => router.push(demoSearchUrl)} />}
                     <button type="button" className="btn btn-primary" onClick={() => router.push(demoSearchUrl)}>
                         {ar ? 'البحث عن فرامل Audi A8 2023' : 'Search Audi A8 2023 brake pads'}
                     </button>
