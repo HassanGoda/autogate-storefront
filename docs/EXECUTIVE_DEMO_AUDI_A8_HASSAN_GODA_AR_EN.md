@@ -5,8 +5,8 @@
 
 ## Executive entry / فتح العرض
 Preview branch demo (check build and access permissions first):
-- Arabic: https://autogate-storefront-git-feature-commerce-phase1-c0e097-auto-gate.vercel.app/ar/cart?demo=audi-brakes
-- English: https://autogate-storefront-git-feature-commerce-phase1-c0e097-auto-gate.vercel.app/en/cart?demo=audi-brakes
+- Arabic: https://autogate-storefront-git-feature-commerce-phase-c0e097-auto-gate.vercel.app/ar/cart?demo=audi-brakes
+- English: https://autogate-storefront-git-feature-commerce-phase-c0e097-auto-gate.vercel.app/en/cart?demo=audi-brakes
 
 Alternative: open Cart from deployed preview, then click **Start the full purchase demo / ابدأ تجربة الشراء الكاملة الآن**. The CTA is displayed in the empty-cart state.
 
