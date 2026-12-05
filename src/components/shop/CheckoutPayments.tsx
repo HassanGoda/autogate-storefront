@@ -3,7 +3,7 @@ import { useFormContext } from 'react-hook-form';
 import { useIntl } from 'react-intl';
 import MarketSelector from '~/components/shop/MarketSelector';
 import {
-    AutoGateMarket, currencyForMarket, getAutoGateMarket, paymentSuggestions,
+    AutoGateMarket, currencyForMarket, gatewaySuggestions, getAutoGateMarket, paymentSuggestions,
 } from '~/services/commerce/market';
 
 export default function CheckoutPayments() {
@@ -30,11 +30,21 @@ export default function CheckoutPayments() {
                     ? `السوق: ${market === 'SA' ? 'السعودية' : 'مصر'} · عملة الدفع المطلوبة: ${currency}. الوسائل أدناه خيارات محتملة وليست مفعّلة بعد.`
                     : `Market: ${market === 'SA' ? 'Saudi Arabia' : 'Egypt'} · Requested payment currency: ${currency}. These are candidate methods, not enabled payment options.`}
             </p>
+            <h4 className="h6">{ar ? 'وسائل دفع محلية ودولية مرشحة' : 'Candidate local and international payment methods'}</h4>
             <ul className="list-group mb-3">
                 {paymentSuggestions[market].map((method) => (
                     <li key={method.code} className="list-group-item d-flex align-items-center justify-content-between">
                         <span>{ar ? method.ar : method.en}</span>
                         <span className="text-muted small">{ar ? 'بانتظار التفعيل' : 'Not activated'}</span>
+                    </li>
+                ))}
+            </ul>
+            <h4 className="h6">{ar ? 'شركات بوابات الدفع المقترحة للتكامل' : 'Candidate payment gateway providers'}</h4>
+            <ul className="list-group mb-3">
+                {gatewaySuggestions[market].map((gateway) => (
+                    <li key={gateway.code} className="list-group-item d-flex align-items-center justify-content-between">
+                        <span>{ar ? gateway.ar : gateway.en}</span>
+                        <span className="text-muted small">{ar ? 'يتطلب اتفاقية وربط API' : 'Contract and API required'}</span>
                     </li>
                 ))}
             </ul>
