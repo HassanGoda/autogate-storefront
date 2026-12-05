@@ -150,7 +150,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                                                         partNumber: String(part.default_code),
                                                         nameAr: part.name?.name_ar || '',
                                                         nameEn: part.name?.name_en || '',
-                                                        indicativePrice: part.list_price,
+                                                        indicativePrice: Number(part.list_price),
                                                     });
                                                     setReviewMessage(ok
                                                         ? (ar ? 'أُضيفت القطعة إلى قائمة المراجعة، دون حجز مخزون.' : 'Part added to review list; no stock reserved.')
