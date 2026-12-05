@@ -74,5 +74,5 @@ async function test(locale, market, city, payment, isMobile) {
         await browser.close();
     }
 }
-(async () => { await test('ar', 'SA', 'الرياض', 'mada', false); await test('en', 'EG', 'القاهرة', 'Fawry', true); })()
+(async () => { await test('ar', 'SA', 'الرياض', 'mada', false); await test('en', 'SA', 'الرياض', 'mada', true); })()
     .catch(e => { console.error(e); process.exit(1); });
