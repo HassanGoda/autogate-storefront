@@ -25,19 +25,43 @@ export function setAutoGateMarket(market: AutoGateMarket): void {
     }
     window.dispatchEvent(new Event(MARKET_CHANGED));
 }
-export const paymentSuggestions: Record<AutoGateMarket, { code: string; ar: string; en: string }[]> = {
+export interface MarketOption { code: string; ar: string; en: string; }
+export const gatewaySuggestions: Record<AutoGateMarket, MarketOption[]> = {
+    SA: [
+        { code: 'geidea', ar: 'جيديا Geidea', en: 'Geidea' },
+        { code: 'paymob', ar: 'باي موب Paymob', en: 'Paymob' },
+        { code: 'paytabs', ar: 'بيتابس PayTabs', en: 'PayTabs' },
+        { code: 'tap', ar: 'تاب Tap Payments', en: 'Tap Payments' },
+        { code: 'moyasar', ar: 'ميسر Moyasar', en: 'Moyasar' },
+        { code: 'hyperpay', ar: 'هايبر باي HyperPay', en: 'HyperPay' },
+    ],
+    EG: [
+        { code: 'geidea', ar: 'جيديا Geidea', en: 'Geidea' },
+        { code: 'paymob', ar: 'باي موب Paymob', en: 'Paymob' },
+        { code: 'fawrypay', ar: 'فوري باي FawryPay', en: 'FawryPay' },
+        { code: 'kashier', ar: 'كاشير Kashier', en: 'Kashier' },
+    ],
+};
+// These are prospects for merchant onboarding, NOT active gateway integrations.
+export const paymentSuggestions: Record<AutoGateMarket, MarketOption[]> = {
     SA: [
         { code: 'mada', ar: 'مدى', en: 'mada' },
         { code: 'visa', ar: 'فيزا', en: 'Visa' },
         { code: 'mastercard', ar: 'ماستركارد', en: 'Mastercard' },
-        { code: 'apple-pay', ar: 'Apple Pay', en: 'Apple Pay' },
-        { code: 'stc-pay', ar: 'STC Pay', en: 'STC Pay' },
+        { code: 'apple-pay', ar: 'آبل باي Apple Pay', en: 'Apple Pay' },
+        { code: 'stc-pay', ar: 'إس تي سي باي STC Pay', en: 'STC Pay' },
+        { code: 'tabby', ar: 'تابي (شراء الآن والدفع لاحقًا)', en: 'Tabby (BNPL)' },
+        { code: 'tamara', ar: 'تمارا (شراء الآن والدفع لاحقًا)', en: 'Tamara (BNPL)' },
     ],
     EG: [
-        { code: 'meeza', ar: 'ميزة', en: 'Meeza' },
+        { code: 'meeza', ar: 'ميزة Meeza', en: 'Meeza' },
         { code: 'visa', ar: 'فيزا', en: 'Visa' },
         { code: 'mastercard', ar: 'ماستركارد', en: 'Mastercard' },
-        { code: 'wallets-eg', ar: 'محافظ الهاتف المصرية', en: 'Egyptian mobile wallets' },
-        { code: 'fawry', ar: 'فوري (حسب مزود الدفع)', en: 'Fawry (if enabled by provider)' },
+        { code: 'vodafone-cash', ar: 'فودافون كاش', en: 'Vodafone Cash' },
+        { code: 'orange-cash', ar: 'أورنج كاش', en: 'Orange Cash' },
+        { code: 'etisalat-cash', ar: 'إي آند موني e& money', en: 'e& money' },
+        { code: 'we-pay', ar: 'وي باي WE Pay', en: 'WE Pay' },
+        { code: 'fawry', ar: 'فوري (رقم مرجعي / منافذ)', en: 'Fawry (payment reference / outlets)' },
+        { code: 'valu', ar: 'فاليو valU (تقسيط)', en: 'valU (installments)' },
     ],
 };
