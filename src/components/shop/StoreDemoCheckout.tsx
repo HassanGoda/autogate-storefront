@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import StoreDemoApiStep from '~/components/shop/StoreDemoApiStep';
 import PageTitle from '~/components/shared/PageTitle';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import AppLink from '~/components/shared/AppLink';
@@ -12,6 +13,9 @@ export default function StoreDemoCheckout() {
     const ar = router.locale === 'ar';
     const [data, setData] = useState<StoreDemo | null>(null);
     const [consent, setConsent] = useState(false);
+    const [addressReviewed, setAddressReviewed] = useState(false);
+    const [quoteReviewed, setQuoteReviewed] = useState(false);
+    const [paymentReviewed, setPaymentReviewed] = useState(false);
     useEffect(() => { setData(readStoreDemo()); }, []);
     if (!data) return null;
     const d = data;
@@ -25,7 +29,12 @@ export default function StoreDemoCheckout() {
         setData(next);
         updateStoreDemo(change);
         if (Object.prototype.hasOwnProperty.call(change, 'payment') || Object.prototype.hasOwnProperty.call(change, 'city')
-            || Object.prototype.hasOwnProperty.call(change, 'shipping')) setConsent(false);
+            || Object.prototype.hasOwnProperty.call(change, 'shipping')) {
+                setConsent(false);
+                setAddressReviewed(false);
+                setQuoteReviewed(false);
+                setPaymentReviewed(false);
+            }
     };
     const fullPaid = isSimulatedFullPayment(d);
     const SaudiCheckout = d.market === 'SA';
@@ -72,13 +81,17 @@ export default function StoreDemoCheckout() {
                             <tr><td>{ar ? 'شحن وهمي' : 'Mock delivery'}</td><td>{money(quote.freight, d.market, ar)}</td></tr>
                             <tr><th>{ar ? 'الإجمالي التجريبي' : 'Fictional total'}</th><th>{money(quote.total, d.market, ar)}</th></tr>
                         </tbody></table>
-                        <div className="form-group"><label htmlFor="store-checkout-payment">{ar ? 'طريقة الدفع التجريبية' : 'Demo payment method'}</label>
+                        <StoreDemoApiStep step={6} completed={addressReviewed} disabled={!d.city}
+                            onContinue={() => setAddressReviewed(true)} />
+                        {addressReviewed && <StoreDemoApiStep step={7} completed={quoteReviewed}
+                            onContinue={() => setQuoteReviewed(true)} />}
+                        {quoteReviewed && <div className="form-group"><label htmlFor="store-checkout-payment">{ar ? 'طريقة الدفع التجريبية' : 'Demo payment method'}</label>
                             <select id="store-checkout-payment" className="form-control" value={d.payment}
                                 onChange={e => update({ payment: e.target.value, simulatedPaidAmount: 0 })}>
                                 <option value="">{ar ? 'اختر وسيلة الدفع' : 'Select method'}</option>
                                 {paymentMethods.map(m => <option value={m.value} key={m.value}>{m.label}</option>)}
                             </select></div>
-                        {SaudiCheckout && <div className="border rounded p-3 my-3">
+                        {quoteReviewed && SaudiCheckout && <div className="border rounded p-3 my-3">
                             <h3 className="h6">{ar ? 'سياسة السداد السعودي: 100% إلكتروني مسبقًا' : 'Saudi payment policy: 100% online in advance'}</h3>
                             <p className="small mb-2">{ar
                                 ? 'لا يُسمح بالدفع النقدي عند الاستلام، أو الدفعات الجزئية، أو التقسيط في هذه الرحلة. يجب أن يساوي مبلغ الدفع إجمالي القطع والضريبة والشحن كاملًا.'
@@ -95,12 +108,15 @@ export default function StoreDemoCheckout() {
                                     : (ar ? 'لم تُحاكَ عملية سداد المبلغ كاملًا بعد. لا يمكن تأكيد الطلب.' : 'Full-payment simulation not completed; order confirmation is blocked.')}
                             </p>
                         </div>}
+                        {quoteReviewed && <StoreDemoApiStep step={8} completed={paymentReviewed}
+                            disabled={!d.payment || (SaudiCheckout && !fullPaid)}
+                            onContinue={() => setPaymentReviewed(true)} />}
                         <label className="d-block mb-3">
                             <input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} />{' '}
                             {ar ? 'أفهم أن الطلب والدفع والشحن بيانات تجريبية فقط.' : 'I understand this order and payment are simulation only.'}
                         </label>
                         <button type="button" className="btn btn-primary btn-block" id="store-checkout-place"
-                            disabled={!d.registered || !d.added || !d.city || !d.payment || !consent || (SaudiCheckout && !fullPaid)}
+                            disabled={!d.registered || !d.added || !d.city || !d.payment || !consent || !paymentReviewed || (SaudiCheckout && !fullPaid)}
                             onClick={() => {
                                 if (SaudiCheckout && !isSimulatedFullPayment(readStoreDemo())) return;
                                 updateStoreDemo({ ordered: true, deliveryStep: 0 });
