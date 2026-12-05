@@ -37,6 +37,7 @@ jobs:
             sleep 2
           done
           node scripts/audi-demo-e2e.cjs
+          node scripts/storefront-real-pages-e2e.cjs
       - name: Upload screenshots for executive review
         if: always()
         uses: actions/upload-artifact@v4
