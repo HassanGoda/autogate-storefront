@@ -31,7 +31,7 @@ export default function CommerceJourney({ verifiedStage = null, currentView = 't
     const localIndex = currentView === 'cart' ? 0 : currentView === 'checkout' ? 1 : -1;
     const active = verifiedIndex >= 0 ? verifiedIndex : localIndex;
     const isVerified = verifiedIndex >= 0;
-    const progress = active < 0 ? 0 : Math.round((active / (stages.length - 1)) * 100);
+    const progress = active < 0 ? 0 : Math.round(((active + 1) / stages.length) * 100);
     return (
         <section className="card mb-4" dir={ar ? 'rtl' : 'ltr'}
             aria-label={ar ? 'تقدم رحلة الشراء والشحن' : 'Purchase and shipping progress'}>
