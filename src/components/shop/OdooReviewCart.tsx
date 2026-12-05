@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import AppLink from '~/components/shared/AppLink';
+import MarketSelector from '~/components/shop/MarketSelector';
+import { AutoGateMarket, getAutoGateMarket, MARKET_CHANGED } from '~/services/commerce/market';
 import {
     OdooReviewItem, readOdooReview, REVIEW_CHANGED,
     removeOdooReview, setOdooReviewQuantity,
@@ -10,11 +12,16 @@ export default function OdooReviewCart() {
     const { locale } = useRouter();
     const ar = locale === 'ar';
     const [items, setItems] = useState<OdooReviewItem[]>([]);
+    const [market, setMarket] = useState<AutoGateMarket>('SA');
     useEffect(() => {
         const refresh = () => setItems(readOdooReview());
         refresh();
         window.addEventListener(REVIEW_CHANGED, refresh);
-        return () => window.removeEventListener(REVIEW_CHANGED, refresh);
+        const syncMarket = () => setMarket(getAutoGateMarket());
+        syncMarket();
+        window.addEventListener(MARKET_CHANGED, syncMarket);
+        return () => { window.removeEventListener(REVIEW_CHANGED, refresh);
+            window.removeEventListener(MARKET_CHANGED, syncMarket); };
     }, []);
     if (!items.length) return null;
 
@@ -24,6 +31,7 @@ export default function OdooReviewCart() {
     return (
         <section className="container py-4" dir={ar ? 'rtl' : 'ltr'} aria-label={ar ? 'مراجعة قطع Odoo' : 'Odoo parts review'}>
             <h2>{ar ? 'مراجعة القطع المختارة من Odoo' : 'Review selected Odoo parts'}</h2>
+            <MarketSelector />
             <p role="status" className="alert alert-warning">
                 {ar
                     ? 'هذه قائمة مراجعة وليست طلب شراء. السعر استرشادي، والمخزون غير مؤكد، ولا يمكن الدفع أو إنشاء طلب قبل إكمال ربط Odoo.'
@@ -51,7 +59,7 @@ export default function OdooReviewCart() {
                                         <option key={v} value={v}>{v}</option>)}
                                 </select>
                             </td>
-                            <td>{currency(item.indicativePrice * item.quantity)}</td>
+                            <td>{market === 'SA' ? currency(item.indicativePrice * item.quantity) : (ar ? 'يتطلب سعرًا معتمدًا بالجنيه' : 'EGP quote required')}</td>
                             <td><button type="button" className="btn btn-sm btn-secondary"
                                 onClick={() => removeOdooReview(item.partNumber)}>
                                 {ar ? 'إزالة' : 'Remove'}
@@ -61,8 +69,12 @@ export default function OdooReviewCart() {
                 </table>
             </div>
             <p><strong>{ar ? 'مجموع استرشادي قبل أي شحن أو ضرائب إضافية: ' : 'Indicative subtotal, before shipping or additional tax: '}</strong>
-                {currency(indicative)}
+                {market === 'SA' ? currency(indicative) : (ar ? 'غير متاح حتى تسعير Odoo بالجنيه المصري' : 'Unavailable until Odoo quotes in EGP')}
             </p>
+            {market === 'EG' && <p role="status" className="alert alert-info">
+                {ar ? 'تم اختيار مصر والجنيه المصري. لن نعرض أسعارًا محولة افتراضيًا من الريال؛ يلزم سعر EGP معتمد من Odoo.'
+                    : 'Egypt / EGP selected. We will not fabricate converted SAR prices; an authoritative EGP quote is required.'}
+            </p>}
             <p className="text-muted">
                 {ar ? 'لا يتم حجز المخزون ولا تسجيل أي طلب في Odoo. هذا الرقم ليس عرض سعر نهائيًا.'
                     : 'No stock is reserved and no order is created in Odoo. This is not a final quotation.'}
