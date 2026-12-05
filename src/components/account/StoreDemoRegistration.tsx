@@ -66,9 +66,7 @@ export default function StoreDemoRegistration() {
                     <StoreDemoApiStep step={1} completed onContinue={() => setShowMarketHandoff(true)} />
                     {showMarketHandoff && <StoreDemoApiStep step={2} completed
                         onContinue={() => router.push(demoSearchUrl)} />}
-                    <button type="button" className="btn btn-primary" onClick={() => router.push(demoSearchUrl)}>
-                        {ar ? 'البحث عن فرامل Audi A8 2023' : 'Search Audi A8 2023 brake pads'}
-                    </button>
+
                 </React.Fragment>}
             </div>
         </section>
