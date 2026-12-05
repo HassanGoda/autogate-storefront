@@ -144,7 +144,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                                         <strong>{money(part.list_price)}</strong>
                                         <div className="my-2">
                                             <button type="button" className="btn btn-primary btn-sm"
-                                                disabled={!part.default_code || !Number.isFinite(part.list_price) || part.list_price < 0}
+                                                disabled={!part.default_code || !Number.isFinite(part.list_price) || Number(part.list_price) < 0}
                                                 onClick={() => {
                                                     const ok = addOdooReview({
                                                         partNumber: String(part.default_code),
