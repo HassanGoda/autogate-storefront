@@ -42,6 +42,7 @@ export const gatewaySuggestions: Record<AutoGateMarket, MarketOption[]> = {
         { code: 'kashier', ar: 'كاشير Kashier', en: 'Kashier' },
     ],
 };
+// Saudi checkout policy excludes COD, pay-later plans and partial payments. These remain only proposed online providers.
 // These are prospects for merchant onboarding, NOT active gateway integrations.
 export const paymentSuggestions: Record<AutoGateMarket, MarketOption[]> = {
     SA: [
@@ -50,8 +51,6 @@ export const paymentSuggestions: Record<AutoGateMarket, MarketOption[]> = {
         { code: 'mastercard', ar: 'ماستركارد', en: 'Mastercard' },
         { code: 'apple-pay', ar: 'آبل باي Apple Pay', en: 'Apple Pay' },
         { code: 'stc-pay', ar: 'إس تي سي باي STC Pay', en: 'STC Pay' },
-        { code: 'tabby', ar: 'تابي (شراء الآن والدفع لاحقًا)', en: 'Tabby (BNPL)' },
-        { code: 'tamara', ar: 'تمارا (شراء الآن والدفع لاحقًا)', en: 'Tamara (BNPL)' },
     ],
     EG: [
         { code: 'meeza', ar: 'ميزة Meeza', en: 'Meeza' },
