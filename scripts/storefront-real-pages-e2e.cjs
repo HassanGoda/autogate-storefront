@@ -9,7 +9,7 @@ async function test(locale, market, city, payment, isMobile) {
     const page = await browser.newPage({ viewport: isMobile ? { width: 390, height: 844 } : { width: 1320, height: 900 } });
     try {
         const ar = locale === 'ar';
-        await page.goto(base + '/' + locale + '/account/login', { waitUntil: 'networkidle' });
+        await page.goto(base + '/' + locale + '/account/login?hassan-demo=1', { waitUntil: 'networkidle' });
         await page.locator('#store-demo-name').waitFor();
         assert.strictEqual(await page.locator('#store-demo-name').inputValue(), 'Hassan Goda');
         assert.strictEqual(await page.locator('#store-demo-email').inputValue(), 'masrnet2030@gmail.com');
