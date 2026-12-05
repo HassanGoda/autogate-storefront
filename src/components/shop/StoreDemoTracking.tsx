@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import StoreDemoApiStep from '~/components/shop/StoreDemoApiStep';
 import PageTitle from '~/components/shared/PageTitle';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import { DEMO_INVOICE, DEMO_NAME, DEMO_ORDER, DEMO_TRACKING, StoreDemo,
@@ -10,6 +11,8 @@ export default function StoreDemoTracking() {
     const ar = router.locale === 'ar';
     const [d, setD] = useState<StoreDemo | null>(null);
     const [returned, setReturned] = useState(false);
+    const [stepReviewed, setStepReviewed] = useState(false);
+    const [receiptReviewed, setReceiptReviewed] = useState(false);
     useEffect(() => { setD(readStoreDemo()); }, []);
     if (!d) return null;
     const milestones = ar
@@ -17,6 +20,7 @@ export default function StoreDemoTracking() {
         : ['Simulated order confirmed', 'Fictional stock reservation and picking', 'Fictional shipment and tracking created', 'Out for delivery — simulated', 'Delivered — simulated'];
     const next = () => {
         const deliveryStep = Math.min(4, d.deliveryStep + 1);
+        setStepReviewed(false);
         updateStoreDemo({ deliveryStep });
         setD({ ...d, deliveryStep });
     };
@@ -37,10 +41,16 @@ export default function StoreDemoTracking() {
                     className={index <= d.deliveryStep ? 'font-weight-bold mb-2' : 'text-muted mb-2'}>
                     {label} {index <= d.deliveryStep ? '✓' : ''}
                 </li>)}</ol>
-                {d.deliveryStep < 4 && <button type="button" className="btn btn-primary" id="store-tracking-next" onClick={next}>
-                    {ar ? 'عرض مرحلة الشحن التالية (تجريبي)' : 'Show next simulated shipping milestone'}
-                </button>}
-                {d.deliveryStep === 4 && <section className="border rounded p-3 mt-3">
+                {d.deliveryStep < 4 && <React.Fragment>
+                    <StoreDemoApiStep step={d.deliveryStep < 2 ? 10 : 11} completed={stepReviewed}
+                        onContinue={() => setStepReviewed(true)} />
+                    {stepReviewed && <button type="button" className="btn btn-primary" id="store-tracking-next" onClick={next}>
+                        {ar ? 'عرض مرحلة الشحن التالية (تجريبي)' : 'Show next simulated shipping milestone'}
+                    </button>}
+                </React.Fragment>}
+                {d.deliveryStep === 4 && <React.Fragment>
+                    <StoreDemoApiStep step={12} completed={receiptReviewed} onContinue={() => setReceiptReviewed(true)} />
+                    {receiptReviewed && <section className="border rounded p-3 mt-3">
                     <h2 className="h5">{ar ? 'إيصال تجريبي — ليس فاتورة ضريبية' : 'Sample receipt — not a tax invoice'}</h2>
                     <p>{ar ? 'رقم المستند:' : 'Receipt:'} <bdi>{DEMO_INVOICE}</bdi></p>
                     <p>{ar ? 'فرامل أمامية Audi A8 2023 — عدد ' : 'Audi A8 2023 sample brake pads — Qty '}{d.quantity}</p>
@@ -59,6 +69,7 @@ export default function StoreDemoTracking() {
                     </button>
                     {returned && <p className="alert alert-info">{ar ? 'تم تسجيل طلب إرجاع في المحاكاة فقط.' : 'Return request simulated in browser only.'}</p>}
                 </section>}
+                </React.Fragment>}
             </div></div>
             <button type="button" className="btn btn-outline-secondary" onClick={() => {
                 resetStoreDemo(); router.push('/account/login');
