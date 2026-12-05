@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useIntl } from 'react-intl';
 import MarketSelector from '~/components/shop/MarketSelector';
 import {
-    AutoGateMarket, currencyForMarket, paymentSuggestions,
+    AutoGateMarket, currencyForMarket, getAutoGateMarket, paymentSuggestions,
 } from '~/services/commerce/market';
 
 export default function CheckoutPayments() {
@@ -12,9 +12,15 @@ export default function CheckoutPayments() {
     const { watch, setValue } = useFormContext();
     const market: AutoGateMarket = watch('billingAddress.country') === 'EG' ? 'EG' : 'SA';
     const currency = currencyForMarket(market);
+    useEffect(() => {
+        const selected = getAutoGateMarket();
+        setValue('billingAddress.country', selected);
+        setValue('shippingAddress.country', selected);
+        setValue('payment', '');
+    }, [setValue]);
     return (
         <div className="checkout__payment-methods payment-methods">
-            <MarketSelector onChange={(next) => {
+            <MarketSelector value={market} onChange={(next) => {
                 setValue('billingAddress.country', next);
                 setValue('shippingAddress.country', next);
                 setValue('payment', '');
