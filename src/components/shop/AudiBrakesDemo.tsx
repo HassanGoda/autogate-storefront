@@ -216,7 +216,7 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                         {ar ? 'دخول تجريبي دون كلمة مرور' : 'Demo sign-in without password'}
                     </button>
                 </React.Fragment>}
-            </div></div>
+            </div></div>}
 
             <p className="text-muted">{ar ? 'مرجع تجريبي غير صالح للتتبع الحقيقي: ' : 'Demo reference, not valid for real tracking: '}
                 <strong><bdi>{DEMO_REF}</bdi></strong>
