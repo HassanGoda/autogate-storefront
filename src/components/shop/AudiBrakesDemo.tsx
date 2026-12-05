@@ -19,14 +19,15 @@ const stages = [
 ] as const;
 const methodsSA = ['mada', 'Visa', 'Mastercard', 'Apple Pay', 'STC Pay'];
 const methodsEG = ['Meeza', 'Visa', 'Mastercard', 'Fawry', 'Vodafone Cash'];
-type Demo = { registered: boolean; step: number; qty: number; market: 'SA' | 'EG'; city: string; payment: string; consent: boolean };
-const defaultDemo: Demo = { registered: false, step: 0, qty: 1, market: 'SA', city: '', payment: '', consent: false };
+type Demo = { registered: boolean; demoAccountType: 'individual' | 'business'; step: number; qty: number; market: 'SA' | 'EG'; city: string; payment: string; consent: boolean };
+const defaultDemo: Demo = { registered: false, demoAccountType: 'individual', step: 0, qty: 1, market: 'SA', city: '', payment: '', consent: false };
 function readDemo(): Demo {
     if (typeof window === 'undefined') return defaultDemo;
     try {
         const d = JSON.parse(window.sessionStorage.getItem(KEY) || '{}');
         return {
             registered: d.registered === true,
+            demoAccountType: d.demoAccountType === 'business' ? 'business' : 'individual',
             step: Number.isInteger(d.step) && d.step >= 0 && d.step < stages.length ? d.step : 0,
             qty: Number.isInteger(d.qty) && d.qty >= 1 && d.qty <= 5 ? d.qty : 1,
             market: d.market === 'EG' ? 'EG' : 'SA',
@@ -43,6 +44,7 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
     const ar = locale === 'ar';
     const [demo, setDemo] = useState<Demo>(defaultDemo);
     const [hydrated, setHydrated] = useState(false);
+    const [demoAccessMode, setDemoAccessMode] = useState<'register' | 'login'>('register');
     useEffect(() => { setDemo(readDemo()); setHydrated(true); }, []);
     const save = (next: Demo) => {
         setDemo(next);
@@ -76,14 +78,46 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
             </div>
             <h1 className="h3">{ar ? 'رحلة شراء تجريبية — فرامل Audi A8 موديل 2023' : 'Demo order journey — 2023 Audi A8 brakes'}</h1>
             {!demo.registered && hydrated && <div className="card my-3"><div className="card-body">
-                <h2 className="h5">{ar ? 'الخطوة الأولى: تسجيل عميل تجريبي' : 'Step 1: Demo customer registration'}</h2>
-                <p className="alert alert-info" role="status">
-                    {ar ? 'تسجيل محاكاة فقط. لا نُنشئ مستخدمًا في Odoo ولا نطلب بيانات شخصية أو كلمة مرور. يلزم API التسجيل الحقيقي قبل تشغيل حسابات العملاء.'
-                        : 'Simulation only. No Odoo account is created and no personal data or password is requested. A real registration API is required before customer accounts are enabled.'}
+                <h2 className="h5">{ar ? 'المرحلة الأولى من 12: هوية العميل التجريبية' : 'Stage 1 of 12: Demo customer identity'}</h2>
+                <p className="alert alert-warning" role="status">
+                    {ar
+                        ? 'اختبار واجهة فقط: لا ننشئ حسابًا لدى Odoo، ولا نطلب اسمًا حقيقيًا أو بريدًا أو جوالًا أو كلمة مرور. لا تستخدم هذه الشاشة للتسجيل الفعلي.'
+                        : 'UI simulation only: no Odoo user is created. No real name, email, phone or password is collected. This is not real registration.'}
                 </p>
-                <p>{ar ? 'هوية الاختبار: عميل تجريبي / Demo Customer' : 'Test identity: Demo Customer (fictional)'}</p>
+                <div className="btn-group mb-3" role="group" aria-label={ar ? 'وضع تجربة الحساب' : 'Demo account mode'}>
+                    <button type="button" className={'btn ' + (demoAccessMode === 'register' ? 'btn-primary' : 'btn-secondary')}
+                        aria-pressed={demoAccessMode === 'register'} onClick={() => setDemoAccessMode('register')}>
+                        {ar ? 'تسجيل عميل جديد (تجريبي)' : 'Demo registration'}
+                    </button>
+                    <button type="button" className={'btn ' + (demoAccessMode === 'login' ? 'btn-primary' : 'btn-secondary')}
+                        aria-pressed={demoAccessMode === 'login'} onClick={() => setDemoAccessMode('login')}>
+                        {ar ? 'دخول عميل (تجريبي)' : 'Demo sign in'}
+                    </button>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="demo-customer-type">{ar ? 'نوع العميل' : 'Customer type'}</label>
+                    <select id="demo-customer-type" className="form-control"
+                        value={demo.demoAccountType}
+                        onChange={(e) => save({ ...demo, demoAccountType: e.target.value === 'business' ? 'business' : 'individual' })}>
+                        <option value="individual">{ar ? 'فرد (B2C)' : 'Individual (B2C)'}</option>
+                        <option value="business">{ar ? 'شركة (B2B)' : 'Business (B2B)'}</option>
+                    </select>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="demo-customer-country">{ar ? 'الدولة المبدئية' : 'Initial market'}</label>
+                    <select id="demo-customer-country" className="form-control" value={demo.market}
+                        onChange={(e) => changeMarket(e.target.value === 'EG' ? 'EG' : 'SA')}>
+                        <option value="SA">{ar ? 'السعودية - SAR' : 'Saudi Arabia - SAR'}</option>
+                        <option value="EG">{ar ? 'مصر - EGP' : 'Egypt - EGP'}</option>
+                    </select>
+                </div>
+                <p className="text-muted small">{ar
+                    ? 'هوية الاختبار: Demo Customer. لا توجد جلسة دخول معتمدة أو تحقق بريد أو رقم عميل Odoo.'
+                    : 'Fictional identity: Demo Customer. No authenticated session, verified email, or Odoo customer ID exists.'}</p>
                 <button type="button" className="btn btn-primary" onClick={() => save({ ...demo, registered: true })}>
-                    {ar ? 'إنشاء حساب تجريبي والمتابعة' : 'Create demo account and continue'}
+                    {demoAccessMode === 'register'
+                        ? (ar ? 'محاكاة التسجيل والانتقال لاختيار السيارة' : 'Simulate registration and choose vehicle')
+                        : (ar ? 'محاكاة الدخول والانتقال لاختيار السيارة' : 'Simulate sign in and choose vehicle')}
                 </button>
             </div></div>}
 
