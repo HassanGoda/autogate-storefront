@@ -18,6 +18,8 @@ import { Cross12Svg } from '~/svg';
 import { ICartItem } from '~/store/cart/cartTypes';
 import OdooReviewCart from '~/components/shop/OdooReviewCart';
 import AudiBrakesDemo from '~/components/shop/AudiBrakesDemo';
+import StoreDemoCart from '~/components/shop/StoreDemoCart';
+import { readStoreDemo, STORE_DEMO_CHANGED } from '~/services/commerce/storefrontDemo';
 import { useRouter } from 'next/router';
 import CommerceJourney from '~/components/shop/CommerceJourney';
 import { readOdooReview, REVIEW_CHANGED } from '~/services/commerce/odooReview';
@@ -39,6 +41,13 @@ function Page() {
     const [quantities, setQuantities] = useState<Quantity[]>([]);
     const { items } = cart;
     const [hasOdooReview, setHasOdooReview] = useState(false);
+    const [storeDemoAdded, setStoreDemoAdded] = useState(false);
+    useEffect(() => {
+        const refreshDemo = () => setStoreDemoAdded(readStoreDemo().added && !readStoreDemo().ordered);
+        refreshDemo();
+        window.addEventListener(STORE_DEMO_CHANGED, refreshDemo);
+        return () => window.removeEventListener(STORE_DEMO_CHANGED, refreshDemo);
+    }, []);
     useEffect(() => {
         const refresh = () => setHasOdooReview(readOdooReview().length > 0);
         refresh();
@@ -93,6 +102,8 @@ function Page() {
     };
 
     if (router.isReady && router.query.demo === 'audi-brakes') return <AudiBrakesDemo />;
+
+    if (storeDemoAdded) return <StoreDemoCart />;
 
     // Keep backend parts separate from the template's mock cart and checkout.
     if (hasOdooReview) return <OdooReviewCart />;
