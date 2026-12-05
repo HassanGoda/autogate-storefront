@@ -35,9 +35,9 @@ export default function StoreDemoRegistration() {
                     <div className="form-group">
                         <label htmlFor="store-demo-market">{ar ? 'بلد العميل' : 'Customer market'}</label>
                         <select id="store-demo-market" className="form-control" defaultValue={readStoreDemo().market}
-                            onChange={(e) => updateStoreDemo({ market: e.target.value === 'EG' ? 'EG' : 'SA' })}>
+                            onChange={() => updateStoreDemo({ market: 'SA' })}>
                             <option value="SA">{ar ? 'السعودية (SAR)' : 'Saudi Arabia (SAR)'}</option>
-                            <option value="EG">{ar ? 'مصر (EGP)' : 'Egypt (EGP)'}</option>
+
                         </select>
                     </div>
                     <label className="d-block mb-3">
