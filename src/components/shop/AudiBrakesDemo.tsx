@@ -381,7 +381,7 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                     {ar ? 'اختبار طلب إرجاع افتراضي (دون استرداد أو حركة مخزون)' : 'Simulate return request (no refund or stock movement)'}
                                 </label>
                                 {demo.returnRequested && <p className="small">{ar ? 'حالة تجريبية: طلب إرجاع للمراجعة. لم يُرسل طلب حقيقي.' : 'Demo return request pending review; no real request sent.'}</p>}
-                            </div>
+                            </div>}
                             <div className="d-flex flex-wrap mt-3" style={{ gap: 8 }}>
                                 {demo.step < stages.length - 1 && <button type="button" className="btn btn-primary"
                                     disabled={(demo.step === 1 && !demo.engine) || (demo.step === 4 && !demo.city) || (demo.step === 5 && (!demo.payment || !demo.consent))}
