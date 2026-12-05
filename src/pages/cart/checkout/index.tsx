@@ -16,6 +16,7 @@ import Checkbox from '~/components/shared/Checkbox';
 import CheckoutCart from '~/components/shop/CheckoutCart';
 import CheckoutForm from '~/components/shop/CheckoutForm';
 import CheckoutPayments from '~/components/shop/CheckoutPayments';
+import CommerceJourney from '~/components/shop/CommerceJourney';
 import PageTitle from '~/components/shared/PageTitle';
 import url from '~/services/url';
 import { getAddressFormDefaultValue, IAddressForm } from '~/components/shared/AddressForm';
@@ -125,6 +126,7 @@ function Page() {
             />
 
             <FormProvider {...formMethods}>
+                <div className="container mt-3"><CommerceJourney currentView="checkout" /></div>
                 <form className="checkout block" onSubmit={(event) => event.preventDefault()}>
                     <div className="container container--max--xl">
                         <div className="row">
