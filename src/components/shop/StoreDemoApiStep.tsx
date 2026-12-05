@@ -1,5 +1,6 @@
 import React from 'react';
 import { useRouter } from 'next/router';
+import { isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 
 // A transparent handoff at the END of each stage on the original storefront pages.
 // It never calls a production backend, approves a real customer or authorizes money.
@@ -81,7 +82,7 @@ export default function StoreDemoApiStep({
     const router = useRouter();
     const ar = router.locale === 'ar';
     const item = requirements[step];
-    if (!item) return null;
+    if (!item || !isHassanDemoActive()) return null;
     return (
         <section className="card my-3 border-warning" data-testid={`store-api-step-${step}`}
             aria-label={(ar ? 'متطلبات الخطوة ' : 'Requirements for step ') + step} dir={ar ? 'rtl' : 'ltr'}>
