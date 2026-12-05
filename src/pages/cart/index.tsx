@@ -120,6 +120,19 @@ function Page() {
                                     __html: l10n.html(intl.formatMessage({ id: 'HEADER_SHOPPING_CART_EMPTY_SUBTITLE' })),
                                 }}
                             />
+                            <div className="alert alert-info mt-4" role="status">
+                                <strong>{intl.locale === 'ar'
+                                    ? 'عرض تجريبي للمسؤولين: شراء فرامل Audi A8 باسم حسن جودة'
+                                    : 'Executive demo: Hassan Goda buys Audi A8 brake pads'}</strong>
+                                <p className="mb-2">
+                                    {intl.locale === 'ar'
+                                        ? '12 مرحلة تبدأ بالتسجيل وتنتهي بالشحن والفاتورة والإرجاع. بيانات ومبالغ تجريبية فقط، دون دفع أو أمر بيع حقيقي.'
+                                        : '12 simulated stages from registration through shipment, invoice and returns. No real order or financial transaction.'}
+                                </p>
+                                <AppLink href="/cart?demo=audi-brakes" className="btn btn-primary">
+                                    {intl.locale === 'ar' ? 'ابدأ تجربة الشراء الكاملة الآن' : 'Start the full purchase demo'}
+                                </AppLink>
+                            </div>
                             <div className="block-empty__action">
                                 <AppLink href={url.home()} className="btn btn-primary btn-sm">
                                     <FormattedMessage id="BUTTON_GO_TO_HOMEPAGE" />
