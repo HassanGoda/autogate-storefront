@@ -51,9 +51,9 @@ export default function StoreDemoCart() {
             <div className="card my-3"><div className="card-body">
                 <label htmlFor="store-cart-market">{ar ? 'بلد الشراء وعملة الاختبار' : 'Test market and currency'}</label>
                 <select id="store-cart-market" value={d.market} className="form-control" style={{ maxWidth: 280 }}
-                    onChange={e => update({ market: e.target.value === 'EG' ? 'EG' : 'SA', city: '', payment: '', simulatedPaidAmount: 0 })}>
+                    onChange={() => update({ market: 'SA', city: '', payment: '', simulatedPaidAmount: 0 })}>
                     <option value="SA">{ar ? 'السعودية (SAR)' : 'Saudi Arabia (SAR)'}</option>
-                    <option value="EG">{ar ? 'مصر (EGP)' : 'Egypt (EGP)'}</option>
+
                 </select>
                 <p className="mt-3"><strong>{ar ? 'قيمة القطع التجريبية: ' : 'Fictional items subtotal: '}{money(subtotal, d.market, ar)}</strong></p>
                 <StoreDemoApiStep step={5} completed={stockReviewed} onContinue={() => setStockReviewed(true)} />
