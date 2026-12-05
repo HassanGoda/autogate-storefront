@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import StoreDemoApiStep from '~/components/shop/StoreDemoApiStep';
 import AppLink from '~/components/shared/AppLink';
 import PageTitle from '~/components/shared/PageTitle';
 import BlockSpace from '~/components/blocks/BlockSpace';
@@ -11,6 +12,7 @@ export default function StoreDemoCart() {
     const router = useRouter();
     const ar = router.locale === 'ar';
     const [d, setD] = useState<StoreDemo | null>(null);
+    const [stockReviewed, setStockReviewed] = useState(false);
     useEffect(() => { setD(readStoreDemo()); }, []);
     if (!d) return null;
     const price = d.market === 'SA' ? 50 : 350;
@@ -54,9 +56,10 @@ export default function StoreDemoCart() {
                     <option value="EG">{ar ? 'مصر (EGP)' : 'Egypt (EGP)'}</option>
                 </select>
                 <p className="mt-3"><strong>{ar ? 'قيمة القطع التجريبية: ' : 'Fictional items subtotal: '}{money(subtotal, d.market, ar)}</strong></p>
-                <button type="button" className="btn btn-primary" onClick={() => router.push('/cart/checkout')}>
+                <StoreDemoApiStep step={5} completed={stockReviewed} onContinue={() => setStockReviewed(true)} />
+                {stockReviewed && <button type="button" className="btn btn-primary" onClick={() => router.push('/cart/checkout')}>
                     {ar ? 'متابعة إتمام الشراء' : 'Proceed to checkout'}
-                </button>
+                </button>}
                 {' '}<AppLink href={demoSearchUrl} className="btn btn-secondary">{ar ? 'متابعة التسوق' : 'Continue shopping'}</AppLink>
                 {' '}<button type="button" className="btn btn-outline-secondary" onClick={() => {
                     resetStoreDemo(); router.push('/account/login');
