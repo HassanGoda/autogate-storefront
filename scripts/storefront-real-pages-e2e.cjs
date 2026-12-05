@@ -35,6 +35,8 @@ async function test(locale, market, city, payment, isMobile) {
         await page.getByRole('button', { name: ar ? /متابعة إتمام الشراء/ : /Proceed to checkout/ }).click();
         await page.waitForURL(/cart\/checkout(\?|$)/);
         await page.locator('#store-checkout-city').selectOption(city);
+        await page.locator('[data-testid="store-step-continue-6"]').click();
+        await page.locator('[data-testid="store-step-continue-7"]').click();
         await page.locator('#store-checkout-payment').selectOption(payment);
         if (market === 'SA') {
             // Saudi sales: reject cash-on-delivery, installments and partial/no payment.
@@ -49,9 +51,11 @@ async function test(locale, market, city, payment, isMobile) {
         } else {
             await page.locator('input[type="checkbox"]').last().check();
         }
+        await page.locator('[data-testid="store-step-continue-8"]').click();
         await page.locator('#store-checkout-place').click();
         await page.waitForURL(/cart\/checkout\/DEMO-STORE-AUDI-0000212/);
         await page.getByText('DEMO-STORE-AUDI-0000212').first().waitFor();
+        await page.locator('[data-testid="store-step-continue-9"]').click();
         await page.getByRole('button', { name: ar ? /متابعة الطلب والشحنة/ : /Track this order/ }).click();
         await page.waitForURL(/track-order\?reference=DEMO-STORE-AUDI-0000212/);
         for (let i = 0; i < 4; i++) await page.locator('#store-tracking-next').click();
