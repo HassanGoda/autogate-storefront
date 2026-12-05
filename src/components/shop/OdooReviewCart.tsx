@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import AppLink from '~/components/shared/AppLink';
 import MarketSelector from '~/components/shop/MarketSelector';
+import CommerceJourney from '~/components/shop/CommerceJourney';
 import PaymentTestSelector from '~/components/shop/PaymentTestSelector';
 import { AutoGateMarket, gatewaySuggestions, paymentSuggestions, getAutoGateMarket, MARKET_CHANGED } from '~/services/commerce/market';
 import {
@@ -32,6 +33,7 @@ export default function OdooReviewCart() {
     return (
         <section className="container py-4" dir={ar ? 'rtl' : 'ltr'} aria-label={ar ? 'مراجعة قطع Odoo' : 'Odoo parts review'}>
             <h2>{ar ? 'مراجعة القطع المختارة من Odoo' : 'Review selected Odoo parts'}</h2>
+            <CommerceJourney currentView="cart" />
             <MarketSelector />
             <p role="status" className="alert alert-warning">
                 {ar
