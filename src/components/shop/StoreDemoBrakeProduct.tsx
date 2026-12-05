@@ -1,15 +1,17 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
-import { DEMO_SKU, DEMO_STOCK, money, readStoreDemo, StoreDemo, updateStoreDemo } from '~/services/commerce/storefrontDemo';
+import { DEMO_SKU, DEMO_STOCK, money, readStoreDemo, StoreDemo, updateStoreDemo, isHassanDemoActive, HASSAN_DEMO_ENTRY } from '~/services/commerce/storefrontDemo';
 
 // Product card shown in the normal shop results view, not the separate Audi step wizard.
 export default function StoreDemoBrakeProduct() {
     const router = useRouter();
     const ar = router.locale === 'ar';
     const [data, setData] = useState<StoreDemo | null>(null);
-    useEffect(() => { setData(readStoreDemo()); }, []);
+    const [enabled, setEnabled] = useState(false);
+    useEffect(() => { setData(readStoreDemo()); setEnabled(isHassanDemoActive()); }, []);
     const d = data || readStoreDemo();
     const price = d.market === 'SA' ? 50 : 350;
+    if (!enabled) return <div className="container py-5" role="status">{ar ? 'هذا المنتج مخصص لاختبار حسن جودة فقط، ولا يُعرض كقطعة للبيع العام.' : 'This item is limited to the Hassan Goda test and is not for public sale.'}</div>;
     return <section className="container my-4" dir={ar ? 'rtl' : 'ltr'}>
         <div className="alert alert-warning" role="status">{ar
             ? 'قطعة تجربة داخل نتائج البحث الأصلية. السعر والمخزون وتوافق Audi A8 2023 غير مؤكدة من Odoo. لا يمكن الدفع الحقيقي.'
@@ -37,7 +39,7 @@ export default function StoreDemoBrakeProduct() {
                     ? 'يجب التسجيل أولًا في صفحة الحساب، ثم العودة للبحث.'
                     : 'Register in the account page before adding the sample item.'}</p>}
                 <button type="button" className="btn btn-primary" onClick={() => {
-                    if (!d.registered) { router.push('/account/login'); return; }
+                    if (!d.registered) { router.push(HASSAN_DEMO_ENTRY); return; }
                     updateStoreDemo({ added: true, ordered: false, deliveryStep: 0 });
                     router.push('/cart');
                 }}>{d.registered ? (ar ? 'إضافة إلى السلة الأصلية' : 'Add to storefront cart') : (ar ? 'التسجيل قبل الشراء' : 'Register before adding')}</button>
