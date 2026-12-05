@@ -18,12 +18,13 @@ export interface StoreDemo {
     city: string;
     shipping: 'standard' | 'express';
     payment: string;
+    simulatedPaidAmount: number;
     ordered: boolean;
     deliveryStep: number;
 }
 const initial: StoreDemo = {
     registered: false, market: 'SA', quantity: 1, added: false,
-    city: '', shipping: 'standard', payment: '', ordered: false, deliveryStep: 0,
+    city: '', shipping: 'standard', payment: '', simulatedPaidAmount: 0, ordered: false, deliveryStep: 0,
 };
 export function readStoreDemo(): StoreDemo {
     if (typeof window === 'undefined') return { ...initial };
@@ -37,6 +38,8 @@ export function readStoreDemo(): StoreDemo {
             city: typeof raw.city === 'string' && raw.city.length <= 40 ? raw.city : '',
             shipping: raw.shipping === 'express' ? 'express' : 'standard',
             payment: typeof raw.payment === 'string' && raw.payment.length <= 40 ? raw.payment : '',
+            simulatedPaidAmount: typeof raw.simulatedPaidAmount === 'number' && Number.isFinite(raw.simulatedPaidAmount)
+                && raw.simulatedPaidAmount >= 0 ? raw.simulatedPaidAmount : 0,
             ordered: raw.ordered === true,
             deliveryStep: Number.isSafeInteger(raw.deliveryStep) && raw.deliveryStep >= 0 && raw.deliveryStep <= 4 ? raw.deliveryStep : 0,
         };
@@ -68,3 +71,21 @@ export function mockQuote(demo: StoreDemo) {
     return { item, tax, freight, total: item + tax + freight };
 }
 export const demoSearchUrl = '/catalog/products?filter_query=DEMO-BRAKE-A8-2023&vehicle_make=Audi&vehicle_model=A8&vehicle_year=2023';
+
+// Saudi-only online full-prepayment policy. These are candidate method labels, not live PSP integrations.
+export const SA_FULL_ONLINE_METHODS = [
+    { value: 'mada', label: 'mada / مدى — TEST' },
+    { value: 'visa', label: 'Visa — TEST' },
+    { value: 'mastercard', label: 'Mastercard — TEST' },
+    { value: 'applepay', label: 'Apple Pay — TEST' },
+    { value: 'stcpay', label: 'STC Pay — TEST' },
+];
+export function isSaudiOnlineFullPaymentAllowed(method: string): boolean {
+    return SA_FULL_ONLINE_METHODS.some(item => item.value === method);
+}
+export function isSimulatedFullPayment(demo: StoreDemo): boolean {
+    return demo.market === 'SA'
+        && isSaudiOnlineFullPaymentAllowed(demo.payment)
+        && demo.simulatedPaidAmount > 0
+        && demo.simulatedPaidAmount === mockQuote(demo).total;
+}
