@@ -27,7 +27,7 @@ jobs:
         run: npm run build
       - name: Install Playwright browser for 12-step demo QA
         run: |
-          npm install --no-save --no-package-lock playwright@1.56.1
+          npm install --no-save --no-package-lock --legacy-peer-deps playwright@1.56.1
           npx playwright install --with-deps chromium
       - name: Run Arabic Saudi and English Egypt end-to-end demo
         run: |
