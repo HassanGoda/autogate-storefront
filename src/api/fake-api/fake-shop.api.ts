@@ -20,7 +20,6 @@ import {
 } from '~/api/base';
 import {
     addProductReview,
-    checkout,
     getCategories,
     getCategoryBySlug,
     getFeaturedProducts,
@@ -100,7 +99,8 @@ export class FakeShopApi implements ShopApi {
         return getSearchSuggestions(query, options);
     }
 
-    checkout(data: ICheckoutData): Promise<IOrder> {
-        return checkout(data);
+    checkout(_data: ICheckoutData): Promise<IOrder> {
+        // Fail closed: never generate a pretend successful order in production.
+        return Promise.reject(new Error('checkout_unavailable_until_odoo_integration'));
     }
 }
