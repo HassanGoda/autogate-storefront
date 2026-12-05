@@ -21,13 +21,17 @@ async function test(locale, market, city, payment, isMobile) {
         await page.getByText(ar ? 'رمز غير صحيح' : 'Incorrect code').waitFor();
         await page.locator('#store-demo-otp').fill('123456');
         await page.getByRole('button', { name: ar ? /تفعيل حساب الاختبار/ : /Activate test account/ }).click();
-        await page.getByRole('button', { name: ar ? /البحث عن فرامل Audi A8 2023/ : /Search Audi A8 2023 brake pads/ }).click();
+        await page.locator('[data-testid="store-step-continue-1"]').click();
+        await page.locator('[data-testid="store-step-continue-2"]').click();
         await page.waitForURL(/catalog\/products.*filter_query=DEMO-BRAKE-A8-2023/);
         await page.getByText('DEMO-BRAKE-A8-2023').first().waitFor();
+        await page.locator('[data-testid="store-step-continue-3"]').click();
+        await page.locator('[data-testid="store-step-continue-4"]').click();
         await page.locator('#store-demo-qty').selectOption('1');
         await page.getByRole('button', { name: ar ? /إضافة إلى السلة الأصلية/ : /Add to storefront cart/ }).click();
         await page.waitForURL(/\/cart(\?|$)/);
         await page.locator('#store-cart-quantity').waitFor();
+        await page.locator('[data-testid="store-step-continue-5"]').click();
         await page.getByRole('button', { name: ar ? /متابعة إتمام الشراء/ : /Proceed to checkout/ }).click();
         await page.waitForURL(/cart\/checkout(\?|$)/);
         await page.locator('#store-checkout-city').selectOption(city);
