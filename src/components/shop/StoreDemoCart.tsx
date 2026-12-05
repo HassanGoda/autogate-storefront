@@ -16,8 +16,8 @@ export default function StoreDemoCart() {
     const price = d.market === 'SA' ? 50 : 350;
     const subtotal = mockQuote(d).item;
     const update = (change: Partial<StoreDemo>) => {
-        const next = { ...d, ...change };
-        updateStoreDemo(change);
+        const next = { ...d, simulatedPaidAmount: 0, ...change };
+        updateStoreDemo({ simulatedPaidAmount: 0, ...change });
         setD(next);
     };
     return <React.Fragment>
@@ -49,7 +49,7 @@ export default function StoreDemoCart() {
             <div className="card my-3"><div className="card-body">
                 <label htmlFor="store-cart-market">{ar ? 'بلد الشراء وعملة الاختبار' : 'Test market and currency'}</label>
                 <select id="store-cart-market" value={d.market} className="form-control" style={{ maxWidth: 280 }}
-                    onChange={e => update({ market: e.target.value === 'EG' ? 'EG' : 'SA', city: '', payment: '' })}>
+                    onChange={e => update({ market: e.target.value === 'EG' ? 'EG' : 'SA', city: '', payment: '', simulatedPaidAmount: 0 })}>
                     <option value="SA">{ar ? 'السعودية (SAR)' : 'Saudi Arabia (SAR)'}</option>
                     <option value="EG">{ar ? 'مصر (EGP)' : 'Egypt (EGP)'}</option>
                 </select>
