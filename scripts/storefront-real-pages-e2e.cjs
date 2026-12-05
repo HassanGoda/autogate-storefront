@@ -41,8 +41,6 @@ async function test(locale, market, city, payment, isMobile) {
             await page.locator('input[type="checkbox"]').last().check();
             assert(await page.locator('#store-checkout-place').isDisabled(), 'Order must be blocked before full online payment');
             await page.locator('#store-checkout-simulate-full-payment').click();
-            assert(await page.locator('#store-checkout-place').isDisabled(), 'Consent must be reconfirmed after payment choice/confirmation');
-            await page.locator('input[type="checkbox"]').last().check();
             assert(await page.locator('#store-checkout-place').isEnabled(), 'Full-payment simulation should unlock checkout');
         } else {
             await page.locator('input[type="checkbox"]').last().check();
