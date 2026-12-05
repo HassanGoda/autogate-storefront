@@ -90,7 +90,7 @@ export default function StoreDemoCheckout() {
                                 onChange={e => update({ payment: e.target.value, simulatedPaidAmount: 0 })}>
                                 <option value="">{ar ? 'اختر وسيلة الدفع' : 'Select method'}</option>
                                 {paymentMethods.map(m => <option value={m.value} key={m.value}>{m.label}</option>)}
-                            </select></div>
+                            </select></div>}
                         {quoteReviewed && SaudiCheckout && <div className="border rounded p-3 my-3">
                             <h3 className="h6">{ar ? 'سياسة السداد السعودي: 100% إلكتروني مسبقًا' : 'Saudi payment policy: 100% online in advance'}</h3>
                             <p className="small mb-2">{ar
