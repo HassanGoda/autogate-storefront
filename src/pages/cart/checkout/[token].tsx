@@ -5,7 +5,7 @@ import { useRouter } from 'next/router';
 // application
 import ShopPageOrderSuccess from '~/components/shop/ShopPageOrderSuccess';
 import StoreDemoSuccess from '~/components/shop/StoreDemoSuccess';
-import { DEMO_ORDER, readStoreDemo } from '~/services/commerce/storefrontDemo';
+import { DEMO_ORDER, readStoreDemo, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 import { accountApi } from '~/api';
 import { IOrder } from '~/interfaces/order';
 import SitePageNotFound from '~/components/site/SitePageNotFound';
@@ -44,7 +44,7 @@ function Page() {
         };
     }, [token]);
 
-    if (router.isReady && token === DEMO_ORDER && readStoreDemo().ordered) return <StoreDemoSuccess />;
+    if (router.isReady && token === DEMO_ORDER && isHassanDemoActive() && readStoreDemo().ordered) return <StoreDemoSuccess />;
 
     if (unavailableToken && unavailableToken === token) {
         return <SitePageNotFound />;
