@@ -36,6 +36,16 @@ function Page() {
 
             <BlockSpace layout="after-header" />
 
+            <div className="container">
+                <div className="alert alert-warning" role="status">
+                    {intl.locale === 'ar'
+                        ? 'تسجيل الدخول وإنشاء الحسابات الحقيقية غير مفعّلين حاليًا: هذه واجهة تجريبية غير مرتبطة بمصادقة Odoo. لا تستخدم كلمة مرور حقيقية. يمكن تجربة رحلة العميل دون بيانات شخصية.'
+                        : 'Real account registration and sign-in are not enabled: this is a demo interface, not Odoo authentication. Do not use a real password. You can test the customer journey without personal data.'}
+                    {' '}<AppLink href="/cart?demo=audi-brakes">
+                        {intl.locale === 'ar' ? 'ابدأ تجربة فرامل Audi' : 'Try the Audi brakes demo'}
+                    </AppLink>
+                </div>
+            </div>
             <div className="block">
                 <div className="container container--max--lg">
                     <div className="row">
