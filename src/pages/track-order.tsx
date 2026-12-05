@@ -6,14 +6,14 @@ import PageTitle from '~/components/shared/PageTitle';
 import CommerceJourney from '~/components/shop/CommerceJourney';
 import AudiBrakesDemo from '~/components/shop/AudiBrakesDemo';
 import StoreDemoTracking from '~/components/shop/StoreDemoTracking';
-import { DEMO_ORDER, readStoreDemo } from '~/services/commerce/storefrontDemo';
+import { DEMO_ORDER, readStoreDemo, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 import { useRouter } from 'next/router';
 
 export default function TrackOrderPage() {
     const intl = useIntl();
     const router = useRouter();
     if (router.isReady && router.query.demo === 'audi-brakes') return <AudiBrakesDemo mode="tracking" />;
-    if (router.isReady && router.query.reference === DEMO_ORDER && readStoreDemo().ordered) return <StoreDemoTracking />;
+    if (router.isReady && router.query.reference === DEMO_ORDER && isHassanDemoActive() && readStoreDemo().ordered) return <StoreDemoTracking />;
     const ar = intl.locale === 'ar';
     return (
         <React.Fragment>
