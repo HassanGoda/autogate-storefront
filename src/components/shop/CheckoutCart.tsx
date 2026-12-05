@@ -1,8 +1,9 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
 import React from 'react';
+import { useFormContext } from 'react-hook-form';
 // third-party
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 // application
 import CurrencyFormat from '~/components/shared/CurrencyFormat';
 import { useCart } from '~/store/cart/cartHooks';
@@ -11,6 +12,14 @@ function CheckoutCart() {
     const l10n = useLocalize();
 
     const cart = useCart();
+    const { watch } = useFormContext();
+    const { locale } = useIntl();
+    const marketEgypt = watch('billingAddress.country') === 'EG';
+    if (marketEgypt) return (
+        <p className="alert alert-warning" role="status">
+            {locale === 'ar' ? 'تم اختيار مصر (EGP). لن نعرض إجماليًا بالريال أو تحويلًا غير معتمد؛ أسعار مصر والشحن والضرائب تنتظر تسعير Odoo.' : 'Egypt (EGP) selected. SAR totals and unapproved conversions are hidden; Egypt prices, shipping and tax require an Odoo quote.'}
+        </p>
+    );
 
     return (
         <table className="checkout__totals">
