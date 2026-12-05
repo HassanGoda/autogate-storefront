@@ -45,6 +45,10 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
     const [demo, setDemo] = useState<Demo>(defaultDemo);
     const [hydrated, setHydrated] = useState(false);
     const [demoAccessMode, setDemoAccessMode] = useState<'register' | 'login'>('register');
+    const [registrationStep, setRegistrationStep] = useState<0 | 1 | 2>(0);
+    const [agreedToTest, setAgreedToTest] = useState(false);
+    const [demoOtp, setDemoOtp] = useState('');
+    const [registrationError, setRegistrationError] = useState(false);
     useEffect(() => { setDemo(readDemo()); setHydrated(true); }, []);
     const save = (next: Demo) => {
         setDemo(next);
@@ -78,48 +82,116 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
             </div>
             <h1 className="h3">{ar ? 'رحلة شراء تجريبية — فرامل Audi A8 موديل 2023' : 'Demo order journey — 2023 Audi A8 brakes'}</h1>
             {!demo.registered && hydrated && <div className="card my-3"><div className="card-body">
-                <h2 className="h5">{ar ? 'المرحلة الأولى من 12: هوية العميل التجريبية' : 'Stage 1 of 12: Demo customer identity'}</h2>
+                <h2 className="h5">{ar ? 'المرحلة 1 من 12: تسجيل عميل جديد / الدخول' : 'Stage 1 of 12: New customer registration / login'}</h2>
                 <p className="alert alert-warning" role="status">
-                    {ar
-                        ? 'اختبار واجهة فقط: لا ننشئ حسابًا لدى Odoo، ولا نطلب اسمًا حقيقيًا أو بريدًا أو جوالًا أو كلمة مرور. لا تستخدم هذه الشاشة للتسجيل الفعلي.'
-                        : 'UI simulation only: no Odoo user is created. No real name, email, phone or password is collected. This is not real registration.'}
+                    {ar ? 'هذه محاكاة لتسجيل عميل جديد: جميع البيانات المعروضة اصطناعية، ولا يتم إنشاء حساب في Odoo أو إرسال بريد أو رسالة SMS. لا تدخل اسمك أو بريدك أو هاتفك أو كلمة مرور حقيقية.'
+                        : 'Demo registration with fictional sample details only. No Odoo account, email or SMS is created. Do not enter real personal information or passwords.'}
                 </p>
-                <div className="btn-group mb-3" role="group" aria-label={ar ? 'وضع تجربة الحساب' : 'Demo account mode'}>
+                <div className="btn-group mb-3" role="group" aria-label={ar ? 'نوع العملية' : 'Account action'}>
                     <button type="button" className={'btn ' + (demoAccessMode === 'register' ? 'btn-primary' : 'btn-secondary')}
-                        aria-pressed={demoAccessMode === 'register'} onClick={() => setDemoAccessMode('register')}>
-                        {ar ? 'تسجيل عميل جديد (تجريبي)' : 'Demo registration'}
+                        aria-pressed={demoAccessMode === 'register'}
+                        onClick={() => { setDemoAccessMode('register'); setRegistrationStep(0); setRegistrationError(false); }}>
+                        {ar ? 'عميل جديد' : 'New customer'}
                     </button>
                     <button type="button" className={'btn ' + (demoAccessMode === 'login' ? 'btn-primary' : 'btn-secondary')}
-                        aria-pressed={demoAccessMode === 'login'} onClick={() => setDemoAccessMode('login')}>
-                        {ar ? 'دخول عميل (تجريبي)' : 'Demo sign in'}
+                        aria-pressed={demoAccessMode === 'login'}
+                        onClick={() => { setDemoAccessMode('login'); setRegistrationError(false); }}>
+                        {ar ? 'لدي حساب' : 'Existing customer'}
                     </button>
                 </div>
-                <div className="form-group">
-                    <label htmlFor="demo-customer-type">{ar ? 'نوع العميل' : 'Customer type'}</label>
-                    <select id="demo-customer-type" className="form-control"
-                        value={demo.demoAccountType}
-                        onChange={(e) => save({ ...demo, demoAccountType: e.target.value === 'business' ? 'business' : 'individual' })}>
-                        <option value="individual">{ar ? 'فرد (B2C)' : 'Individual (B2C)'}</option>
-                        <option value="business">{ar ? 'شركة (B2B)' : 'Business (B2B)'}</option>
-                    </select>
-                </div>
-                <div className="form-group">
-                    <label htmlFor="demo-customer-country">{ar ? 'الدولة المبدئية' : 'Initial market'}</label>
-                    <select id="demo-customer-country" className="form-control" value={demo.market}
-                        onChange={(e) => changeMarket(e.target.value === 'EG' ? 'EG' : 'SA')}>
-                        <option value="SA">{ar ? 'السعودية - SAR' : 'Saudi Arabia - SAR'}</option>
-                        <option value="EG">{ar ? 'مصر - EGP' : 'Egypt - EGP'}</option>
-                    </select>
-                </div>
-                <p className="text-muted small">{ar
-                    ? 'هوية الاختبار: Demo Customer. لا توجد جلسة دخول معتمدة أو تحقق بريد أو رقم عميل Odoo.'
-                    : 'Fictional identity: Demo Customer. No authenticated session, verified email, or Odoo customer ID exists.'}</p>
-                <button type="button" className="btn btn-primary" onClick={() => save({ ...demo, registered: true })}>
-                    {demoAccessMode === 'register'
-                        ? (ar ? 'محاكاة التسجيل والانتقال لاختيار السيارة' : 'Simulate registration and choose vehicle')
-                        : (ar ? 'محاكاة الدخول والانتقال لاختيار السيارة' : 'Simulate sign in and choose vehicle')}
-                </button>
-            </div></div>}
+                {demoAccessMode === 'register' ? <React.Fragment>
+                    <div className="d-flex flex-wrap mb-3" style={{ gap: 8 }}>
+                        {([0, 1, 2] as const).map((n) => <span key={n} className={'badge ' + (registrationStep === n ? 'badge-primary' : 'badge-secondary')}>
+                            {n + 1}. {n === 0 ? (ar ? 'البيانات' : 'Details') : n === 1 ? (ar ? 'التحقق' : 'Verification') : (ar ? 'التفعيل التجريبي' : 'Demo activation')}
+                        </span>)}
+                    </div>
+                    {registrationStep === 0 && <React.Fragment>
+                        <p className="small text-muted">{ar ? 'حقول توضيحية بقيم تجريبية ثابتة، لتصميم التسجيل دون جمع معلومات العملاء الفعلية.' : 'Read-only fictional test values illustrate the required registration fields without collecting real customer data.'}</p>
+                        <div className="form-group">
+                            <label htmlFor="audi-demo-reg-name">{ar ? 'اسم العميل' : 'Customer name'}</label>
+                            <input id="audi-demo-reg-name" className="form-control" value="Demo Customer" readOnly />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="audi-demo-reg-email">{ar ? 'البريد الإلكتروني' : 'Email address'}</label>
+                            <input id="audi-demo-reg-email" type="email" className="form-control" value="demo.customer@example.test" readOnly />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="audi-demo-reg-phone">{ar ? 'رقم الجوال' : 'Mobile phone'}</label>
+                            <input id="audi-demo-reg-phone" className="form-control" value={ar ? 'يُطلب بعد الربط الحقيقي بـ Odoo' : 'Required after Odoo integration'} readOnly />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="audi-demo-reg-pass">{ar ? 'كلمة المرور' : 'Password'}</label>
+                            <input id="audi-demo-reg-pass" className="form-control" value={ar ? 'لا تجمع كلمة المرور في الوضع التجريبي' : 'No passwords in demo mode'} readOnly />
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="demo-customer-type">{ar ? 'نوع العميل' : 'Customer type'}</label>
+                            <select id="demo-customer-type" className="form-control" value={demo.demoAccountType}
+                                onChange={(e) => save({ ...demo, demoAccountType: e.target.value === 'business' ? 'business' : 'individual' })}>
+                                <option value="individual">{ar ? 'فرد (B2C)' : 'Individual (B2C)'}</option>
+                                <option value="business">{ar ? 'شركة (B2B)' : 'Business (B2B)'}</option>
+                            </select>
+                        </div>
+                        <div className="form-group">
+                            <label htmlFor="demo-customer-country">{ar ? 'الدولة' : 'Country'}</label>
+                            <select id="demo-customer-country" className="form-control" value={demo.market}
+                                onChange={(e) => changeMarket(e.target.value === 'EG' ? 'EG' : 'SA')}>
+                                <option value="SA">{ar ? 'السعودية - SAR' : 'Saudi Arabia - SAR'}</option>
+                                <option value="EG">{ar ? 'مصر - EGP' : 'Egypt - EGP'}</option>
+                            </select>
+                        </div>
+                        {demo.demoAccountType === 'business' && <p className="alert alert-info">
+                            {ar ? 'حسابات الشركات تحتاج اعتمادًا وبيانات سجل تجاري/ضريبي لدى Odoo قبل إظهار أسعار الجملة. هذه محاكاة دون صلاحيات B2B.'
+                                : 'Business accounts require Odoo approval and company/tax details before wholesale pricing. This demo grants no B2B privileges.'}
+                        </p>}
+                        <label className="d-block mb-3">
+                            <input type="checkbox" checked={agreedToTest}
+                                onChange={(e) => setAgreedToTest(e.target.checked)} />{' '}
+                            {ar ? 'أوافق على متابعة محاكاة التسجيل دون حساب أو بيانات فعلية.' : 'I agree to continue a simulated registration without a real account or personal data.'}
+                        </label>
+                        <button type="button" className="btn btn-primary" disabled={!agreedToTest}
+                            onClick={() => { setRegistrationStep(1); setRegistrationError(false); }}>
+                            {ar ? 'إنشاء حساب تجريبي – التحقق' : 'Create demo account – verify'}
+                        </button>
+                    </React.Fragment>}
+                    {registrationStep === 1 && <React.Fragment>
+                        <p>{ar ? 'محاكاة رمز التحقق OTP (لم يُرسل بريد أو SMS): أدخل الرمز الموضح 123456.' : 'Simulated OTP (no email or SMS sent). Enter the displayed demo code: 123456.'}</p>
+                        <div className="form-group">
+                            <label htmlFor="audi-demo-otp">{ar ? 'رمز التحقق التجريبي' : 'Demo verification code'}</label>
+                            <input id="audi-demo-otp" className="form-control" inputMode="numeric"
+                                maxLength={6} autoComplete="off" value={demoOtp}
+                                onChange={(e) => { setDemoOtp(e.target.value.replace(/[^0-9]/g, '').slice(0, 6)); setRegistrationError(false); }} />
+                        </div>
+                        {registrationError && <p className="text-danger" role="alert">{ar ? 'الرمز التجريبي غير صحيح.' : 'Incorrect demo code.'}</p>}
+                        <button type="button" className="btn btn-secondary mr-2 ml-2" onClick={() => setRegistrationStep(0)}>
+                            {ar ? 'رجوع' : 'Back'}
+                        </button>
+                        <button type="button" className="btn btn-primary" onClick={() => {
+                            if (demoOtp !== '123456') { setRegistrationError(true); return; }
+                            setRegistrationStep(2);
+                        }}>
+                            {ar ? 'تحقق من الرمز' : 'Verify code'}
+                        </button>
+                    </React.Fragment>}
+                    {registrationStep === 2 && <React.Fragment>
+                        <div className="alert alert-info" role="status">
+                            <strong>{ar ? 'اكتملت محاكاة تسجيل العميل الجديد' : 'New customer registration simulated'}</strong>
+                            <p className="mb-0">{ar ? 'الهوية: Demo Customer. لا يوجد حساب Odoo أو تأكيد بريد حقيقي. اضغط متابعة لتجربة شراء فرامل Audi.'
+                                : 'Identity: Demo Customer. No real Odoo account or verified email. Continue to the Audi brakes purchase demo.'}</p>
+                        </div>
+                        <button type="button" className="btn btn-primary" onClick={() => save({ ...demo, registered: true })}>
+                            {ar ? 'الدخول للتجربة واختيار Audi' : 'Enter demo and select Audi'}
+                        </button>
+                    </React.Fragment>}
+                </React.Fragment> : <React.Fragment>
+                    <div className="alert alert-info">
+                        {ar ? 'تسجيل دخول تجريبي لهوية Demo Customer فقط، دون كلمة مرور أو مصادقة حقيقية مع Odoo. إن لم يكن لديك حساب، اختر «عميل جديد» أعلاه.'
+                            : 'Demo sign-in as the fictional Demo Customer only. No password and no real Odoo authentication. New customers should use the registration steps above.'}
+                    </div>
+                    <button type="button" className="btn btn-primary" onClick={() => save({ ...demo, registered: true })}>
+                        {ar ? 'دخول تجريبي دون كلمة مرور' : 'Demo sign-in without password'}
+                    </button>
+                </React.Fragment>}
+            </div></div>
 
             <p className="text-muted">{ar ? 'مرجع تجريبي غير صالح للتتبع الحقيقي: ' : 'Demo reference, not valid for real tracking: '}
                 <strong><bdi>{DEMO_REF}</bdi></strong>
