@@ -373,7 +373,28 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                 <strong>{ar ? 'اكتمل التسليم التجريبي والفاتورة' : 'Simulated delivery and invoice complete'}</strong>
                                 <p>{ar ? 'تم استلام افتراضي لعدد ' : 'Fictional delivery of '}{demo.qty} {ar ? 'قطعة' : 'unit(s)'}</p>
                                 <p>{ar ? 'رقم الفاتورة التجريبية: ' : 'Fictional invoice: '}<bdi>{DEMO_INVOICE}</bdi></p>
-                                <p>{ar ? 'الإجمالي الافتراضي للفاتورة: ' : 'Fictional invoice total: '}{money(grandTotal)}</p>
+                                <div className="border rounded bg-white p-3 my-3">
+                                    <h3 className="h5">{ar ? 'فاتورة تجريبية غير ضريبية — DEMO ONLY' : 'Sample non-tax receipt — DEMO ONLY'}</h3>
+                                    <p>{ar ? 'العميل: ' : 'Customer: '}{DEMO_CUSTOMER_NAME}</p>
+                                    <p>{ar ? 'مرجع الطلب: ' : 'Order reference: '}<bdi>{DEMO_REF}</bdi></p>
+                                    <p>{ar ? 'القطعة: ' : 'Part: '}{DEMO_PART}</p>
+                                    <p>{ar ? 'الكمية: ' : 'Quantity: '}{demo.qty}</p>
+                                    <table className="table table-sm">
+                                        <tbody>
+                                            <tr><td>{ar ? 'قيمة القطع' : 'Items'}</td><td>{money(subtotal)}</td></tr>
+                                            <tr><td>{ar ? 'ضريبة وهمية للاختبار' : 'Mock tax (not official)'}</td><td>{money(tax)}</td></tr>
+                                            <tr><td>{ar ? 'شحن وهمي' : 'Mock shipping'}</td><td>{money(shipping)}</td></tr>
+                                            <tr><th>{ar ? 'إجمالي العرض التجريبي' : 'Fictional total'}</th><th>{money(grandTotal)}</th></tr>
+                                        </tbody>
+                                    </table>
+                                    <p className="small text-danger font-weight-bold">
+                                        {ar ? 'هذه ليست فاتورة ضريبية أو إثبات دفع. لا يوجد طلب حقيقي لدى Odoo.' : 'NOT a tax invoice or proof of payment. No genuine Odoo order exists.'}
+                                    </p>
+                                    <button type="button" className="btn btn-outline-primary btn-sm"
+                                        onClick={() => window.print()}>
+                                        {ar ? 'طباعة شاشة الفاتورة التجريبية' : 'Print demo receipt screen'}
+                                    </button>
+                                </div>
                                 <p>{ar ? 'حالة الطلب: مكتمل بالمحاكاة، دون إثبات تسليم أو مستند ضريبي حقيقي.' : 'Demo complete; no proof of delivery or legally valid tax invoice.'}</p>
                                 <label className="d-block">
                                     <input type="checkbox" checked={demo.returnRequested}
