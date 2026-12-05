@@ -1,0 +1,43 @@
+// Market selection is NOT a currency conversion and never authorizes checkout.
+// Country determines the transaction currency; Odoo must quote in that currency.
+export type AutoGateMarket = 'SA' | 'EG';
+export type AutoGateCurrency = 'SAR' | 'EGP';
+export const MARKET_CHANGED = 'autogate-market-changed';
+const STORAGE_KEY = 'autogate-market-v1';
+
+export function currencyForMarket(market: AutoGateMarket): AutoGateCurrency {
+    return market === 'EG' ? 'EGP' : 'SAR';
+}
+export function getAutoGateMarket(): AutoGateMarket {
+    if (typeof window === 'undefined') return 'SA';
+    try {
+        return window.sessionStorage.getItem(STORAGE_KEY) === 'EG' ? 'EG' : 'SA';
+    } catch (_) {
+        return 'SA';
+    }
+}
+export function setAutoGateMarket(market: AutoGateMarket): void {
+    if (typeof window === 'undefined') return;
+    try {
+        window.sessionStorage.setItem(STORAGE_KEY, market);
+    } catch (_) {
+        // Works in memory for the current view even if browser storage is denied.
+    }
+    window.dispatchEvent(new Event(MARKET_CHANGED));
+}
+export const paymentSuggestions: Record<AutoGateMarket, { code: string; ar: string; en: string }[]> = {
+    SA: [
+        { code: 'mada', ar: 'مدى', en: 'mada' },
+        { code: 'visa', ar: 'فيزا', en: 'Visa' },
+        { code: 'mastercard', ar: 'ماستركارد', en: 'Mastercard' },
+        { code: 'apple-pay', ar: 'Apple Pay', en: 'Apple Pay' },
+        { code: 'stc-pay', ar: 'STC Pay', en: 'STC Pay' },
+    ],
+    EG: [
+        { code: 'meeza', ar: 'ميزة', en: 'Meeza' },
+        { code: 'visa', ar: 'فيزا', en: 'Visa' },
+        { code: 'mastercard', ar: 'ماستركارد', en: 'Mastercard' },
+        { code: 'wallets-eg', ar: 'محافظ الهاتف المصرية', en: 'Egyptian mobile wallets' },
+        { code: 'fawry', ar: 'فوري (حسب مزود الدفع)', en: 'Fawry (if enabled by provider)' },
+    ],
+};
