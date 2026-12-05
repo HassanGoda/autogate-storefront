@@ -16,6 +16,8 @@ import Checkbox from '~/components/shared/Checkbox';
 import CheckoutCart from '~/components/shop/CheckoutCart';
 import CheckoutForm from '~/components/shop/CheckoutForm';
 import CheckoutPayments from '~/components/shop/CheckoutPayments';
+import StoreDemoCheckout from '~/components/shop/StoreDemoCheckout';
+import { readStoreDemo } from '~/services/commerce/storefrontDemo';
 import CommerceJourney from '~/components/shop/CommerceJourney';
 import PageTitle from '~/components/shared/PageTitle';
 import url from '~/services/url';
@@ -101,10 +103,12 @@ function Page() {
     }, [intl, cart, userSignUp, router]);
 
     useEffect(() => {
-        if (cart.stateFrom === 'client' && cart.items.length < 1) {
+        if (cart.stateFrom === 'client' && cart.items.length < 1 && !readStoreDemo().added) {
             router.replace(url.cart()).then();
         }
     }, [cart.stateFrom, cart.items.length, router]);
+
+    if (router.isReady && readStoreDemo().added && !readStoreDemo().ordered) return <StoreDemoCheckout />;
 
     if (cart.items.length < 1) {
         return null;
