@@ -49,11 +49,12 @@ async function test(locale, market, city, payment, isMobile) {
             await page.locator('input[type="checkbox"]').last().check();
             assert(await page.locator('#store-checkout-place').isDisabled(), 'Order must be blocked before full online payment');
             await page.locator('#store-checkout-simulate-full-payment').click();
-            assert(await page.locator('#store-checkout-place').isEnabled(), 'Full-payment simulation should unlock checkout');
+            assert(await page.locator('#store-checkout-place').isDisabled(), 'API/payment review still required after full payment');
         } else {
             await page.locator('input[type="checkbox"]').last().check();
         }
         await page.locator('[data-testid="store-step-continue-8"]').click();
+        assert(await page.locator('#store-checkout-place').isEnabled(), 'Full-payment and step 8 review must unlock checkout');
         await page.locator('#store-checkout-place').click();
         await page.waitForURL(/cart\/checkout\/DEMO-STORE-AUDI-0000212/);
         await page.getByText('DEMO-STORE-AUDI-0000212').first().waitFor();
