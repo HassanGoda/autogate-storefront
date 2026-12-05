@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import { isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 
@@ -81,8 +81,10 @@ export default function StoreDemoApiStep({
 }: Props) {
     const router = useRouter();
     const ar = router.locale === 'ar';
+    const [active, setActive] = useState(false);
+    useEffect(() => { setActive(isHassanDemoActive()); }, []);
     const item = requirements[step];
-    if (!item || !isHassanDemoActive()) return null;
+    if (!item || !active) return null;
     return (
         <section className="card my-3 border-warning" data-testid={`store-api-step-${step}`}
             aria-label={(ar ? 'متطلبات الخطوة ' : 'Requirements for step ') + step} dir={ar ? 'rtl' : 'ltr'}>
