@@ -1,6 +1,7 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
 import React from 'react';
+import StoreDemoRegistration from '~/components/account/StoreDemoRegistration';
 // third-party
 import classNames from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -48,6 +49,7 @@ function Page() {
             </div>
             <div className="block">
                 <div className="container container--max--lg">
+                    <StoreDemoRegistration />
                     <div className="row">
                         <div className="col-md-6 d-flex">
                             <div className="card flex-grow-1 mb-md-0 mr-0 mr-lg-3 ml-0 ml-lg-4">
