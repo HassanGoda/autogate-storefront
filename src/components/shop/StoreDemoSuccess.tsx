@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 import PageTitle from '~/components/shared/PageTitle';
 import BlockSpace from '~/components/blocks/BlockSpace';
-import { DEMO_NAME, DEMO_ORDER, StoreDemo, mockQuote, money, readStoreDemo } from '~/services/commerce/storefrontDemo';
+import { DEMO_NAME, DEMO_ORDER, StoreDemo, mockQuote, money, readStoreDemo, isSimulatedFullPayment } from '~/services/commerce/storefrontDemo';
 
 export default function StoreDemoSuccess() {
     const router = useRouter();
@@ -23,7 +23,10 @@ export default function StoreDemoSuccess() {
                 <p>{ar ? 'رقم الطلب التجريبي:' : 'Mock order number:'} <bdi>{DEMO_ORDER}</bdi></p>
                 <p>{ar ? 'المنتج:' : 'Item:'} {ar ? 'فرامل أمامية تجريبية Audi A8 2023' : 'Audi A8 2023 sample front brake pads'}</p>
                 <p>{ar ? 'الإجمالي:' : 'Mock total:'} <strong>{money(mockQuote(d).total, d.market, ar)}</strong></p>
-                <p>{ar ? 'حالة الدفع: تمت محاكاة النجاح دون تحصيل.' : 'Payment status: simulated success without a charge.'}</p>
+                <p role="status">{d.market === 'SA' && isSimulatedFullPayment(d)
+                    ? (ar ? 'حالة الدفع: محاكاة سداد 100% من إجمالي الطلب إلكترونيًا، دون عملية بنكية أو خصم فعلي.'
+                        : 'Payment: 100% of total simulated online; no actual PSP transaction or charge.')
+                    : (ar ? 'حالة الدفع: محاكاة فقط، لم يحدث تحصيل فعلي.' : 'Payment: simulated only, no real charge.')}</p>
                 <button type="button" className="btn btn-primary"
                     onClick={() => router.push('/track-order?reference=' + DEMO_ORDER)}>
                     {ar ? 'متابعة الطلب والشحنة عبر صفحة التتبع' : 'Track this order via tracking page'}
