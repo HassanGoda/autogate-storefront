@@ -17,6 +17,7 @@ import url from '~/services/url';
 import { Cross12Svg } from '~/svg';
 import { ICartItem } from '~/store/cart/cartTypes';
 import OdooReviewCart from '~/components/shop/OdooReviewCart';
+import CommerceJourney from '~/components/shop/CommerceJourney';
 import { readOdooReview, REVIEW_CHANGED } from '~/services/commerce/odooReview';
 import { useCart, useCartRemoveItem, useCartUpdateQuantities } from '~/store/cart/cartHooks';
 
@@ -353,6 +354,7 @@ function Page() {
 
             <div className="block">
                 <div className="container">
+                    <CommerceJourney currentView="cart" />
                     <div className="cart">
                         <div className="cart__table cart-table">
                             {l10n(table)}
