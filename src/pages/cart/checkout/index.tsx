@@ -125,7 +125,7 @@ function Page() {
             />
 
             <FormProvider {...formMethods}>
-                <form className="checkout block" onSubmit={handleSubmit(checkout)}>
+                <form className="checkout block" onSubmit={(event) => event.preventDefault()}>
                     <div className="container container--max--xl">
                         <div className="row">
                             {l10n(!user && (
@@ -163,6 +163,11 @@ function Page() {
                                         <CheckoutCart />
 
                                         <p className="alert alert-warning" role="note"><FormattedMessage id="CHECKOUT_DEMO_NOTICE" /></p>
+                                        <p className="alert alert-danger" role="status">
+                                            {intl.locale === 'ar'
+                                                ? 'لا تُنفَّذ أي عمليات دفع أو أوامر بيع حاليًا. لن تُسجَّل بيانات الدفع أو يُنشأ طلب تجريبي.'
+                                                : 'Payments and sales orders are disabled. No payment will be charged and no demo order will be created.'}
+                                        </p>
                                         <CheckoutPayments />
                                         {orderError && <p role="alert"><FormattedMessage id="CHECKOUT_DEMO_ERROR" /></p>}
 
@@ -195,7 +200,7 @@ function Page() {
 
                                         <button
                                             type="submit"
-                                            disabled={checkoutInProgress}
+                                            disabled
                                             className={classNames(
                                                 'btn',
                                                 'btn-primary',
@@ -206,7 +211,7 @@ function Page() {
                                                 },
                                             )}
                                         >
-                                            <FormattedMessage id="CHECKOUT_DEMO_SUBMIT" />
+                                            {intl.locale === 'ar' ? 'الشراء متوقف حتى اكتمال ربط Odoo والدفع' : 'Checkout unavailable until Odoo and payment integration'}
                                         </button>
                                     </div>
                                 </div>
