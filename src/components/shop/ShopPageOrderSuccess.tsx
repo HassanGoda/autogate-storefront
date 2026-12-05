@@ -11,6 +11,7 @@ import AppLink from '~/components/shared/AppLink';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import CurrencyFormat from '~/components/shared/CurrencyFormat';
 import PageTitle from '~/components/shared/PageTitle';
+import CommerceJourney from '~/components/shop/CommerceJourney';
 import url from '~/services/url';
 import { Check100Svg } from '~/svg';
 import { IOrder } from '~/interfaces/order';
@@ -46,6 +47,7 @@ function ShopPageOrderSuccess(props: Props) {
 
             <div className="block order-success">
                 <div className="container">
+                    <CommerceJourney currentView="tracking" />
                     <div className="order-success__body">
                         <div className="order-success__header">
                             <Check100Svg className="order-success__icon" />

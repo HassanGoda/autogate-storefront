@@ -1,0 +1,133 @@
+<!doctype html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="en" dir="ltr"><head><meta charset="UTF-8"><meta name="ProgId" content="Word.Document"><style>body{font-family:Calibri,sans-serif;font-size:11pt;line-height:1.5;color:#142d42}h1{font-size:20pt;color:#145c77}h2{font-size:15pt;color:#145c77;border-bottom:1px solid #d5e4eb}h3{font-size:12pt}th,td{vertical-align:top;font-size:9pt}p{margin:5pt 0}code{font-family:Consolas,Courier New,monospace;font-size:9pt;background:#edf3f5}</style></head><body><h1>AutoGate — 12-Step Customer Journey and Odoo API Requirements (English)</h1>
+<p><strong>Document version:</strong> 1.0 | <strong>Date:</strong> 5 December 2026 | <strong>Audience:</strong> Odoo backend developer and AutoGate frontend delivery team</p>
+<p><strong>Scope:</strong> New customer registration to real Audi brake order and delivery, including SA/EG markets, with safe demo and staged activation.</p>
+<h2>End-to-end map</h2>
+<table cellspacing="0" cellpadding="6" border="1" style="border-collapse:collapse;width:100%"><tr><th style="background:#dceaf0">#</th><th style="background:#dceaf0">Stage</th><th style="background:#dceaf0">Primary technical gate</th></tr><tr><td>1</td><td>Customer registration and sign-in</td><td>POST /api/v1/auth/register</td></tr><tr><td>2</td><td>Choose country and currency</td><td>GET /api/v1/commerce/markets</td></tr><tr><td>3</td><td>Select Audi vehicle</td><td>GET /api/v1/vehicles/makes</td></tr><tr><td>4</td><td>Find and validate brake part</td><td>Existing POST /api/v1/products/parts (inspect schema)</td></tr><tr><td>5</td><td>Stock validation and shopping cart</td><td>GET /api/v1/inventory/availability?product_id=...</td></tr><tr><td>6</td><td>Customer delivery address</td><td>GET/POST /api/v1/customers/addresses</td></tr><tr><td>7</td><td>Final quote: prices, tax and shipping</td><td>POST /api/v1/commerce/checkout/quote</td></tr><tr><td>8</td><td>Sandbox payment</td><td>GET /api/v1/payments/methods</td></tr><tr><td>9</td><td>Create and confirm Odoo sales order</td><td>POST /api/v1/commerce/orders</td></tr><tr><td>10</td><td>Reserve stock and process warehouse</td><td>Odoo stock availability/reservation/picking/pack/delivery validation via server service or native Odoo workflow.</td></tr><tr><td>11</td><td>Book carrier shipment and dispatch</td><td>POST /api/v1/shipping/shipments</td></tr><tr><td>12</td><td>Track final delivery, invoice and after-sales</td><td>GET /api/v1/commerce/orders/{reference}/status</td></tr></table>
+<h2>Step 1 — Customer registration and sign-in</h2>
+<p><strong>Customer action:</strong> New buyer selects Create Account or Sign In, B2C/B2B and SA/EG, enters legal details in the genuine secured service, verifies email/mobile OTP, signs in.</p>
+<p><strong>Frontend scope:</strong> Existing account page is fake-backed and must stay disabled until real Odoo auth. Audi demo provides read-only fictional details and illustrative OTP 123456 (never for production). Show consent, validation, error, verified-session state and recovery.</p>
+<p><strong>Required APIs (proposed):</strong> POST /api/v1/auth/register; POST /api/v1/auth/verify; POST /api/v1/auth/resend; POST /api/v1/auth/login; GET /api/v1/auth/me; POST /api/v1/auth/logout; password reset flow.</p>
+<p><strong>Request fields / input:</strong> name, email, phone if agreed, password over HTTPS, country, language, B2C/B2B, consent, verification token.</p>
+<p><strong>Response / output:</strong> opaque session cookie; authorized Odoo res.partner and res.users identifiers; verified status; expiry; safe errors.</p>
+<p><strong>What we need from Odoo developer:</strong> Odoo edition/version, staging domain, exact endpoints, portal identity and B2B approval logic, CSRF/CORS/cookie/session, OTP provider, sanitized examples.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Duplicate email, weak password, OTP expired/incorrect, 401, 429, cookie logout, no PII logged; no wholesale privileges before B2B approval.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 2 — Choose country and currency</h2>
+<p><strong>Customer action:</strong> Customer selects Saudi Arabia (SAR) or Egypt (EGP); sees matching market without false currency conversion.</p>
+<p><strong>Frontend scope:</strong> Market selector persists preference, updates payment and delivery labels; invalid country or unavailable price must block final checkout.</p>
+<p><strong>Required APIs (proposed):</strong> GET /api/v1/commerce/markets; GET /api/v1/commerce/markets/{country}/capabilities (proposed).</p>
+<p><strong>Request fields / input:</strong> country SA/EG, account segment, delivery country.</p>
+<p><strong>Response / output:</strong> currency, merchant entity, fiscal position/pricelist, available payment and shipping capability flags.</p>
+<p><strong>What we need from Odoo developer:</strong> Who sells legally in Egypt? SA cross-border or Egyptian entity; approved pricelists, warehouse and tax map.</p>
+<p><strong>Acceptance tests and exceptions:</strong> SA/SAR and EG/EGP correct; no SAR price presented as EGP, unavailable market produces explicit reason.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 3 — Select Audi vehicle</h2>
+<p><strong>Customer action:</strong> Pick make Audi, model A8, year 2023, engine and trim; optionally VIN.</p>
+<p><strong>Frontend scope:</strong> Existing car finder with make logo and AR/EN names; keep theme hierarchy and show unknown engine/fitment states.</p>
+<p><strong>Required APIs (proposed):</strong> GET /api/v1/vehicles/makes; /models; /years; /engines; /trims; POST /api/v1/vehicles/vin/resolve (if licensed).</p>
+<p><strong>Request fields / input:</strong> make_id, model_id, year, engine_id, trim_id, optionally VIN.</p>
+<p><strong>Response / output:</strong> canonical vehicle ID, localized labels, engine/trim, source/confidence and compatibility coverage.</p>
+<p><strong>What we need from Odoo developer:</strong> Actual source for TecDoc or licensed compatibility; vehicle catalog coverage and Audi A8 2023 sample response.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Chain filters correctly, invalid make/model rejected, VIN failure states safe, RTL/EN names consistent.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 4 — Find and validate brake part</h2>
+<p><strong>Customer action:</strong> Search brake parts for the selected Audi A8; open actual item photo, fitment and OEM reference.</p>
+<p><strong>Frontend scope:</strong> Real product card uses Odoo ID, genuine image, availability indicator, verified match or clear 'unverified' disclaimer.</p>
+<p><strong>Required APIs (proposed):</strong> Existing POST /api/v1/products/parts (inspect schema); GET /api/v1/products/{product_id} and compatibility lookup (proposed).</p>
+<p><strong>Request fields / input:</strong> vehicle ID, selected filters, search text/part number, page/limit.</p>
+<p><strong>Response / output:</strong> product_id, variant_id, default_code, OEM, brand, bilingual names, image, fitment source, currency and priced value.</p>
+<p><strong>What we need from Odoo developer:</strong> Real Audi test product with Odoo product/variant ID, image, source-validated fitment. Do NOT assume sample 0000212 fits.</p>
+<p><strong>Acceptance tests and exceptions:</strong> No duplicate SKU used as primary ID; correct fitment; no placeholder image; pagination and no-result cases.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 5 — Stock validation and shopping cart</h2>
+<p><strong>Customer action:</strong> Choose quantity of brake part and add it to basket; edit/remove before checkout.</p>
+<p><strong>Frontend scope:</strong> Use real Odoo item ID; cart state is local until validated. Show quantity and server availability but no fake order.</p>
+<p><strong>Required APIs (proposed):</strong> GET /api/v1/inventory/availability?product_id=...; POST /api/v1/commerce/cart/validate.</p>
+<p><strong>Request fields / input:</strong> product_id/variant_id, quantity, market, buyer segment and warehouse routing hints.</p>
+<p><strong>Response / output:</strong> sellable qty, reserved qty as permitted, price, quote reference, expiry, stock shortage/backorder rules.</p>
+<p><strong>What we need from Odoo developer:</strong> Stock source, warehouse locations and reservation policy; product ID plus qty in response.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Insufficient stock, concurrent buyers, min/max qty, changed price, tampering and expired quote.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 6 — Customer delivery address</h2>
+<p><strong>Customer action:</strong> Customer enters receiver details and selects delivery city/address, or an authorized saved address.</p>
+<p><strong>Frontend scope:</strong> Validated SA/EG address form; display country-required fields and eligible service areas; do not ask for unnecessary information.</p>
+<p><strong>Required APIs (proposed):</strong> GET/POST /api/v1/customers/addresses; POST /api/v1/shipping/validate-address.</p>
+<p><strong>Request fields / input:</strong> authenticated partner, recipient name/phone, country, city, street/district, postal and other required fields.</p>
+<p><strong>Response / output:</strong> address_id, normalized address, validation errors, coverage confirmation.</p>
+<p><strong>What we need from Odoo developer:</strong> Required address format, SA national address fields if applicable, Egypt coverage rules, guest checkout policy.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Country swap invalidates old quote; unauthorized address retrieval blocked, missing fields and unsupported city handled.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 7 — Final quote: prices, tax and shipping</h2>
+<p><strong>Customer action:</strong> Review item total, discount, tax, shipping service and final grand total in correct currency.</p>
+<p><strong>Frontend scope:</strong> Render only signed/approved server quote with expiry; show shipping time only if carrier provides a reliable estimate.</p>
+<p><strong>Required APIs (proposed):</strong> POST /api/v1/commerce/checkout/quote; GET /api/v1/shipping/rates.</p>
+<p><strong>Request fields / input:</strong> validated cart, delivery address ID, market, customer type, service selection.</p>
+<p><strong>Response / output:</strong> quote_id, currency, line prices, tax breakdown, discount, freight, grand_total, delivery methods, expiry.</p>
+<p><strong>What we need from Odoo developer:</strong> Approved price lists, taxes and carriers for SA/EG, B2B price policy, shipping tariff and quote TTL.</p>
+<p><strong>Acceptance tests and exceptions:</strong> No cart-authoritative prices, no client-side FX, expired quote forces refresh, tax and freight precision.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 8 — Sandbox payment</h2>
+<p><strong>Customer action:</strong> Choose market-specific payment method and complete a gateway sandbox checkout with explicit TEST MODE.</p>
+<p><strong>Frontend scope:</strong> Geidea/Paymob candidates in both countries, Fawry and Egyptian local methods as enabled; no card details stored in frontend.</p>
+<p><strong>Required APIs (proposed):</strong> GET /api/v1/payments/methods; POST /api/v1/payments/sessions; POST /api/v1/payments/webhook; GET /api/v1/payments/{payment_id}/status.</p>
+<p><strong>Request fields / input:</strong> quote_id, amount and currency verified server-side, Odoo reference, chosen enabled gateway/method, idempotency key.</p>
+<p><strong>Response / output:</strong> opaque redirect/session reference, verified succeeded/pending/failed state, provider transaction ID.</p>
+<p><strong>What we need from Odoo developer:</strong> Contracted merchant account and test credentials via secret manager, webhook signatures, refund capability, eligible methods for each country.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Success, failure, callback replay, amount/currency mismatch, no duplicate charge; live checkout disabled.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 9 — Create and confirm Odoo sales order</h2>
+<p><strong>Customer action:</strong> Receive order confirmation and reference only when Odoo authoritatively confirms the agreed payment/collection policy.</p>
+<p><strong>Frontend scope:</strong> Display genuine order reference or pending status, never a fake paid order; direct to My Orders.</p>
+<p><strong>Required APIs (proposed):</strong> POST /api/v1/commerce/orders; GET /api/v1/commerce/orders/{reference}; order status events.</p>
+<p><strong>Request fields / input:</strong> authenticated customer, quote_id, approved delivery, verified payment reference/status, idempotency key.</p>
+<p><strong>Response / output:</strong> sale_order_id, order_reference, Odoo order state, line IDs, amounts, timestamps and errors.</p>
+<p><strong>What we need from Odoo developer:</strong> sale.order model, ordering/payment sequence, unique external reference and idempotency behavior.</p>
+<p><strong>Acceptance tests and exceptions:</strong> No duplicate sales on callback retries; unpaid order not shown paid; refund/cancel semantics.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 10 — Reserve stock and process warehouse</h2>
+<p><strong>Customer action:</strong> See Preparing after backend starts legitimate picking; stock is reserved and packed.</p>
+<p><strong>Frontend scope:</strong> Track verified preparing events; do not update inventory from browser.</p>
+<p><strong>Required APIs (proposed):</strong> Odoo stock availability/reservation/picking/pack/delivery validation via server service or native Odoo workflow.</p>
+<p><strong>Request fields / input:</strong> sale_order_id, warehouse_id, picking_id, product IDs, picked/packed qty, package dimensions.</p>
+<p><strong>Response / output:</strong> reservation status, picking_id, selected warehouse, validated stock move, shortage/backorder events.</p>
+<p><strong>What we need from Odoo developer:</strong> Choose two-/three-step route, warehouse map, stock_move semantics, barcodes and partial fulfillment rules.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Reservation vs deduction; concurrency, cancellation unreserve, partial pick, validate once, no double deduction.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 11 — Book carrier shipment and dispatch</h2>
+<p><strong>Customer action:</strong> After packing, customer gets valid tracking number and carrier name once booking succeeds.</p>
+<p><strong>Frontend scope:</strong> Show shipped only after validated dispatch; show carrier tracking link if trusted.</p>
+<p><strong>Required APIs (proposed):</strong> POST /api/v1/shipping/shipments; POST /api/v1/shipping/webhook; shipment.dispatched internal event.</p>
+<p><strong>Request fields / input:</strong> order/picking IDs, shipper/recipient, packages, weight/dimensions, value/currency, service.</p>
+<p><strong>Response / output:</strong> shipment_id, tracking_number, label URL, carrier status, verified dispatch timestamp.</p>
+<p><strong>What we need from Odoo developer:</strong> Contracted carrier(s) for SA/EG, sandbox API, package rules, idempotent webhook and label-vs-dispatch semantics.</p>
+<p><strong>Acceptance tests and exceptions:</strong> Tracking comes AFTER booking; label not equivalent to dispatch, retries and missing carrier callback safe.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Step 12 — Track final delivery, invoice and after-sales</h2>
+<p><strong>Customer action:</strong> Customer watches Shipped → Out for Delivery → Delivered, downloads invoice, initiates authorized return/refund.</p>
+<p><strong>Frontend scope:</strong> Authenticated order-status timeline, event times, per-package tracking, accessible exceptions; optional email/SMS/WhatsApp alerts.</p>
+<p><strong>Required APIs (proposed):</strong> GET /api/v1/commerce/orders/{reference}/status; carrier webhook; GET /api/v1/invoices/{id}; returns/refunds APIs.</p>
+<p><strong>Request fields / input:</strong> authenticated order reference or scoped signed link, verified carrier event, delivery proof, approved RMA.</p>
+<p><strong>Response / output:</strong> status history, delivered_at and proof, invoice/credit note, return/refund state and notifications.</p>
+<p><strong>What we need from Odoo developer:</strong> Shipment tracking contract, fiscal invoicing (ZATCA/EG as applicable), notification provider and consent policy.</p>
+<p><strong>Acceptance tests and exceptions:</strong> No fake completion or estimated-time auto-transition; split shipment, unauthorized lookup, failed delivery, refund/return cases.</p>
+<p><strong>State:</strong> API integration pending until verified with staging. Existing demos are never production transactions.</p>
+<h2>Cross-cutting integration rules</h2>
+<p style="margin-left:14pt">• Existing AutoGate RedParts structure, routes and AR/EN support must remain unchanged.</p>
+<p style="margin-left:14pt">• All API names below are <strong>proposed contracts</strong>, NOT confirmed live endpoints. The Pakistani Odoo developer must return exact working HTTPS staging URLs, methods, JSON schemas, status/error codes and Swagger/Postman.</p>
+<p style="margin-left:14pt">• Odoo is authoritative for customer/partner identity, pricing, tax, inventory, orders and accounting. Payment-provider signed webhooks determine paid status; carrier-verified events determine shipping status.</p>
+<p style="margin-left:14pt">• Never use the existing browser-only Audi A8 2023 / sample brake ref <code>0000212</code> as verified real fitment, stock or selling price. The fictional <code>DEMO-AUDI-0000212</code> is not an Odoo order.</p>
+<p style="margin-left:14pt">• Saudi Arabia SA/SAR and Egypt EG/EGP require separate approved price lists, taxes, legal/merchant entities, payment methods and carriers; do not synthesize Egypt prices from Saudi prices.</p>
+<p style="margin-left:14pt">• Every write needs identity/authorization, server-side validation, idempotency, audit logging and staging tests. No production secrets in GitHub, frontend code or chat.</p>
+<p style="margin-left:14pt">• Demo Mode is a safe UI simulation only. Official gateway/Odoo/carrier Sandbox transactions require verified test accounts; actual money, invoices, stock deduction, or shipping must remain disabled until signed acceptance.</p>
+<h2>First hand-off: developer reply required for Step 1</h2>
+<p>Please supply the existing or proposed Odoo <strong>register / verify OTP / login / me / logout / reset-password</strong> API contract, Odoo version and edition, HTTPS staging URL, cookie/session/CSRF/CORS design, <code>res.partner</code> / <code>res.users</code> mapping, SA/EG and B2C/B2B policies, consent and account verification requirements, sanitized JSON examples of success and failure, Postman/OpenAPI documentation, and a secure route for test credentials. Indicate which are already running and which require development.</p>
+<h2>Acceptance and governance</h2>
+<p>Each step is accepted only after (a) API schema agreement, (b) bilingual frontend integration without theme changes, (c) verified staging response, (d) negative/retry/security tests, and (e) documented evidence. Steps 8–12 must remain nonproduction until payment, warehouse and carrier integration checks pass. Confirm cancellation, split shipments, refunds and exceptions separately.</p>
+<h2>Repository references</h2>
+<p style="margin-left:14pt">• https://github.com/HassanGoda/autogate-storefront/pull/10</p>
+<p style="margin-left:14pt">• https://github.com/HassanGoda/autogate-storefront/issues/11</p>
+<p style="margin-left:14pt">• https://github.com/HassanGoda/autogate-storefront/issues/12</p>
+<p style="margin-left:14pt">• <code>docs/STEP1_CUSTOMER_REGISTRATION_AR_EN.md</code></p>
+<p style="margin-left:14pt">• <code>docs/CUSTOMER_JOURNEY_ORDER_TO_DELIVERY_AR_EN.md</code></p>
+<p style="margin-left:14pt">• <code>docs/PAYMENTS_SA_EG_AR_EN.md</code></p>
+<p style="margin-left:14pt">• <code>docs/AUDI_BRAKES_END_TO_END_DEMO_AR_EN.md</code></p></body></html>

@@ -1,6 +1,6 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 // third-party
 import classNames from 'classnames';
 import { FormattedMessage } from 'react-intl';
@@ -12,6 +12,8 @@ import CurrencyFormat from '~/components/shared/CurrencyFormat';
 import url from '~/services/url';
 import { Cross10Svg } from '~/svg';
 import { useCart, useCartRemoveItem } from '~/store/cart/cartHooks';
+import { readOdooReview, REVIEW_CHANGED } from '~/services/commerce/odooReview';
+import { useRouter } from 'next/router';
 
 interface Props {
     onCloseMenu: () => void;
@@ -23,9 +25,26 @@ function Dropcart(props: Props) {
     const { onCloseMenu } = props;
     const cart = useCart();
     const cartRemoveItem = useCartRemoveItem();
+    const { locale } = useRouter();
+    const [reviewCount, setReviewCount] = useState(0);
+    useEffect(() => {
+        const sync = () => setReviewCount(readOdooReview().reduce((n, x) => n + x.quantity, 0));
+        sync();
+        window.addEventListener(REVIEW_CHANGED, sync);
+        return () => window.removeEventListener(REVIEW_CHANGED, sync);
+    }, []);
 
     return (
         <div className="dropcart">
+            {reviewCount > 0 && (
+                <div className="alert alert-info m-2">
+                    <AppLink href={url.cart()} onClick={onCloseMenu}>
+                        {locale === 'ar'
+                            ? `مراجعة قطع Odoo المختارة (${reviewCount}) – ليست طلب شراء`
+                            : `Review selected Odoo parts (${reviewCount}) – not an order`}
+                    </AppLink>
+                </div>
+            )}
             {l10n(cart.items.length === 0 && (
                 <div className="dropcart__empty">
                     <FormattedMessage id="TEXT_YOUR_SHOPPING_CART_IS_EMPTY" />
