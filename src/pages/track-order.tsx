@@ -1,6 +1,9 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
 import React from 'react';
+import { useRouter } from 'next/router';
+import StoreDemoTracking from '~/components/shop/StoreDemoTracking';
+import { DEMO_ORDER, readStoreDemo, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 // third-party
 import { FormattedMessage, useIntl } from 'react-intl';
 // application
@@ -11,6 +14,8 @@ function Page() {
     const l10n = useLocalize();
 
     const intl = useIntl();
+    const router = useRouter();
+    if (router.isReady && router.query.reference === DEMO_ORDER && isHassanDemoActive() && readStoreDemo().ordered) return <StoreDemoTracking />;
 
     return (
         <React.Fragment>

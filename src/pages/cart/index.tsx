@@ -1,6 +1,8 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import StoreDemoCart from '~/components/shop/StoreDemoCart';
+import { readStoreDemo, STORE_DEMO_CHANGED, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 // third-party
 import classNames from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -31,6 +33,13 @@ function Page() {
     const cartRemoveItem = useCartRemoveItem();
     const cartUpdateQuantities = useCartUpdateQuantities();
     const [quantities, setQuantities] = useState<Quantity[]>([]);
+    const [hassanCart, setHassanCart] = useState(false);
+    useEffect(() => {
+        const refresh = () => setHassanCart(isHassanDemoActive() && readStoreDemo().added && !readStoreDemo().ordered);
+        refresh();
+        window.addEventListener(STORE_DEMO_CHANGED, refresh);
+        return () => window.removeEventListener(STORE_DEMO_CHANGED, refresh);
+    }, []);
     const { items } = cart;
 
     const updateQuantities = () => (
@@ -78,6 +87,8 @@ function Page() {
             ];
         });
     };
+
+    if (hassanCart) return <StoreDemoCart />;
 
     if (items.length === 0) {
         return (
