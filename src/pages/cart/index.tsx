@@ -17,6 +17,8 @@ import url from '~/services/url';
 import { Cross12Svg } from '~/svg';
 import { ICartItem } from '~/store/cart/cartTypes';
 import OdooReviewCart from '~/components/shop/OdooReviewCart';
+import AudiBrakesDemo from '~/components/shop/AudiBrakesDemo';
+import { useRouter } from 'next/router';
 import CommerceJourney from '~/components/shop/CommerceJourney';
 import { readOdooReview, REVIEW_CHANGED } from '~/services/commerce/odooReview';
 import { useCart, useCartRemoveItem, useCartUpdateQuantities } from '~/store/cart/cartHooks';
@@ -30,6 +32,7 @@ function Page() {
     const l10n = useLocalize();
 
     const intl = useIntl();
+    const router = useRouter();
     const cart = useCart();
     const cartRemoveItem = useCartRemoveItem();
     const cartUpdateQuantities = useCartUpdateQuantities();
@@ -88,6 +91,8 @@ function Page() {
             ];
         });
     };
+
+    if (router.isReady && router.query.demo === 'audi-brakes') return <AudiBrakesDemo />;
 
     // Keep backend parts separate from the template's mock cart and checkout.
     if (hasOdooReview) return <OdooReviewCart />;
