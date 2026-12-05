@@ -1,75 +1,33 @@
-import { useLocalize } from '~/services/i18n/localize';
-// react
 import React from 'react';
-// third-party
-import { FormattedMessage, useIntl } from 'react-intl';
-// application
+import { useIntl } from 'react-intl';
+import AppLink from '~/components/shared/AppLink';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import PageTitle from '~/components/shared/PageTitle';
+import CommerceJourney from '~/components/shop/CommerceJourney';
 
-function Page() {
-    const l10n = useLocalize();
-
+export default function TrackOrderPage() {
     const intl = useIntl();
-
+    const ar = intl.locale === 'ar';
     return (
         <React.Fragment>
-            <PageTitle>{l10n(intl.formatMessage({ id: 'HEADER_TRACK_ORDER' }))}</PageTitle>
-
+            <PageTitle>{ar ? 'متابعة الطلب والشحنة' : 'Track order and shipment'}</PageTitle>
             <BlockSpace layout="after-header" />
-
-            <div className="block">
-                <div className="container">
-                    <div className="row justify-content-center">
-                        <div className="col-12 col-md-8 col-lg-6 col-xl-5 col-xxl-4">
-                            <div className="card ml-md-3 mr-md-3">
-                                <div className="card-body card-body--padding--2">
-                                    <h1 className="card-title card-title--lg">
-                                        <FormattedMessage id="HEADER_TRACK_ORDER" />
-                                    </h1>
-
-                                    <p className="mb-4">
-                                        <FormattedMessage id="TEXT_TRACK_ORDER_HELP" />
-                                    </p>
-                                    <form>
-                                        <div className="form-group">
-                                            <label htmlFor="track-order-id">
-                                                <FormattedMessage id="INPUT_ORDER_ID_LABEL" />
-                                            </label>
-                                            <input
-                                                id="track-order-id"
-                                                type="text"
-                                                className="form-control"
-                                                placeholder={l10n(intl.formatMessage({ id: 'INPUT_ORDER_ID_PLACEHOLDER' }))}
-                                            />
-                                        </div>
-                                        <div className="form-group">
-                                            <label htmlFor="track-email">
-                                                <FormattedMessage id="INPUT_EMAIL_ADDRESS_LABEL" />
-                                            </label>
-                                            <input
-                                                id="track-email"
-                                                type="email"
-                                                className="form-control"
-                                                placeholder={l10n(intl.formatMessage({ id: 'INPUT_EMAIL_ADDRESS_PLACEHOLDER' }))}
-                                            />
-                                        </div>
-                                        <div className="form-group pt-4 mb-1">
-                                            <button type="submit" className="btn btn-primary btn-lg btn-block">
-                                                <FormattedMessage id="BUTTON_TRACK" />
-                                            </button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <div className="container py-4" dir={ar ? 'rtl' : 'ltr'}>
+                <h1>{ar ? 'متابعة الطلب حتى وصوله إليك' : 'Track your order to your door'}</h1>
+                <CommerceJourney currentView="tracking" />
+                <div className="alert alert-warning" role="status">
+                    <strong>{ar ? 'تتبع الشحنة الحقيقية غير متاح حاليًا.' : 'Live shipment tracking is not yet available.'}</strong>
+                    <p className="mb-0">
+                        {ar
+                            ? 'نجهز الربط مع أوامر البيع في Odoo وشركات الشحن للسعودية ومصر. لا يمكن عرض حالة طلب فعلية أو تحديد موعد تسليم قبل تفعيل هذه الخدمات. لا توجد حاجة لإدخال رقم طلب أو بيانات شخصية الآن.'
+                            : 'We are preparing secure order-status integration with Odoo and Saudi/Egypt carriers. Real order status and delivery estimates cannot be shown before that connection is active. No order number or personal details are needed at this time.'}
+                    </p>
                 </div>
+                <AppLink href="/cart" className="btn btn-primary">
+                    {ar ? 'العودة إلى السلة' : 'Return to cart'}
+                </AppLink>
             </div>
-
             <BlockSpace layout="before-footer" />
         </React.Fragment>
     );
 }
-
-export default Page;
