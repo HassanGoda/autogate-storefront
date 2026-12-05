@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import StoreDemoApiStep from '~/components/shop/StoreDemoApiStep';
 import PageTitle from '~/components/shared/PageTitle';
 import BlockSpace from '~/components/blocks/BlockSpace';
 import { DEMO_NAME, DEMO_ORDER, StoreDemo, mockQuote, money, readStoreDemo, isSimulatedFullPayment } from '~/services/commerce/storefrontDemo';
@@ -8,6 +9,7 @@ export default function StoreDemoSuccess() {
     const router = useRouter();
     const ar = router.locale === 'ar';
     const [d, setD] = useState<StoreDemo | null>(null);
+    const [orderReviewed, setOrderReviewed] = useState(false);
     useEffect(() => { setD(readStoreDemo()); }, []);
     if (!d) return null;
     return <React.Fragment>
@@ -27,10 +29,12 @@ export default function StoreDemoSuccess() {
                     ? (ar ? 'حالة الدفع: محاكاة سداد 100% من إجمالي الطلب إلكترونيًا، دون عملية بنكية أو خصم فعلي.'
                         : 'Payment: 100% of total simulated online; no actual PSP transaction or charge.')
                     : (ar ? 'حالة الدفع: محاكاة فقط، لم يحدث تحصيل فعلي.' : 'Payment: simulated only, no real charge.')}</p>
-                <button type="button" className="btn btn-primary"
+                <StoreDemoApiStep step={9} completed={orderReviewed}
+                    onContinue={() => setOrderReviewed(true)} />
+                {orderReviewed && <button type="button" className="btn btn-primary"
                     onClick={() => router.push('/track-order?reference=' + DEMO_ORDER)}>
                     {ar ? 'متابعة الطلب والشحنة عبر صفحة التتبع' : 'Track this order via tracking page'}
-                </button>
+                </button>}
             </div></div>
         </main>
         <BlockSpace layout="before-footer" />
