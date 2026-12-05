@@ -1,6 +1,6 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 // third-party
 import classNames from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -16,6 +16,8 @@ import PageTitle from '~/components/shared/PageTitle';
 import url from '~/services/url';
 import { Cross12Svg } from '~/svg';
 import { ICartItem } from '~/store/cart/cartTypes';
+import OdooReviewCart from '~/components/shop/OdooReviewCart';
+import { readOdooReview, REVIEW_CHANGED } from '~/services/commerce/odooReview';
 import { useCart, useCartRemoveItem, useCartUpdateQuantities } from '~/store/cart/cartHooks';
 
 interface Quantity {
@@ -32,6 +34,13 @@ function Page() {
     const cartUpdateQuantities = useCartUpdateQuantities();
     const [quantities, setQuantities] = useState<Quantity[]>([]);
     const { items } = cart;
+    const [hasOdooReview, setHasOdooReview] = useState(false);
+    useEffect(() => {
+        const refresh = () => setHasOdooReview(readOdooReview().length > 0);
+        refresh();
+        window.addEventListener(REVIEW_CHANGED, refresh);
+        return () => window.removeEventListener(REVIEW_CHANGED, refresh);
+    }, []);
 
     const updateQuantities = () => (
         cartUpdateQuantities(quantities.map((x) => ({
@@ -78,6 +87,9 @@ function Page() {
             ];
         });
     };
+
+    // Keep backend parts separate from the template's mock cart and checkout.
+    if (hasOdooReview) return <OdooReviewCart />;
 
     if (items.length === 0) {
         return (
