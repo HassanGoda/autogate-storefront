@@ -126,6 +126,7 @@ function Page() {
                                         <div className="form-group mb-0">
                                             <button
                                                 type="submit"
+                                                disabled
                                                 className={classNames('btn', 'btn-primary', 'mt-3', {
                                                     'btn-loading': signInForm.submitInProgress,
                                                 })}
@@ -227,6 +228,7 @@ function Page() {
                                         <div className="form-group mb-0">
                                             <button
                                                 type="submit"
+                                                disabled
                                                 className={classNames('btn', 'btn-primary', 'mt-3', {
                                                     'btn-loading': signUpForm.submitInProgress,
                                                 })}
