@@ -58,7 +58,11 @@ async function test(locale, market, city, payment, isMobile) {
         await page.locator('[data-testid="store-step-continue-9"]').click();
         await page.getByRole('button', { name: ar ? /متابعة الطلب والشحنة/ : /Track this order/ }).click();
         await page.waitForURL(/track-order\?reference=DEMO-STORE-AUDI-0000212/);
-        for (let i = 0; i < 4; i++) await page.locator('#store-tracking-next').click();
+        for (let i = 0; i < 4; i++) {
+            await page.locator('[data-testid="store-step-continue-' + (i < 2 ? 10 : 11) + '"]').click();
+            await page.locator('#store-tracking-next').click();
+        }
+        await page.locator('[data-testid="store-step-continue-12"]').click();
         await page.getByText('DEMO-INV-AUDI-0000212').waitFor();
         await page.screenshot({ path: 'artifacts/real-pages-' + locale + '-' + market + '-completed.png', fullPage: true });
         console.log('PASS: native routes ' + locale + '/' + market + ' registration -> search -> product -> cart -> checkout -> order -> tracking -> receipt.');
