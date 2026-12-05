@@ -19,13 +19,14 @@ const stages = [
 ] as const;
 const methodsSA = ['mada', 'Visa', 'Mastercard', 'Apple Pay', 'STC Pay'];
 const methodsEG = ['Meeza', 'Visa', 'Mastercard', 'Fawry', 'Vodafone Cash'];
-type Demo = { step: number; qty: number; market: 'SA' | 'EG'; city: string; payment: string; consent: boolean };
-const defaultDemo: Demo = { step: 0, qty: 1, market: 'SA', city: '', payment: '', consent: false };
+type Demo = { registered: boolean; step: number; qty: number; market: 'SA' | 'EG'; city: string; payment: string; consent: boolean };
+const defaultDemo: Demo = { registered: false, step: 0, qty: 1, market: 'SA', city: '', payment: '', consent: false };
 function readDemo(): Demo {
     if (typeof window === 'undefined') return defaultDemo;
     try {
         const d = JSON.parse(window.sessionStorage.getItem(KEY) || '{}');
         return {
+            registered: d.registered === true,
             step: Number.isInteger(d.step) && d.step >= 0 && d.step < stages.length ? d.step : 0,
             qty: Number.isInteger(d.qty) && d.qty >= 1 && d.qty <= 5 ? d.qty : 1,
             market: d.market === 'EG' ? 'EG' : 'SA',
@@ -74,10 +75,22 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                     : 'The item, price and shipment events are illustrative, not verified Audi compatibility or available stock. Do not enter bank or personal information.'}</div>
             </div>
             <h1 className="h3">{ar ? 'رحلة شراء تجريبية — فرامل Audi A8 موديل 2023' : 'Demo order journey — 2023 Audi A8 brakes'}</h1>
+            {!demo.registered && hydrated && <div className="card my-3"><div className="card-body">
+                <h2 className="h5">{ar ? 'الخطوة الأولى: تسجيل عميل تجريبي' : 'Step 1: Demo customer registration'}</h2>
+                <p className="alert alert-info" role="status">
+                    {ar ? 'تسجيل محاكاة فقط. لا نُنشئ مستخدمًا في Odoo ولا نطلب بيانات شخصية أو كلمة مرور. يلزم API التسجيل الحقيقي قبل تشغيل حسابات العملاء.'
+                        : 'Simulation only. No Odoo account is created and no personal data or password is requested. A real registration API is required before customer accounts are enabled.'}
+                </p>
+                <p>{ar ? 'هوية الاختبار: عميل تجريبي / Demo Customer' : 'Test identity: Demo Customer (fictional)'}</p>
+                <button type="button" className="btn btn-primary" onClick={() => save({ ...demo, registered: true })}>
+                    {ar ? 'إنشاء حساب تجريبي والمتابعة' : 'Create demo account and continue'}
+                </button>
+            </div></div>}
+
             <p className="text-muted">{ar ? 'مرجع تجريبي غير صالح للتتبع الحقيقي: ' : 'Demo reference, not valid for real tracking: '}
                 <strong><bdi>{DEMO_REF}</bdi></strong>
             </p>
-            {!hydrated ? <p>{ar ? 'تحميل التجربة...' : 'Loading demo...'}</p> : (
+            {!hydrated ? <p>{ar ? 'تحميل التجربة...' : 'Loading demo...'}</p> : !demo.registered ? null : (
                 <React.Fragment>
                     <div className="progress mb-3" style={{ height: 12 }} role="progressbar"
                         aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
