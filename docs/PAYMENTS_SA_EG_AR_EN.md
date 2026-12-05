@@ -64,3 +64,14 @@ Source examples for evaluation:
 - Tap Saudi methods: https://www.tap.company/en-sa/products/small-businesses
 
 **Go-live safeguard**: No button may claim a payment is currently available or initiate any financial transaction until Odoo returns an authoritative amount/currency and the matching provider sandbox has been validated. Choosing EGP never converts SAR list prices.
+
+## UI Test Mode — 2026-12-05 / وضع الاختبار
+The storefront now contains a bilingual **PaymentTestSelector** in the Odoo review cart and checkout. It:
+1. Shows exact warning **"هذا القسم الآن تحت الاختبار وليس للدفع النهائي"** / **"This section is under testing and NOT for final payment."**
+2. Lets testers choose the SA/EG gateway provider and a candidate method from their respective lists.
+3. Offers a **Test method selection (no payment)** button, enabled only if both are chosen.
+4. Displays a browser-only confirmation that NO provider API was called, NO money was charged, NO payment receipt was created and NO order was submitted.
+5. Does not ask for PAN, CVV, card details, personal identifying information, or credentials.
+6. Resets selected method/provider when the market changes; production checkout stays disabled.
+
+**Critical distinction:** This is a test-mode **UX prototype**, not a provider-connected sandbox transaction. To reach real PSP sandbox readiness, obtain test merchant profiles/credentials securely for the intended merchant entities and implement backend payment session endpoints + signed webhooks. No real or test transaction to Geidea, Paymob or Fawry has been performed.
