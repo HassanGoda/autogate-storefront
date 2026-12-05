@@ -44,3 +44,23 @@ Never assume one merchant account, API key, checkout URL or settlement agreement
 5. Arabic and English visible labels, accessibility, browser refresh in same session.
 6. No synthetic orders generated on checkout submit; unverified financial data not exposed.
 7. Production payments stay OFF until sandbox tests, legal approvals and provider contracts are complete.
+
+## UI additions — 2026-12-05 / إضافات الواجهة
+**Payment methods shown as candidates, not live processors:**
+- Saudi Arabia: mada, Visa, Mastercard, Apple Pay, STC Pay, Tabby and Tamara.
+- Egypt: Meeza, Visa, Mastercard, Vodafone Cash, Orange Cash, e& money, WE Pay, Fawry reference/outlet payments, valU installments.
+
+**Payment gateway provider prospects shown separately:**
+- Both SA + EG: **Geidea** and **Paymob**.
+- Saudi-only candidate gateway list: PayTabs, Tap Payments, Moyasar, HyperPay.
+- Egypt-only candidate gateway list: FawryPay and Kashier.
+
+FawryPay is a **provider**, whereas Fawry reference/cash collection is a **method**; similarly Geidea and Paymob are gateways, not card types. The UI labels every method/provider as unactivated or integration-pending. Actual availability is not assumed until verified by each market's merchant account and API.
+
+Source examples for evaluation:
+- Geidea Egypt gateway: https://www.geidea.net/egy/en/solutions/payments/payment-gateway
+- Paymob payment-method documentation: https://developers.paymob.com/paymob-docs/developers/partner-onboarding-apis-1/696ce041097f75d4e3f695d7/692e3ef227393304f3d695e5
+- FawryPay Egypt checkout: https://atfawry.com/solutions/omni-channel
+- Tap Saudi methods: https://www.tap.company/en-sa/products/small-businesses
+
+**Go-live safeguard**: No button may claim a payment is currently available or initiate any financial transaction until Odoo returns an authoritative amount/currency and the matching provider sandbox has been validated. Choosing EGP never converts SAR list prices.
