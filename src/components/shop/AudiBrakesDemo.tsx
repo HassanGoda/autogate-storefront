@@ -3,8 +3,17 @@ import { useIntl } from 'react-intl';
 import { useRouter } from 'next/router';
 
 // Self-contained, zero-charge demo. Never calls Odoo or a payment provider.
-const KEY = 'autogate-audi-brake-demo-v2';
+const KEY = 'autogate-audi-brake-demo-v3';
 const DEMO_REF = 'DEMO-AUDI-0000212';
+const DEMO_PART = 'DEMO-BRAKE-A8-2023';
+const DEMO_STOCK = 12;
+const DEMO_CARRIER = { SA: 'AutoGate Test Courier SA', EG: 'AutoGate Test Courier EG' };
+const DEMO_TRACKING = 'DEMO-TRACK-A8-0000212';
+const DEMO_INVOICE = 'DEMO-INV-A8-0000212';
+// These quantities/taxes/prices are invented UX test fixtures, NOT actual Odoo stock, tax or prices.
+const MOCK_PRICE = { SA: 50, EG: 350 };
+const MOCK_SHIPPING = { SA: 20, EG: 55 };
+const MOCK_TAX_RATE = { SA: 0.15, EG: 0.14 };
 // Display-only sample identity requested for the demo. Never persist, authenticate, email or send to Odoo.
 const DEMO_CUSTOMER_NAME = 'Hassan Goda';
 const DEMO_CUSTOMER_EMAIL = 'masrnet2030@gmail.com';
@@ -19,18 +28,23 @@ const stages = [
     ['تجهيز الطلب الافتراضي', 'Simulated preparation'],
     ['شحن افتراضي', 'Simulated shipping'],
     ['خرج للتوصيل الافتراضي', 'Simulated out for delivery'],
-    ['تم التسليم الافتراضي', 'Simulated delivery complete'],
+    ['التسليم والفاتورة والمرتجع', 'Delivered, invoice and returns'],
 ] as const;
 const methodsSA = ['mada', 'Visa', 'Mastercard', 'Apple Pay', 'STC Pay'];
 const methodsEG = ['Meeza', 'Visa', 'Mastercard', 'Fawry', 'Vodafone Cash'];
-type Demo = { registered: boolean; demoAccountType: 'individual' | 'business'; step: number; qty: number; market: 'SA' | 'EG'; city: string; payment: string; consent: boolean };
-const defaultDemo: Demo = { registered: false, demoAccountType: 'individual', step: 0, qty: 1, market: 'SA', city: '', payment: '', consent: false };
+type Demo = { registered: boolean; demoAccountType: 'individual' | 'business'; step: number; qty: number;
+    market: 'SA' | 'EG'; city: string; payment: string; consent: boolean;
+    engine: string; shippingService: string; returnRequested: boolean; };
+const defaultDemo: Demo = { registered: false, demoAccountType: 'individual', step: 0, qty: 1, market: 'SA', city: '', payment: '', consent: false, engine: '', shippingService: 'standard', returnRequested: false };
 function readDemo(): Demo {
     if (typeof window === 'undefined') return defaultDemo;
     try {
         const d = JSON.parse(window.sessionStorage.getItem(KEY) || '{}');
         return {
             registered: d.registered === true,
+            engine: d.engine === 'v6' || d.engine === 'v8' ? d.engine : '',
+            shippingService: d.shippingService === 'express' ? 'express' : 'standard',
+            returnRequested: d.returnRequested === true,
             demoAccountType: d.demoAccountType === 'business' ? 'business' : 'individual',
             step: Number.isInteger(d.step) && d.step >= 0 && d.step < stages.length ? d.step : 0,
             qty: Number.isInteger(d.qty) && d.qty >= 1 && d.qty <= 5 ? d.qty : 1,
@@ -58,10 +72,17 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
         setDemo(next);
         try { window.sessionStorage.setItem(KEY, JSON.stringify(next)); } catch (_) { /* optional */ }
     };
-    const changeMarket = (market: 'SA' | 'EG') => save({ ...demo, market, payment: '', city: '' });
+    const changeMarket = (market: 'SA' | 'EG') => save({ ...demo, market, payment: '', city: '', consent: false, shippingService: 'standard' });
     const methods = demo.market === 'SA' ? methodsSA : methodsEG;
+    const money = (n: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-US', { style: 'currency', currency: demo.market === 'SA' ? 'SAR' : 'EGP' }).format(n);
+    const subtotal = MOCK_PRICE[demo.market] * demo.qty;
+    const tax = Math.round(subtotal * MOCK_TAX_RATE[demo.market] * 100) / 100;
+    const shipping = MOCK_SHIPPING[demo.market] + (demo.shippingService === 'express' ? (demo.market === 'SA' ? 15 : 25) : 0);
+    const grandTotal = subtotal + tax + shipping;
     const advance = () => {
+        if (demo.step === 1 && !demo.engine) return;
         if (demo.step === 4 && !demo.city) return;
+        if (demo.step === 3 && demo.qty > DEMO_STOCK) return;
         if (demo.step === 5 && (!demo.payment || !demo.consent)) return;
         if (demo.step >= stages.length - 1) return;
         const next = Math.min(stages.length - 1, demo.step + 1);
@@ -74,7 +95,7 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
     };
     const label = (pair: readonly [string, string]) => pair[ar ? 0 : 1];
     const isTracking = mode === 'tracking';
-    const pct = Math.round(((demo.step + 1) / stages.length) * 100);
+    const pct = demo.registered ? Math.round(((demo.step + 2) / (stages.length + 1)) * 100) : 0;
     return (
         <section className="container py-4" dir={ar ? 'rtl' : 'ltr'}
             aria-label={ar ? 'تجربة طلب فرامل Audi' : 'Audi brake demo checkout'}>
@@ -206,13 +227,14 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                         aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                         <div className="progress-bar" style={{ width: pct + '%' }} />
                     </div>
+                    <p className="small text-muted">{ar ? 'المرحلة 1: تسجيل تجريبي — مكتملة. جميع المراحل التالية تمثيلية وقابلة للتجربة يدويًا.' : 'Step 1: Demo registration — complete. All subsequent stages are simulated and manually advanced.'}</p>
                     <ol className="row list-unstyled mb-4">
                         {stages.map((stage, i) => (
                             <li className="col-6 col-lg-3 mb-2" key={stage[1]}>
                                 <div className={'border rounded p-2 h-100 ' + (i === demo.step ? 'border-primary' : '')}
                                     aria-current={i === demo.step ? 'step' : undefined}>
                                     <small className="d-block">
-                                        {i < demo.step ? '✓ ' : ''}{i + 1}. {label(stage)}
+                                        {i < demo.step ? '✓ ' : ''}{i + 2}. {label(stage)}
                                     </small>
                                     <small className="text-muted">
                                         {i < demo.step ? (ar ? 'اكتملت بالمحاكاة' : 'Simulated')
@@ -250,12 +272,24 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                 </p>
                                 <p className="small text-muted">{ar ? 'اختيار الدولة لا ينشئ طلبًا أو يفعل الدفع.' : 'Market selection does not create an order or activate charging.'}</p>
                             </div>}
-                            {demo.step === 1 && <p>{ar
-                                ? 'السيارة المختارة للمحاكاة: Audi A8 — 2023. لا تمثل هذه الخطوة تحقق VIN أو توافق فني.'
-                                : 'Demo vehicle: Audi A8 — 2023. This is not VIN or technical fitment verification.'}</p>}
+                            {demo.step === 1 && <div>
+                                <p><strong>Audi → A8 → 2023</strong> · {ar ? 'سيارة اختبار فقط' : 'Demo vehicle only'}</p>
+                                <label htmlFor="demo-audi-engine">{ar ? 'اختر المحرك التجريبي (غير مؤكد للتوافق)' : 'Choose a demo engine (fitment not verified)'}</label>
+                                <select id="demo-audi-engine" className="form-control" value={demo.engine}
+                                    onChange={(e) => save({ ...demo, engine: e.target.value })}>
+                                    <option value="">{ar ? 'اختر محركًا' : 'Select engine'}</option>
+                                    <option value="v6">V6 – {ar ? 'مثال توضيحي' : 'illustrative'}</option>
+                                    <option value="v8">V8 – {ar ? 'مثال توضيحي' : 'illustrative'}</option>
+                                </select>
+                                <p className="text-muted small mt-2">{ar ? 'لا يوجد VIN أو مصدر تحقق TecDoc مرتبط هنا. يلزم API التوافق قبل شراء قطعة فعلية.' : 'No VIN or licensed fitment API is connected. Real purchase requires compatibility verification.'}</p>
+                            </div>}
                             {demo.step === 2 && <div>
-                                <strong>{ar ? 'قطعة فرامل افتراضية — رقم 0000212' : 'Illustrative brake part — reference 0000212'}</strong>
-                                <p>{ar ? 'سعر نموذجي افتراضي 50 ر.س؛ لا يُعتبر سعر Odoo معتمدًا ولا تأكيدًا للتوافق.' : 'Illustrative 50 SAR price; not an Odoo quotation or fitment confirmation.'}</p>
+                                <p><strong>{ar ? 'طقم تيل فرامل أمامي تجريبي' : 'Sample front brake pad set'}</strong></p>
+                                <p>{ar ? 'رمز القطعة التجريبي: ' : 'Demo part reference: '}<bdi>{DEMO_PART}</bdi></p>
+                                <p>{ar ? 'رقم البحث التوضيحي: 0000212؛ ليس رقم OEM مثبتًا' : 'Illustrative search reference: 0000212; NOT a verified OEM number'}</p>
+                                <p>{ar ? 'المخزون التمثيلي: ' : 'Illustrative stock: '}{DEMO_STOCK}</p>
+                                <p>{ar ? 'سعر تجريبي غير معتمد: ' : 'Fictional unit price: '}{money(MOCK_PRICE[demo.market])}</p>
+                                <p className="alert alert-warning">{ar ? 'التوافق مع Audi A8/2023 غير متحقق؛ لا يوجد منتج Odoo حقيقي في هذا المثال.' : 'Audi A8/2023 fitment has NOT been verified. This is not an Odoo product.'}</p>
                             </div>}
                             {demo.step === 3 && <div className="form-group">
                                 <label htmlFor="audi-demo-qty">{ar ? 'الكمية في السلة التجريبية' : 'Demo cart quantity'}</label>
@@ -263,8 +297,8 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                     value={demo.qty} onChange={(e) => save({ ...demo, qty: Number(e.target.value) })}>
                                     {[1, 2, 3, 4, 5].map((q) => <option value={q} key={q}>{q}</option>)}
                                 </select>
-                                <p className="mt-2">{ar ? 'إجمالي توضيحي للقطعة قبل الضريبة والشحن: ' : 'Illustrative item subtotal before tax/shipping: '}
-                                    {demo.market === 'SA' ? (50 * demo.qty) + ' SAR' : (ar ? 'يلزم سعر EGP معتمد من Odoo' : 'Verified Odoo EGP quote required')}</p>
+                                <p className="mt-2">{ar ? 'إجمالي تجريبي قبل الضريبة والشحن: ' : 'Fictional subtotal before tax/shipping: '}{money(subtotal)}</p>
+                                <p className="small text-muted">{ar ? 'التوافر التمثيلي: 12 قطعة؛ التوافر الحقيقي يحتاج Odoo. سعر مصر 350 EGP رقم اختبار مستقل وليس تحويلًا من SAR.' : '12 units are fictional test stock. Real stock needs Odoo; the 350 EGP demo price is an independent fixture, not a SAR conversion.'}</p>
                             </div>}
                             {demo.step === 4 && <div className="form-group">
                                 <label htmlFor="audi-demo-market">{ar ? 'سوق التوصيل التجريبي' : 'Demo delivery market'}</label>
@@ -280,7 +314,14 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                     {(demo.market === 'SA' ? ['الرياض', 'جدة', 'الدمام'] : ['القاهرة', 'الجيزة', 'الإسكندرية'])
                                         .map((c) => <option value={c} key={c}>{c}</option>)}
                                 </select>
-                                <p className="small text-muted">{ar ? 'لا تُحجز شحنة ولا تُحسب رسوم توصيل حقيقية.' : 'No shipment is booked or real shipping fee calculated.'}</p>
+                                <label htmlFor="audi-demo-ship-service" className="mt-2">{ar ? 'طريقة الشحن التجريبية' : 'Demo shipping service'}</label>
+                                <select id="audi-demo-ship-service" className="form-control" value={demo.shippingService}
+                                    onChange={(e) => save({ ...demo, shippingService: e.target.value })}>
+                                    <option value="standard">{ar ? 'عادي - تجريبي' : 'Standard - demo'}</option>
+                                    <option value="express">{ar ? 'سريع - تجريبي' : 'Express - demo'}</option>
+                                </select>
+                                <p className="small text-muted mt-2">{ar ? 'المستلم: Hassan Goda. العنوان التجريبي: مركز المدينة المحددة، شارع الاختبار، مبنى DEMO-01. لا يوجد عنوان شخصي حقيقي.' : 'Recipient Hassan Goda. Fictional address: selected city center, Test Street, DEMO-01. No real personal address.'}</p>
+                                <p className="small text-muted">{ar ? 'لن تُحجز شحنة أو يُتحقق من تغطية الناقل إلا بعد ربط API.' : 'No shipment is booked or carrier coverage checked until API integration.'}</p>
                             </div>}
                             {demo.step === 5 && <div>
                                 <label htmlFor="audi-demo-payment">{ar ? 'اختر طريقة الدفع للمحاكاة' : 'Select demo payment method'}</label>
@@ -294,28 +335,63 @@ export default function AudiBrakesDemo({ mode = 'full' }: Props) {
                                         onChange={(e) => save({ ...demo, consent: e.target.checked })} />{' '}
                                     {ar ? 'أفهم أن هذا اختبار دون خصم مالي أو إنشاء طلب حقيقي.' : 'I understand this is a test with no charge or real order.'}
                                 </label>
-                                <p className="text-muted small">{ar
-                                    ? 'لا توجد نافذة إدخال بطاقة أو جلسة دفع لدى أي مزود. مصر تتطلب تسعيرًا معتمدًا بالجنيه قبل البيع الحقيقي.'
-                                    : 'No card form or gateway session exists. Egypt requires an approved EGP quote for real selling.'}</p>
+                                <div className="border rounded p-3 my-3">
+                                    <h3 className="h6">{ar ? 'عرض السعر التجريبي — غير معتمد' : 'Fictional quotation — not approved'}</h3>
+                                    <p>{ar ? 'القطع: ' : 'Items: '}{money(subtotal)}</p>
+                                    <p>{ar ? 'ضريبة افتراضية للاختبار فقط: ' : 'Mock tax for UX testing only: '}{money(tax)}</p>
+                                    <p>{ar ? 'شحن افتراضي: ' : 'Fictional shipping: '}{money(shipping)}</p>
+                                    <strong>{ar ? 'الإجمالي الافتراضي: ' : 'Mock total: '}{money(grandTotal)}</strong>
+                                </div>
+                                <p className="text-muted small">{ar ? 'لا يوجد اتصال ببوابة دفع أو بيانات بطاقة. جميع المبالغ والضرائب تجريبية ولا تصلح كعرض سعر حقيقي.' : 'No gateway or card data; all amounts and taxes are fictional and cannot be used for a real quote.'}</p>
                             </div>}
                             {demo.step === 6 && <div className="alert alert-info">
                                 <strong>{ar ? 'تمت محاكاة الشراء فقط' : 'Checkout simulated successfully'}</strong>
-                                <p className="mb-0">{ar ? 'لم تُنشأ فاتورة أو أمر بيع في Odoo ولم يُخصم أي مبلغ. اضغط متابعة لعرض تتبع الشحنة الافتراضي.' :
-                                    'No invoice or Odoo sales order was created and no money was charged. Continue to the simulated shipment timeline.'}</p>
+                                <p>{ar ? 'العميل: ' : 'Customer: '}{DEMO_CUSTOMER_NAME}</p>
+                                <p>{ar ? 'رقم الطلب الافتراضي: ' : 'Fictional order: '}<bdi>{DEMO_REF}</bdi></p>
+                                <p>{ar ? 'حالة الدفع: نجاح محاكاة فقط، دون خصم فعلي.' : 'Payment: simulated success only, no actual charge.'}</p>
+                                <p className="mb-0">{ar ? 'لا يوجد أمر بيع أو فاتورة أو حجز مخزون في Odoo.' : 'No Odoo sale order, invoice or stock reservation exists.'}</p>
                             </div>}
-                            {demo.step >= 7 && <div className="alert alert-info">
-                                <strong>{ar ? 'حالة شحن تمثيلية لا تعكس شركة نقل حقيقية' : 'Illustrative shipment state; not a carrier event'}</strong>
-                                <p className="mb-0">{demo.step === 10
-                                    ? (ar ? 'اكتملت الرحلة التجريبية حتى الاستلام الافتراضي.' : 'The demo journey has reached simulated delivery.')
-                                    : (ar ? 'يمكن متابعة المراحل يدويًا للاختبار فقط.' : 'Advance manually to preview later delivery stages.')}</p>
+                            {demo.step === 7 && <div className="alert alert-info">
+                                <strong>{ar ? 'محاكاة المستودع' : 'Mock warehouse preparation'}</strong>
+                                <p>{ar ? 'مستودع افتراضي: DEMO-WH-01 | أمر تجهيز: DEMO-PICK-001' : 'Fictional warehouse DEMO-WH-01 | Picking DEMO-PICK-001'}</p>
+                                <p>{ar ? 'حُجز افتراضيًا ' : 'Simulated reserved: '}{demo.qty} {ar ? 'قطعة من أصل ' : 'of '}{DEMO_STOCK}</p>
+                                <p>{ar ? 'المتاح التمثيلي بعد الحجز: ' : 'Illustrative available-to-promise: '}{DEMO_STOCK - demo.qty}</p>
+                                <p className="mb-0">{ar ? 'السحب والتغليف حركات عرض فقط؛ لا يوجد خصم فعلي في Odoo.' : 'Picking and packing are display events only; no Odoo stock has moved.'}</p>
                             </div>}
+                            {demo.step === 8 && <div className="alert alert-info">
+                                <strong>{ar ? 'محاكاة تسليم الشحنة للناقل' : 'Fictional carrier handoff'}</strong>
+                                <p>{ar ? 'شركة النقل الافتراضية: ' : 'Demo courier: '}{DEMO_CARRIER[demo.market]}</p>
+                                <p>{ar ? 'رقم التتبع غير الحقيقي: ' : 'Nonfunctional tracking reference: '}<bdi>{DEMO_TRACKING}</bdi></p>
+                                <p className="mb-0">{ar ? 'لا توجد بوليصة شحن أو Webhook أو خصم مخزون فعلي.' : 'No real label, carrier webhook or inventory deduction exists.'}</p>
+                            </div>}
+                            {demo.step === 9 && <div className="alert alert-info">
+                                <strong>{ar ? 'خرج للتوصيل — محاكاة فقط' : 'Out for delivery — simulated only'}</strong>
+                                <p>{ar ? 'السائق التجريبي في الطريق إلى ' : 'Fictional courier is heading to '}{demo.city}</p>
+                                <p className="mb-0">{ar ? 'لم يتحرك طرد حقيقي.' : 'No parcel is actually in transit.'}</p>
+                            </div>}
+                            {demo.step === 10 && <div className="alert alert-info">
+                                <strong>{ar ? 'اكتمل التسليم التجريبي والفاتورة' : 'Simulated delivery and invoice complete'}</strong>
+                                <p>{ar ? 'تم استلام افتراضي لعدد ' : 'Fictional delivery of '}{demo.qty} {ar ? 'قطعة' : 'unit(s)'}</p>
+                                <p>{ar ? 'رقم الفاتورة التجريبية: ' : 'Fictional invoice: '}<bdi>{DEMO_INVOICE}</bdi></p>
+                                <p>{ar ? 'الإجمالي الافتراضي للفاتورة: ' : 'Fictional invoice total: '}{money(grandTotal)}</p>
+                                <p>{ar ? 'حالة الطلب: مكتمل بالمحاكاة، دون إثبات تسليم أو مستند ضريبي حقيقي.' : 'Demo complete; no proof of delivery or legally valid tax invoice.'}</p>
+                                <label className="d-block">
+                                    <input type="checkbox" checked={demo.returnRequested}
+                                        onChange={(e) => save({ ...demo, returnRequested: e.target.checked })} />{' '}
+                                    {ar ? 'اختبار طلب إرجاع افتراضي (دون استرداد أو حركة مخزون)' : 'Simulate return request (no refund or stock movement)'}
+                                </label>
+                                {demo.returnRequested && <p className="small">{ar ? 'حالة تجريبية: طلب إرجاع للمراجعة. لم يُرسل طلب حقيقي.' : 'Demo return request pending review; no real request sent.'}</p>}
+                            </div>
                             <div className="d-flex flex-wrap mt-3" style={{ gap: 8 }}>
                                 {demo.step < stages.length - 1 && <button type="button" className="btn btn-primary"
-                                    disabled={(demo.step === 4 && !demo.city) || (demo.step === 5 && (!demo.payment || !demo.consent))}
+                                    disabled={(demo.step === 1 && !demo.engine) || (demo.step === 4 && !demo.city) || (demo.step === 5 && (!demo.payment || !demo.consent))}
                                     onClick={advance}>
                                     {demo.step === 5 ? (ar ? 'إتمام الشراء التجريبي دون دفع' : 'Complete demo checkout (no charge)')
                                         : demo.step === 6 ? (ar ? 'تتبع الشحنة التجريبية' : 'Track simulated shipment')
                                             : (ar ? 'متابعة المرحلة التالية' : 'Continue to next stage')}
+                                </button>}
+                                {demo.step > 0 && <button type="button" className="btn btn-outline-secondary" onClick={() => save({ ...demo, step: demo.step - 1 })}>
+                                    {ar ? 'السابق' : 'Previous'}
                                 </button>}
                                 {demo.step === 10 && <button type="button" className="btn btn-secondary" onClick={reset}>
                                     {ar ? 'بدء تجربة جديدة' : 'Restart demo'}
