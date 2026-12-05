@@ -1,6 +1,6 @@
 // Browser-only executive QA scenario spanning the ACTUAL AutoGate storefront pages.
 // No real registration, Odoo order, payment, inventory reservation, shipping or legal invoice.
-export const STORE_DEMO_KEY = 'autogate-store-purchase-demo-v1';
+export const STORE_DEMO_KEY = 'autogate-store-purchase-demo-sa-v2';
 export const STORE_DEMO_CHANGED = 'autogate-store-demo-changed';
 const TEST_ACCESS_KEY = 'autogate-hassan-demo-active-v1';
 // Explicit temporary test route; this is NOT a credential or authentication control.
@@ -50,7 +50,7 @@ export function readStoreDemo(): StoreDemo {
         const raw = JSON.parse(window.sessionStorage.getItem(STORE_DEMO_KEY) || '{}');
         return {
             registered: raw.registered === true,
-            market: raw.market === 'EG' ? 'EG' : 'SA',
+            market: 'SA',
             quantity: Number.isSafeInteger(raw.quantity) && raw.quantity >= 1 && raw.quantity <= 5 ? raw.quantity : 1,
             added: raw.added === true,
             city: typeof raw.city === 'string' && raw.city.length <= 40 ? raw.city : '',
@@ -65,7 +65,7 @@ export function readStoreDemo(): StoreDemo {
 }
 export function writeStoreDemo(value: StoreDemo) {
     if (typeof window === 'undefined') return;
-    window.sessionStorage.setItem(STORE_DEMO_KEY, JSON.stringify(value));
+    window.sessionStorage.setItem(STORE_DEMO_KEY, JSON.stringify({ ...value, market: 'SA' }));
     window.dispatchEvent(new Event(STORE_DEMO_CHANGED));
 }
 export function resetStoreDemo() {
