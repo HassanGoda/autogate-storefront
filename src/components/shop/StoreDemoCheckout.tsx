@@ -28,13 +28,16 @@ export default function StoreDemoCheckout() {
         const next = { ...d, ...change };
         setData(next);
         updateStoreDemo(change);
-        if (Object.prototype.hasOwnProperty.call(change, 'payment') || Object.prototype.hasOwnProperty.call(change, 'city')
+        if (Object.prototype.hasOwnProperty.call(change, 'city')
             || Object.prototype.hasOwnProperty.call(change, 'shipping')) {
                 setConsent(false);
                 setAddressReviewed(false);
                 setQuoteReviewed(false);
                 setPaymentReviewed(false);
-            }
+        } else if (Object.prototype.hasOwnProperty.call(change, 'payment')) {
+                setConsent(false);
+                setPaymentReviewed(false);
+        }
     };
     const fullPaid = isSimulatedFullPayment(d);
     const SaudiCheckout = d.market === 'SA';
