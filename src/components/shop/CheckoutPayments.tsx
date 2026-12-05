@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useIntl } from 'react-intl';
 import MarketSelector from '~/components/shop/MarketSelector';
+import PaymentTestSelector from '~/components/shop/PaymentTestSelector';
 import {
     AutoGateMarket, currencyForMarket, gatewaySuggestions, getAutoGateMarket, paymentSuggestions,
 } from '~/services/commerce/market';
@@ -30,6 +31,7 @@ export default function CheckoutPayments() {
                     ? `السوق: ${market === 'SA' ? 'السعودية' : 'مصر'} · عملة الدفع المطلوبة: ${currency}. الوسائل أدناه خيارات محتملة وليست مفعّلة بعد.`
                     : `Market: ${market === 'SA' ? 'Saudi Arabia' : 'Egypt'} · Requested payment currency: ${currency}. These are candidate methods, not enabled payment options.`}
             </p>
+            <PaymentTestSelector market={market} />
             <h4 className="h6">{ar ? 'وسائل دفع محلية ودولية مرشحة' : 'Candidate local and international payment methods'}</h4>
             <ul className="list-group mb-3">
                 {paymentSuggestions[market].map((method) => (
