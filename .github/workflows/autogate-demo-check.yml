@@ -1,0 +1,27 @@
+name: AutoGate demo build check
+on:
+  push:
+    branches:
+      - feature/commerce-phase1-safe-odoo-cart
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund --legacy-peer-deps
+      - name: TypeScript check
+        run: npx tsc --noEmit
+      - name: Locale validation
+        run: npm run verify:locales
+      - name: Build
+        run: npm run build
