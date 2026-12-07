@@ -14,6 +14,7 @@ const normalizeSaudiMobile = (input: string) => {
 export default function CustomerRegistration() {
     const router = useRouter();
     const ar = router.locale === 'ar';
+    const isHttpTest = process.env.NEXT_PUBLIC_ODOO_HTTP_TEST === '1';
     const [values, setValues] = useState<RegistrationFields>({ ...initial, lang: ar ? 'ar_001' : 'en_US' });
     const [accepted, setAccepted] = useState(false);
     const [pending, setPending] = useState(false);
@@ -55,7 +56,7 @@ export default function CustomerRegistration() {
                 setMessage(label('إنشاء الحساب غير متاح حاليًا حتى يتم إعداد خادم Odoo الآمن.',
                     'Registration is unavailable until the secure Odoo server is configured.'));
             } else {
-                setMessage(result.message || label('تعذر إنشاء الحساب. حاول لاحقًا.', 'Could not create account. Try again later.'));
+                setMessage(label('تعذر إنشاء الحساب. حاول لاحقًا.', 'Could not create account. Try again later.'));
             }
         } catch (_) {
             setMessage(label('تعذر الاتصال بخدمة التسجيل. حاول لاحقًا.', 'Could not reach registration service. Try later.'));
@@ -67,8 +68,8 @@ export default function CustomerRegistration() {
         <section aria-label={label('تسجيل عميل جديد', 'New customer registration')}>
             <h3 className="card-title">{label('تسجيل عميل جديد', 'Create a new customer account')}</h3>
             <p className="text-muted">{label('حساب أفراد - المملكة العربية السعودية', 'Individual customer - Saudi Arabia')}</p>
-            <p className="alert alert-warning" role="note">{label('بيئة اختبار: الاتصال الحالي بخادم Odoo غير مشفّر. استخدم اسمًا وبريدًا وجوالًا وكلمة مرور تجريبية فقط؛ لا تستخدم بياناتك الحقيقية.',
-                'TEST ENVIRONMENT: Odoo currently uses an unencrypted connection. Use synthetic name, email, phone and password only; never use personal credentials.')}</p>
+            {isHttpTest && <p className="alert alert-warning" role="note">{label('بيئة اختبار: الاتصال الحالي بخادم Odoo غير مشفّر. استخدم اسمًا وبريدًا وجوالًا وكلمة مرور تجريبية فقط؛ لا تستخدم بياناتك الحقيقية.',
+                'TEST ENVIRONMENT: Odoo currently uses an unencrypted connection. Use synthetic name, email, phone and password only; never use personal credentials.')}</p>}
             {message && <div role="status" className={success ? 'alert alert-success' : 'alert alert-warning'}>{message}</div>}
             {!success && <form onSubmit={submit}>
                 <div className="form-group">
@@ -112,13 +113,13 @@ export default function CustomerRegistration() {
                 </div>
                 <label className="d-block mb-3" htmlFor="customer-consent">
                     <input id="customer-consent" type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />{' '}
-                    {label('أوافق على شروط الاستخدام وسياسة الخصوصية.', 'I agree to the terms of use and privacy policy.')}
+                    {label('أوافق على استخدام بياناتي لإنشاء حساب AutoGate.', 'I consent to using my details to create an AutoGate account.')}
                 </label>
                 <button type="submit" className="btn btn-primary" disabled={pending || !accepted}>
                     {pending ? label('جارٍ إنشاء الحساب...', 'Creating account...') : label('إنشاء حساب', 'Create account')}
                 </button>
-                <p className="small text-muted mt-3">{label('لا يتم إرسال رمز SMS حاليًا؛ لم يوفر Odoo واجهة OTP بعد.',
-                    'SMS verification is not available until Odoo provides an OTP API.')}</p>
+                <p className="small text-muted mt-3">{label('لم يتم تفعيل التحقق عبر SMS بعد؛ بيانات التسجيل تُرسل فقط عند نجاح اتصال Odoo الآمن.',
+                    'SMS verification is not yet supported; registration requires the Odoo service.')}</p>
             </form>}
         </section>
     );
