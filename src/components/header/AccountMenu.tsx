@@ -63,6 +63,7 @@ function AccountMenu(props: Props) {
                                 'is-invalid': signInForm.errors.email,
                             })}
                             autoComplete="email"
+                            placeholder={intl.formatMessage({ id: 'INPUT_EMAIL_ADDRESS_LABEL' })}
                             {...signInForm.register('email', { required: true, validate: { email: validateEmail } })}
                         />
                         <div className="invalid-feedback">
