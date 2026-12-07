@@ -19,7 +19,7 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
     let base: URL;
     try {
         base = new URL(configuredHost);
-        const insecureTestAllowed = process.env.VERCEL_ENV === 'preview'
+        const insecureTestAllowed = (process.env.VERCEL_ENV === 'preview' || process.env.VERCEL_ENV === 'production')
             && process.env.ODOO_ALLOW_INSECURE_TEST_HTTP === '1'
             && base.protocol === 'http:'
             && base.hostname === '135.181.43.43'
@@ -42,7 +42,7 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
     }
     // Non-TLS integration is explicitly restricted to synthetic staging identities.
     // Never forward real customer credentials over HTTP.
-    if (base.protocol === 'http:' && !login.endsWith('@example.test')) {
+    if (base.protocol === 'http:' && (!login.endsWith('@example.test') || !/^\+966500000\d{3}$/.test(mobile) || !/^test\b/i.test(name))) {
         return res.status(400).json({ status: 'test_email_required' });
     }
     const controller = new AbortController();
