@@ -17,7 +17,7 @@ export default function CustomerRegistration() {
     const isHttpTest = process.env.NEXT_PUBLIC_ODOO_HTTP_TEST === '1';
     const minimumPasswordLength = 8;
     const strongPassword = (value: string) => value.length >= 8 && /[a-z]/.test(value)
-        && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^a-zA-Z0-9\\s]/.test(value);
+        && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^a-zA-Z0-9 ]/.test(value);
     const [values, setValues] = useState<RegistrationFields>({ ...initial, lang: ar ? 'ar_001' : 'en_US' });
     const [accepted, setAccepted] = useState(false);
     const [pending, setPending] = useState(false);
