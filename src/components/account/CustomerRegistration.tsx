@@ -50,6 +50,15 @@ export default function CustomerRegistration() {
                     'Account created in Odoo. Sign in once login integration is enabled.'));
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
+            } else if (result.status === 'odoo_connection_failed' || result.status === 'odoo_timeout') {
+                setMessage(label('تعذر الاتصال بخادم Odoo أو انتهت مهلة الاتصال. يلزم فحص المنفذ 8069 وجدار الحماية من جهة الخادم.',
+                    'Odoo server is unreachable or timed out. Check port 8069 and server firewall.'));
+            } else if (result.status === 'odoo_rpc_error') {
+                setMessage(label('وصل الطلب إلى Odoo لكنه أعاد خطأ في معالجة التسجيل. يرجى مراجعة سجلات Odoo لدى المبرمج.',
+                    'Odoo returned a registration processing error. The backend developer should inspect Odoo logs.'));
+            } else if (result.status === 'odoo_http_error' || result.status === 'odoo_unexpected_response') {
+                setMessage(label('استجابة Odoo غير متوقعة. يلزم مراجعة إعدادات مسار API وإصدار الخادم.',
+                    'Unexpected Odoo response. Check the API route and server version.'));
             } else if (result.status === 'unavailable') {
                 setMessage(label('إنشاء الحساب غير متاح حاليًا حتى يتم إعداد خادم Odoo الآمن.',
                     'Registration is unavailable until the secure Odoo server is configured.'));

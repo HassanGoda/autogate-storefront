@@ -53,15 +53,26 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
             signal: controller.signal,
             redirect: 'error',
         });
-        if (!upstream.ok) return res.status(502).json({ status: 'upstream_error' });
+        if (!upstream.ok) {
+            console.error('[odoo-register] upstream_http_error', { httpStatus: upstream.status });
+            return res.status(502).json({ status: 'odoo_http_error' });
+        }
         const body = await upstream.json();
         if (body.result?.status === 'success' && Number.isInteger(body.result?.data?.user_id)
             && Number.isInteger(body.result?.data?.partner_id)) {
             return res.status(201).json({ status: 'success' });
         }
         if (body.result?.status === 'duplicate_account') return res.status(409).json({ status: 'duplicate_account' });
-        return res.status(502).json({ status: 'upstream_error' });
-    } catch (_) {
-        return res.status(502).json({ status: 'upstream_unreachable' });
+        if (body.result?.status === 'internal_server_error' || body.error) {
+            console.error('[odoo-register] odoo_rpc_error', { status: body.result?.status || 'rpc_error' });
+            return res.status(502).json({ status: 'odoo_rpc_error' });
+        }
+        console.error('[odoo-register] unexpected_odoo_response', { status: typeof body.result?.status === 'string' ? body.result.status.slice(0, 50) : 'missing' });
+        return res.status(502).json({ status: 'odoo_unexpected_response' });
+    } catch (error) {
+        const errorCode = error instanceof Error && error.name === 'AbortError' ? 'odoo_timeout' : 'odoo_connection_failed';
+        // Never log credentials, request bodies, upstream response text or personal data.
+        console.error('[odoo-register] transport_error', { reason: errorCode });
+        return res.status(502).json({ status: errorCode });
     } finally { clearTimeout(timeout); }
 }
