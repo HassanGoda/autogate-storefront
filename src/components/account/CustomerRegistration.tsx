@@ -50,9 +50,6 @@ export default function CustomerRegistration() {
                     'Account created in Odoo. Sign in once login integration is enabled.'));
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
-            } else if (result.status === 'test_email_required') {
-                setMessage(label('خادم الاختبار: استخدم اسمًا يبدأ بـ Test وبريدًا ينتهي بـ @example.test وجوالًا تجريبيًا مثل 0500000001 وكلمة مرور وهمية.',
-                    'HTTP test: use a name starting with Test, an @example.test email, a synthetic mobile such as 0500000001 and a dummy password.'));
             } else if (result.status === 'unavailable') {
                 setMessage(label('إنشاء الحساب غير متاح حاليًا حتى يتم إعداد خادم Odoo الآمن.',
                     'Registration is unavailable until the secure Odoo server is configured.'));
@@ -69,8 +66,8 @@ export default function CustomerRegistration() {
         <section id="customer-registration" aria-label={label('تسجيل عميل جديد', 'New customer registration')}>
             <h3 className="card-title">{label('تسجيل عميل جديد', 'Create a new customer account')}</h3>
             <p className="text-muted">{label('حساب أفراد - المملكة العربية السعودية', 'Individual customer - Saudi Arabia')}</p>
-            {isHttpTest && <p className="alert alert-warning" role="note">{label('بيئة اختبار: الاتصال الحالي بخادم Odoo غير مشفّر. استخدم اسمًا وبريدًا وجوالًا وكلمة مرور تجريبية فقط؛ لا تستخدم بياناتك الحقيقية.',
-                'TEST ENVIRONMENT: Odoo currently uses an unencrypted connection. Use synthetic name, email, phone and password only; never use personal credentials.')}</p>}
+            {isHttpTest && <p className="alert alert-warning" role="note">{label('اختبار الربط: الاتصال بين AutoGate وOdoo عبر HTTP غير مشفّر، وقد تُكشف البيانات وكلمة المرور أثناء النقل. يمكنك إدخال بيانات الاختبار التي تختارها؛ لا تستخدم كلمة مرور لحساب آخر.',
+                'Integration test: AutoGate to Odoo uses unencrypted HTTP; details and passwords may be intercepted. You may use your own test details, but never reuse a password from another account.')}</p>}
             {message && <div role="status" className={success ? 'alert alert-success' : 'alert alert-warning'}>{message}</div>}
             {!success && <form onSubmit={submit}>
                 <div className="form-group">
@@ -119,7 +116,7 @@ export default function CustomerRegistration() {
                 <button type="submit" className="btn btn-primary" disabled={pending || !accepted}>
                     {pending ? label('جارٍ إنشاء الحساب...', 'Creating account...') : label('إنشاء حساب', 'Create account')}
                 </button>
-                <p className="small text-muted mt-3">{label('لم يتم تفعيل التحقق عبر SMS بعد؛ بيانات التسجيل تُرسل فقط عند نجاح اتصال Odoo الآمن.',
+                <p className="small text-muted mt-3">{label('لم يتم تفعيل التحقق عبر SMS بعد؛ يجري إرسال التسجيل إلى Odoo عبر اتصال HTTP مؤقت غير مشفّر.',
                     'SMS verification is not yet supported; registration requires the Odoo service.')}</p>
             </form>}
         </section>
