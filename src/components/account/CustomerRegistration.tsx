@@ -65,7 +65,7 @@ export default function CustomerRegistration() {
         }
     };
     return (
-        <section aria-label={label('تسجيل عميل جديد', 'New customer registration')}>
+        <section id="customer-registration" aria-label={label('تسجيل عميل جديد', 'New customer registration')}>
             <h3 className="card-title">{label('تسجيل عميل جديد', 'Create a new customer account')}</h3>
             <p className="text-muted">{label('حساب أفراد - المملكة العربية السعودية', 'Individual customer - Saudi Arabia')}</p>
             {isHttpTest && <p className="alert alert-warning" role="note">{label('بيئة اختبار: الاتصال الحالي بخادم Odoo غير مشفّر. استخدم اسمًا وبريدًا وجوالًا وكلمة مرور تجريبية فقط؛ لا تستخدم بياناتك الحقيقية.',
