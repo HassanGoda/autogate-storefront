@@ -15,7 +15,9 @@ export default function CustomerRegistration() {
     const router = useRouter();
     const ar = router.locale === 'ar';
     const isHttpTest = process.env.NEXT_PUBLIC_ODOO_HTTP_TEST === '1';
-    const minimumPasswordLength = 1; // TEST MODE: restore 8 for final release.
+    const minimumPasswordLength = 8;
+    const strongPassword = (value: string) => value.length >= 8 && /[a-z]/.test(value)
+        && /[A-Z]/.test(value) && /[0-9]/.test(value) && /[^a-zA-Z0-9\\s]/.test(value);
     const [values, setValues] = useState<RegistrationFields>({ ...initial, lang: ar ? 'ar_001' : 'en_US' });
     const [accepted, setAccepted] = useState(false);
     const [pending, setPending] = useState(false);
@@ -29,9 +31,9 @@ export default function CustomerRegistration() {
         if (pending) return;
         const mobile = normalizeSaudiMobile(values.mobile);
         if (!values.name.trim() || values.name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.login.trim())
-            || !mobile || values.password.length < minimumPasswordLength || values.password !== values.confirm || !accepted) {
-            setMessage(label('تحقق من الاسم والبريد والجوال السعودي وكلمة المرور (غير فارغة في الاختبار) وتطابقها والموافقة على الشروط.',
-                'Check name, email, Saudi mobile, password (non-empty in test mode), matching confirmation and terms.'));
+            || !mobile || !strongPassword(values.password) || values.password !== values.confirm || !accepted) {
+            setMessage(label('تحقق من الاسم والبريد والجوال السعودي وكلمة المرور (8 أحرف مع حرف كبير وصغير ورقم ورمز خاص) وتطابقها والموافقة على الشروط.',
+                'Check name, email, Saudi mobile, password (8 characters, upper/lowercase, digit and symbol), matching confirmation and terms.'));
             return;
         }
         setPending(true);
@@ -46,8 +48,8 @@ export default function CustomerRegistration() {
             if (response.ok && result.status === 'success') {
                 setSuccess(true);
                 setValues(previous => ({ ...previous, password: '', confirm: '' }));
-                setMessage(label('تم إنشاء الحساب في Odoo. يمكنك الآن تسجيل الدخول بعد تفعيل ربط الدخول.',
-                    'Account created in Odoo. Sign in once login integration is enabled.'));
+                setMessage(label('تم إنشاء الحساب في Odoo. يمكنك الآن تسجيل الدخول من النموذج المجاور بنفس بياناتك.',
+                    'Account created in Odoo. You can now sign in using the adjacent login form.'));
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
             } else if (result.status === 'odoo_connection_failed' || result.status === 'odoo_timeout') {
@@ -101,6 +103,7 @@ export default function CustomerRegistration() {
                     <input id="customer-password" type="password" className="form-control" autoComplete="new-password" required
                         minLength={minimumPasswordLength} maxLength={128} value={values.password} onChange={event => update('password', event.target.value)} />
                 </div>
+                <small className="form-text text-muted mb-2">{label('8 أحرف على الأقل، حرف كبير وحرف صغير ورقم ورمز خاص.', 'At least 8 characters, uppercase, lowercase, number and symbol.')}</small>
                 <div className="form-group">
                     <label htmlFor="customer-confirm">{label('تأكيد كلمة المرور *', 'Confirm password *')}</label>
                     <input id="customer-confirm" type="password" className="form-control" autoComplete="new-password" required
