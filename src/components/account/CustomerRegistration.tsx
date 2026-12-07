@@ -1,0 +1,126 @@
+import React, { useState } from 'react';
+import { useRouter } from 'next/router';
+
+type RegistrationFields = { name: string; login: string; mobile: string; password: string; confirm: string; lang: 'ar_001' | 'en_US' };
+const initial: RegistrationFields = { name: '', login: '', mobile: '', password: '', confirm: '', lang: 'ar_001' };
+const normalizeSaudiMobile = (input: string) => {
+    const digits = input.replace(/[^0-9]/g, '');
+    if (/^05\d{8}$/.test(digits)) return '+966' + digits.slice(1);
+    if (/^5\d{8}$/.test(digits)) return '+966' + digits;
+    if (/^9665\d{8}$/.test(digits)) return '+' + digits;
+    return null;
+};
+
+export default function CustomerRegistration() {
+    const router = useRouter();
+    const ar = router.locale === 'ar';
+    const isHttpTest = process.env.NEXT_PUBLIC_ODOO_HTTP_TEST === '1';
+    const [values, setValues] = useState<RegistrationFields>({ ...initial, lang: ar ? 'ar_001' : 'en_US' });
+    const [accepted, setAccepted] = useState(false);
+    const [pending, setPending] = useState(false);
+    const [message, setMessage] = useState('');
+    const [success, setSuccess] = useState(false);
+    const update = (key: keyof RegistrationFields, value: string) => setValues(previous => ({ ...previous, [key]: value }));
+    const label = (arabic: string, english: string) => ar ? arabic : english;
+    const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        setMessage('');
+        if (pending) return;
+        const mobile = normalizeSaudiMobile(values.mobile);
+        if (!values.name.trim() || values.name.trim().length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.login.trim())
+            || !mobile || values.password.length < 8 || values.password !== values.confirm || !accepted) {
+            setMessage(label('تحقق من الاسم والبريد والجوال السعودي وكلمة المرور (8 أحرف على الأقل) وتطابقها والموافقة على الشروط.',
+                'Check name, email, Saudi mobile, password (at least 8 characters), matching confirmation and terms.'));
+            return;
+        }
+        setPending(true);
+        try {
+            const response = await fetch('/api/customer/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name: values.name.trim(), login: values.login.trim(), password: values.password,
+                    mobile, country_code: 'SA', lang: values.lang }),
+            });
+            const result: { status?: string; message?: string } = await response.json();
+            if (response.ok && result.status === 'success') {
+                setSuccess(true);
+                setValues(previous => ({ ...previous, password: '', confirm: '' }));
+                setMessage(label('تم إنشاء الحساب في Odoo. يمكنك الآن تسجيل الدخول بعد تفعيل ربط الدخول.',
+                    'Account created in Odoo. Sign in once login integration is enabled.'));
+            } else if (result.status === 'duplicate_account') {
+                setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
+            } else if (result.status === 'test_email_required') {
+                setMessage(label('خادم الاختبار يستخدم اتصال HTTP؛ استخدم بريدًا تجريبيًا ينتهي بـ @example.test فقط، ولا تدخل بيانات شخصية حقيقية.',
+                    'The HTTP test server only accepts synthetic @example.test email addresses. Do not enter real personal data.'));
+            } else if (result.status === 'unavailable') {
+                setMessage(label('إنشاء الحساب غير متاح حاليًا حتى يتم إعداد خادم Odoo الآمن.',
+                    'Registration is unavailable until the secure Odoo server is configured.'));
+            } else {
+                setMessage(label('تعذر إنشاء الحساب. حاول لاحقًا.', 'Could not create account. Try again later.'));
+            }
+        } catch (_) {
+            setMessage(label('تعذر الاتصال بخدمة التسجيل. حاول لاحقًا.', 'Could not reach registration service. Try later.'));
+        } finally {
+            setPending(false);
+        }
+    };
+    return (
+        <section aria-label={label('تسجيل عميل جديد', 'New customer registration')}>
+            <h3 className="card-title">{label('تسجيل عميل جديد', 'Create a new customer account')}</h3>
+            <p className="text-muted">{label('حساب أفراد - المملكة العربية السعودية', 'Individual customer - Saudi Arabia')}</p>
+            {isHttpTest && <p className="alert alert-warning" role="note">{label('بيئة اختبار: الاتصال الحالي بخادم Odoo غير مشفّر. استخدم اسمًا وبريدًا وجوالًا وكلمة مرور تجريبية فقط؛ لا تستخدم بياناتك الحقيقية.',
+                'TEST ENVIRONMENT: Odoo currently uses an unencrypted connection. Use synthetic name, email, phone and password only; never use personal credentials.')}</p>}
+            {message && <div role="status" className={success ? 'alert alert-success' : 'alert alert-warning'}>{message}</div>}
+            {!success && <form onSubmit={submit}>
+                <div className="form-group">
+                    <label htmlFor="customer-name">{label('الاسم الكامل *', 'Full name *')}</label>
+                    <input id="customer-name" className="form-control" autoComplete="name" required minLength={2} maxLength={120}
+                        value={values.name} onChange={event => update('name', event.target.value)} />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="customer-email">{label('البريد الإلكتروني *', 'Email address *')}</label>
+                    <input id="customer-email" type="email" className="form-control" autoComplete="email" required maxLength={254}
+                        value={values.login} onChange={event => update('login', event.target.value)} />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="customer-mobile">{label('رقم الجوال السعودي *', 'Saudi mobile number *')}</label>
+                    <input id="customer-mobile" type="tel" className="form-control" autoComplete="tel" required
+                        inputMode="tel" placeholder="+9665XXXXXXXX" maxLength={18}
+                        value={values.mobile} onChange={event => update('mobile', event.target.value)} />
+                    <small className="form-text text-muted">{label('مثال: 05XXXXXXXX أو +9665XXXXXXXX', 'Example: 05XXXXXXXX or +9665XXXXXXXX')}</small>
+                </div>
+                <div className="form-group">
+                    <label htmlFor="customer-password">{label('كلمة المرور *', 'Password *')}</label>
+                    <input id="customer-password" type="password" className="form-control" autoComplete="new-password" required
+                        minLength={8} maxLength={128} value={values.password} onChange={event => update('password', event.target.value)} />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="customer-confirm">{label('تأكيد كلمة المرور *', 'Confirm password *')}</label>
+                    <input id="customer-confirm" type="password" className="form-control" autoComplete="new-password" required
+                        minLength={8} maxLength={128} value={values.confirm} onChange={event => update('confirm', event.target.value)} />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="customer-country">{label('الدولة', 'Country')}</label>
+                    <input id="customer-country" className="form-control" value={label('المملكة العربية السعودية', 'Saudi Arabia')} readOnly />
+                </div>
+                <div className="form-group">
+                    <label htmlFor="customer-lang">{label('اللغة', 'Language')}</label>
+                    <select id="customer-lang" className="form-control" value={values.lang}
+                        onChange={event => update('lang', event.target.value)}>
+                        <option value="ar_001">العربية</option>
+                        <option value="en_US">English</option>
+                    </select>
+                </div>
+                <label className="d-block mb-3" htmlFor="customer-consent">
+                    <input id="customer-consent" type="checkbox" checked={accepted} onChange={event => setAccepted(event.target.checked)} />{' '}
+                    {label('أوافق على استخدام بياناتي لإنشاء حساب AutoGate.', 'I consent to using my details to create an AutoGate account.')}
+                </label>
+                <button type="submit" className="btn btn-primary" disabled={pending || !accepted}>
+                    {pending ? label('جارٍ إنشاء الحساب...', 'Creating account...') : label('إنشاء حساب', 'Create account')}
+                </button>
+                <p className="small text-muted mt-3">{label('لم يتم تفعيل التحقق عبر SMS بعد؛ بيانات التسجيل تُرسل فقط عند نجاح اتصال Odoo الآمن.',
+                    'SMS verification is not yet supported; registration requires the Odoo service.')}</p>
+            </form>}
+        </section>
+    );
+}
