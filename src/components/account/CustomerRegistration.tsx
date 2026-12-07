@@ -50,8 +50,8 @@ export default function CustomerRegistration() {
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
             } else if (result.status === 'test_email_required') {
-                setMessage(label('خادم الاختبار يستخدم اتصال HTTP؛ استخدم بريدًا تجريبيًا ينتهي بـ @example.test فقط، ولا تدخل بيانات شخصية حقيقية.',
-                    'The HTTP test server only accepts synthetic @example.test email addresses. Do not enter real personal data.'));
+                setMessage(label('خادم الاختبار: استخدم اسمًا يبدأ بـ Test وبريدًا ينتهي بـ @example.test وجوالًا تجريبيًا مثل 0500000001 وكلمة مرور وهمية.',
+                    'HTTP test: use a name starting with Test, an @example.test email, a synthetic mobile such as 0500000001 and a dummy password.'));
             } else if (result.status === 'unavailable') {
                 setMessage(label('إنشاء الحساب غير متاح حاليًا حتى يتم إعداد خادم Odoo الآمن.',
                     'Registration is unavailable until the secure Odoo server is configured.'));
