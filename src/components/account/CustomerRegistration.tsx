@@ -48,6 +48,9 @@ export default function CustomerRegistration() {
                     'Account created in Odoo. Sign in once login integration is enabled.'));
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
+            } else if (result.status === 'test_email_required') {
+                setMessage(label('خادم الاختبار يستخدم اتصال HTTP؛ استخدم بريدًا تجريبيًا ينتهي بـ @example.test فقط، ولا تدخل بيانات شخصية حقيقية.',
+                    'The HTTP test server only accepts synthetic @example.test email addresses. Do not enter real personal data.'));
             } else if (result.status === 'unavailable') {
                 setMessage(label('إنشاء الحساب غير متاح حاليًا حتى يتم إعداد خادم Odoo الآمن.',
                     'Registration is unavailable until the secure Odoo server is configured.'));
@@ -64,6 +67,8 @@ export default function CustomerRegistration() {
         <section aria-label={label('تسجيل عميل جديد', 'New customer registration')}>
             <h3 className="card-title">{label('تسجيل عميل جديد', 'Create a new customer account')}</h3>
             <p className="text-muted">{label('حساب أفراد - المملكة العربية السعودية', 'Individual customer - Saudi Arabia')}</p>
+            <p className="alert alert-warning" role="note">{label('بيئة اختبار: الاتصال الحالي بخادم Odoo غير مشفّر. استخدم اسمًا وبريدًا وجوالًا وكلمة مرور تجريبية فقط؛ لا تستخدم بياناتك الحقيقية.',
+                'TEST ENVIRONMENT: Odoo currently uses an unencrypted connection. Use synthetic name, email, phone and password only; never use personal credentials.')}</p>
             {message && <div role="status" className={success ? 'alert alert-success' : 'alert alert-warning'}>{message}</div>}
             {!success && <form onSubmit={submit}>
                 <div className="form-group">
