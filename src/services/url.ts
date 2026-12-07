@@ -55,7 +55,7 @@ const url = {
 
     // auth pages
     signIn: () => '/account/login',
-    signUp: () => '/',
+    signUp: () => '/account/login#customer-registration',
     passwordRecovery: () => '/',
 
     // account pages
