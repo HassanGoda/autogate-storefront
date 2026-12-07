@@ -19,7 +19,13 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
     let base: URL;
     try {
         base = new URL(configuredHost);
-        if (base.protocol !== 'https:' || base.username || base.password || base.search || base.hash || base.pathname !== '/') {
+        const insecureTestAllowed = process.env.VERCEL_ENV === 'preview'
+            && process.env.ODOO_ALLOW_INSECURE_TEST_HTTP === '1'
+            && base.protocol === 'http:'
+            && base.hostname === '135.181.43.43'
+            && base.port === '8069';
+        if ((base.protocol !== 'https:' && !insecureTestAllowed) || base.username || base.password
+            || base.search || base.hash || base.pathname !== '/') {
             return res.status(503).json({ status: 'unavailable' });
         }
     } catch (_) { return res.status(503).json({ status: 'unavailable' }); }
@@ -34,6 +40,11 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
         || data.country_code !== 'SA' || (lang !== 'ar_001' && lang !== 'en_US')) {
         return res.status(400).json({ status: 'invalid_input' });
     }
+    // Non-TLS integration is explicitly restricted to synthetic staging identities.
+    // Never forward real customer credentials over HTTP.
+    if (base.protocol === 'http:' && !login.endsWith('@example.test')) {
+        return res.status(400).json({ status: 'test_email_required' });
+    }
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
@@ -41,6 +52,7 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
             method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
             body: JSON.stringify({ jsonrpc: '2.0', params: { name, login, password, mobile, country_code: 'SA', lang } }),
             signal: controller.signal,
+            redirect: 'error',
         });
         if (!upstream.ok) return res.status(502).json({ status: 'upstream_error' });
         const body = await upstream.json();
