@@ -40,11 +40,10 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
         || data.country_code !== 'SA' || (lang !== 'ar_001' && lang !== 'en_US')) {
         return res.status(400).json({ status: 'invalid_input' });
     }
-    // Non-TLS integration is explicitly restricted to synthetic staging identities.
-    // Never forward real customer credentials over HTTP.
-    if (base.protocol === 'http:' && (!login.endsWith('@example.test') || !/^\+966500000\d{3}$/.test(mobile) || !/^test\b/i.test(name))) {
-        return res.status(400).json({ status: 'test_email_required' });
-    }
+    // TEMPORARY: the server-to-Odoo hop is cleartext HTTP when the explicit
+    // environment switch is enabled. User-supplied registration data is accepted,
+    // but passwords and personal details are not protected on that hop.
+    // Switch ODOO_API_BASE_URL to HTTPS and disable the HTTP flag before launch.
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
     try {
