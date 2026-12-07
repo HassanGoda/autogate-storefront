@@ -28,6 +28,9 @@ async function check(locale) {
             assert.strictEqual(post.country_code, 'SA');
             assert.strictEqual(post.lang, ar ? 'ar_001' : 'en_US');
             assert(!('confirm' in post));
+            // Account values originate from the customer's form, without forcing synthetic-only patterns.
+            assert.strictEqual(post.name, 'Hassan Goda');
+            assert.strictEqual(post.login, 'hassan.goda@example.test');
             await route.fulfill({ status: 409, contentType: 'application/json', body: JSON.stringify({ status: 'duplicate_account' }) });
         });
         await page.getByRole('button', { name: ar ? /إنشاء حساب/ : /Create account/ }).click();
