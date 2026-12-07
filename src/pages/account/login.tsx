@@ -4,6 +4,7 @@ import React from 'react';
 import { useRouter } from 'next/router';
 import StoreDemoRegistration from '~/components/account/StoreDemoRegistration';
 import CustomerRegistration from '~/components/account/CustomerRegistration';
+import OdooCustomerLogin from '~/components/account/OdooCustomerLogin';
 // third-party
 import classNames from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -25,13 +26,11 @@ function Page() {
     const router = useRouter();
     const showHassanTest = router.isReady && router.query['hassan-demo'] === '1';
     const user = useUser();
-    const signInForm = useSignInForm();
 
     if (user) {
         return <Redirect href={url.accountDashboard()} />;
     }
 
-    const { ref: signInFormRememberMeRef, ...signInFormRememberMeRefProps } = signInForm.register('remember');
 
     return (
         <React.Fragment>
@@ -49,85 +48,7 @@ function Page() {
                                     <h3 className="card-title">
                                         <FormattedMessage id="HEADER_LOGIN" />
                                     </h3>
-                                    <form onSubmit={signInForm.submit}>
-                                        {l10n(signInForm.serverError && (
-                                            <div className="alert alert-sm alert-danger">
-                                                <FormattedMessage id={signInForm.serverError} />
-                                            </div>
-                                        ))}
-                                        <div className="form-group">
-                                            <label htmlFor="signin-email">
-                                                <FormattedMessage id="INPUT_EMAIL_ADDRESS_LABEL" />
-                                            </label>
-                                            <input
-                                                id="signin-email"
-                                                type="email"
-                                                className={classNames('form-control', {
-                                                    'is-invalid': signInForm.errors.email,
-                                                })}
-                                                autoComplete="email"
-                                                {...signInForm.register('email', {
-                                                    required: true,
-                                                    validate: { email: validateEmail },
-                                                })}
-                                            />
-                                            <div className="invalid-feedback">
-                                                {l10n(signInForm.errors.email?.type === 'required' && (
-                                                    <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                                                ))}
-                                                {l10n(signInForm.errors.email?.type === 'email' && (
-                                                    <FormattedMessage id="ERROR_FORM_INCORRECT_EMAIL" />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div className="form-group">
-                                            <label htmlFor="signin-password">
-                                                <FormattedMessage id="INPUT_PASSWORD_LABEL" />
-                                            </label>
-                                            <input
-                                                id="signin-password"
-                                                type="password"
-                                                className={classNames('form-control', {
-                                                    'is-invalid': signInForm.errors.password,
-                                                })}
-                                                placeholder={l10n(intl.formatMessage({ id: 'INPUT_PASSWORD_PLACEHOLDER' }))}
-                                                {...signInForm.register('password', { required: true })}
-                                            />
-                                            <div className="invalid-feedback">
-                                                {l10n(signInForm.errors.password?.type === 'required' && (
-                                                    <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                                                ))}
-                                            </div>
-                                            <small className="form-text text-muted">
-                                                <AppLink href="/">
-                                                    <FormattedMessage id="LINK_FORGOT_PASSWORD" />
-                                                </AppLink>
-                                            </small>
-                                        </div>
-                                        <div className="form-group">
-                                            <div className="form-check">
-                                                <Checkbox
-                                                    className="form-check-input"
-                                                    id="sign-in-remember"
-                                                    inputRef={signInFormRememberMeRef}
-                                                    {...signInFormRememberMeRefProps}
-                                                />
-                                                <label className="form-check-label" htmlFor="sign-in-remember">
-                                                    <FormattedMessage id="INPUT_REMEMBER_ME_LABEL" />
-                                                </label>
-                                            </div>
-                                        </div>
-                                        <div className="form-group mb-0">
-                                            <button
-                                                type="submit"
-                                                className={classNames('btn', 'btn-primary', 'mt-3', {
-                                                    'btn-loading': signInForm.submitInProgress,
-                                                })}
-                                            >
-                                                <FormattedMessage id="BUTTON_LOGIN" />
-                                            </button>
-                                        </div>
-                                    </form>
+                                    <OdooCustomerLogin />
                                 </div>
                             </div>
                         </div>
@@ -145,9 +66,6 @@ function Page() {
                 </div>
             </div>
 
-            <p className="container small" role="note">
-                <FormattedMessage id="ERROR_API_AUTH_UNAVAILABLE" />
-            </p>
             <BlockSpace layout="before-footer" />
         </React.Fragment>
     );

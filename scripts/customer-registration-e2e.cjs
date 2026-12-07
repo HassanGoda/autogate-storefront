@@ -17,8 +17,8 @@ async function check(locale) {
         await page.locator('#customer-name').fill('Hassan Goda');
         await page.locator('#customer-email').fill('hassan.goda@example.test');
         await page.locator('#customer-mobile').fill('0501234567');
-        await page.locator('#customer-password').fill('not-a-real-password-9876');
-        await page.locator('#customer-confirm').fill('not-a-real-password-9876');
+        await page.locator('#customer-password').fill('NotRealPassword9876!');
+        await page.locator('#customer-confirm').fill('NotRealPassword9876!');
         await page.locator('#customer-consent').check();
         await page.route('**/api/customer/register', async route => {
             const post = route.request().postDataJSON();

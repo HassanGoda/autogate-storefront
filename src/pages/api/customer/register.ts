@@ -35,8 +35,10 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
     const password = typeof data.password === 'string' ? data.password : '';
     const mobile = typeof data.mobile === 'string' ? normalizeMobile(data.mobile) : null;
     const lang = data.lang;
+    const strongPassword = password.length >= 8 && /[a-z]/.test(password) && /[A-Z]/.test(password)
+        && /[0-9]/.test(password) && /[^a-zA-Z0-9 ]/.test(password);
     if (name.length < 2 || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)
-        || login.length > 254 || password.length < (base.protocol === 'http:' ? 1 : 8) || password.length > 128 || !mobile
+        || login.length > 254 || !strongPassword || password.length > 128 || !mobile
         || data.country_code !== 'SA' || (lang !== 'ar_001' && lang !== 'en_US')) {
         return res.status(400).json({ status: 'invalid_input' });
     }
