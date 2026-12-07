@@ -3,6 +3,7 @@ import { useLocalize } from '~/services/i18n/localize';
 import React from 'react';
 import { useRouter } from 'next/router';
 import StoreDemoRegistration from '~/components/account/StoreDemoRegistration';
+import CustomerRegistration from '~/components/account/CustomerRegistration';
 // third-party
 import classNames from 'classnames';
 import { FormattedMessage, useIntl } from 'react-intl';
@@ -14,7 +15,6 @@ import PageTitle from '~/components/shared/PageTitle';
 import Redirect from '~/components/shared/Redirect';
 import url from '~/services/url';
 import { useSignInForm } from '~/services/forms/sign-in';
-import { useSignUpForm } from '~/services/forms/sign-up';
 import { useUser } from '~/store/user/userHooks';
 import { validateEmail } from '~/services/validators';
 
@@ -26,7 +26,6 @@ function Page() {
     const showHassanTest = router.isReady && router.query['hassan-demo'] === '1';
     const user = useUser();
     const signInForm = useSignInForm();
-    const signUpForm = useSignUpForm();
 
     if (user) {
         return <Redirect href={url.accountDashboard()} />;
@@ -138,98 +137,7 @@ function Page() {
                                     <h3 className="card-title">
                                         <FormattedMessage id="HEADER_REGISTER" />
                                     </h3>
-                                    <form onSubmit={signUpForm.submit}>
-                                        {l10n(signUpForm.serverError && (
-                                            <div className="alert alert-sm alert-danger">
-                                                <FormattedMessage id={signUpForm.serverError} />
-                                            </div>
-                                        ))}
-                                        <div className="form-group">
-                                            <label htmlFor="signup-email">
-                                                <FormattedMessage id="INPUT_EMAIL_ADDRESS_LABEL" />
-                                            </label>
-                                            <input
-                                                id="signup-email"
-                                                type="email"
-                                                className={classNames('form-control', {
-                                                    'is-invalid': signUpForm.errors.email,
-                                                })}
-                                                autoComplete="email"
-                                                {...signUpForm.register('email', {
-                                                    required: true,
-                                                    validate: { email: validateEmail },
-                                                })}
-                                            />
-                                            <div className="invalid-feedback">
-                                                {l10n(signUpForm.errors.email?.type === 'required' && (
-                                                    <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                                                ))}
-                                                {l10n(signUpForm.errors.email?.type === 'email' && (
-                                                    <FormattedMessage id="ERROR_FORM_INCORRECT_EMAIL" />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div className="form-group">
-                                            <label htmlFor="signup-password">
-                                                <FormattedMessage id="INPUT_PASSWORD_LABEL" />
-                                            </label>
-                                            <input
-                                                id="signup-password"
-                                                type="password"
-                                                className={classNames('form-control', {
-                                                    'is-invalid': signUpForm.errors.password,
-                                                })}
-                                                placeholder={l10n(intl.formatMessage({ id: 'INPUT_PASSWORD_PLACEHOLDER' }))}
-                                                {...signUpForm.register('password', {
-                                                    required: true,
-                                                })}
-                                            />
-                                            <div className="invalid-feedback">
-                                                {l10n(signUpForm.errors.password?.type === 'required' && (
-                                                    <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div className="form-group">
-                                            <label htmlFor="signup-confirm">
-                                                <FormattedMessage id="INPUT_PASSWORD_REPEAT_LABEL" />
-                                            </label>
-                                            <input
-                                                id="signup-confirm"
-                                                type="password"
-                                                className={classNames('form-control', {
-                                                    'is-invalid': signUpForm.errors.confirmPassword,
-                                                })}
-                                                placeholder={l10n(intl.formatMessage({
-                                                    id: 'INPUT_PASSWORD_REPEAT_PLACEHOLDER',
-                                                }))}
-                                                {...signUpForm.register('confirmPassword', {
-                                                    required: true,
-                                                    validate: {
-                                                        match: (value) => value === signUpForm.watch('password'),
-                                                    },
-                                                })}
-                                            />
-                                            <div className="invalid-feedback">
-                                                {l10n(signUpForm.errors.confirmPassword?.type === 'required' && (
-                                                    <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                                                ))}
-                                                {l10n(signUpForm.errors.confirmPassword?.type === 'match' && (
-                                                    <FormattedMessage id="ERROR_FORM_PASSWORD_DOES_NOT_MATCH" />
-                                                ))}
-                                            </div>
-                                        </div>
-                                        <div className="form-group mb-0">
-                                            <button
-                                                type="submit"
-                                                className={classNames('btn', 'btn-primary', 'mt-3', {
-                                                    'btn-loading': signUpForm.submitInProgress,
-                                                })}
-                                            >
-                                                <FormattedMessage id="BUTTON_REGISTER" />
-                                            </button>
-                                        </div>
-                                    </form>
+                                    <CustomerRegistration />
                                 </div>
                             </div>
                         </div>
