@@ -36,7 +36,7 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
     const mobile = typeof data.mobile === 'string' ? normalizeMobile(data.mobile) : null;
     const lang = data.lang;
     if (name.length < 2 || name.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(login)
-        || login.length > 254 || password.length < 8 || password.length > 128 || !mobile
+        || login.length > 254 || password.length < (base.protocol === 'http:' ? 1 : 8) || password.length > 128 || !mobile
         || data.country_code !== 'SA' || (lang !== 'ar_001' && lang !== 'en_US')) {
         return res.status(400).json({ status: 'invalid_input' });
     }
