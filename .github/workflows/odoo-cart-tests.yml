@@ -1,4 +1,4 @@
-name: AutoGate Stages 3-6 pre-order reviews and build tests
+name: AutoGate Stages 3-7 commerce and fulfillment readiness tests
 
 on:
   push:
@@ -12,6 +12,9 @@ on:
       - "scripts/test-odoo-checkout.cjs"
       - "scripts/test-odoo-payment.cjs"
       - "scripts/test-odoo-order-readiness.cjs"
+      - "scripts/test-odoo-fulfillment.cjs"
+      - "src/services/commerce/odooFulfillmentPlan.ts"
+      - "src/components/shop/OdooFulfillmentPreview.tsx"
       - "src/services/commerce/odooOrderReadiness.ts"
       - "src/components/shop/OdooOrderReadiness.tsx"
       - "src/services/commerce/odooPaymentDraft.ts"
@@ -41,6 +44,8 @@ jobs:
         run: node scripts/test-odoo-payment.cjs
       - name: Test order confirmation readiness and no fake sale orders
         run: node scripts/test-odoo-order-readiness.cjs
+      - name: Test fulfillment preview and no fake tracking
+        run: node scripts/test-odoo-fulfillment.cjs
 
   production-build:
     name: Production build smoke test (Next.js)
