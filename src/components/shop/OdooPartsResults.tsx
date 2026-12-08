@@ -20,6 +20,8 @@ interface Part {
     list_price?: number;
     part_model?: Fitment[];
     image_url?: string | false;
+    available_qty?: number | null;
+    stock_status?: 'in_stock' | 'out_of_stock' | 'unknown';
 }
 interface PartsResult {
     page: number;
@@ -156,6 +158,13 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                 && fitsVehicle(part);
         });
     const otherProducts = requestedCode ? [] : matches;
+    const isUnfiltered = !query.trim() && !make.trim() && !model.trim() && !year.trim() && !engine.trim();
+    const knownStocks = matches.filter(part => typeof part.available_qty === 'number'
+        && Number.isFinite(part.available_qty) && part.available_qty >= 0);
+    const availableProductsOnPage = knownStocks.filter(part => Number(part.available_qty) > 0).length;
+    const quantityOnPage = knownStocks.reduce((sum, part) => sum + Number(part.available_qty), 0);
+    const allStocksReported = matches.length > 0 && knownStocks.length === matches.length;
+
     const primaryImageUrl = primary.find(part => typeof part.image_url === 'string' && part.image_url.startsWith('http'))?.image_url || null;
     const renderPart = (part: Part, index: number, type: 'primary' | 'alternative' | 'other') => (
         <div className="col-12 col-md-6 col-lg-4 mb-4"
@@ -167,12 +176,12 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
 
     return (
         <div className="container py-4" dir={ar ? 'rtl' : 'ltr'}>
-            <h2>{ar ? 'نتائج البحث من كتالوج AutoGate' : 'AutoGate catalog search results'}</h2>
-            <p className="text-muted">
+            <h2>{isUnfiltered ? (ar ? 'جميع قطع الغيار في AutoGate' : 'All AutoGate spare parts') : (ar ? 'نتائج البحث من كتالوج AutoGate' : 'AutoGate catalog search results')}</h2>
+            {!isUnfiltered && <p className="text-muted">
                 {ar ? 'معايير البحث: ' : 'Search criteria: '}
                 <strong>{[query, make, model, year, engine].filter(Boolean).join(' / ')}</strong>
-            </p>
-            {result?.search_mode !== 'server' && <p className="alert alert-info" role="status">
+            </p>}
+            {!isUnfiltered && result?.search_mode !== 'server' && <p className="alert alert-info" role="status">
                 {ar
                     ? 'نتائج الصفحة الحالية فقط من Odoo وليست كل النتائج المطابقة. يلزم API بحث شامل لتصفية جميع المنتجات.'
                     : 'Matches are limited to the current Odoo page, not all matching products. Global backend search is required.'}
@@ -194,12 +203,33 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
             </p>}
             {!loading && !error && result && (
                 <React.Fragment>
-                    <p>{result.search_mode === 'server'
-                        ? (ar ? 'إجمالي النتائج المطابقة: ' : 'Total matching results: ')
-                        : (ar ? 'القطع المطابقة في الصفحة الحالية: ' : 'Matches on this page: ')}
-                        {result.search_mode === 'server' ? result.total : matches.length}
-                        {result.search_mode !== 'server' && <> {' · '}{ar ? 'إجمالي القطع في الكتالوج: ' : 'Total catalog records: '}{result.total}</>}
-                    </p>
+                    <div className="row mb-3">
+                        <div className="col-12 col-md-4 mb-2"><div className="border rounded p-3 h-100">
+                            <div className="text-muted small">{result.search_mode === 'server' && !isUnfiltered
+                                ? (ar ? 'إجمالي المنتجات المطابقة' : 'Matching products')
+                                : (ar ? 'إجمالي منتجات الكتالوج' : 'Catalog products')}</div>
+                            <strong className="h4 mb-0 d-block">{Number(result.total).toLocaleString(ar ? 'ar-SA' : 'en-US')}</strong>
+                        </div></div>
+                        <div className="col-12 col-md-4 mb-2"><div className="border rounded p-3 h-100">
+                            <div className="text-muted small">{isUnfiltered
+                                ? (ar ? 'المنتجات المعروضة بهذه الصفحة' : 'Products on this page')
+                                : (ar ? 'المنتجات المطابقة بهذه الصفحة' : 'Matches on this page')}</div>
+                            <strong className="h4 mb-0 d-block">{matches.length.toLocaleString(ar ? 'ar-SA' : 'en-US')}</strong>
+                        </div></div>
+                        <div className="col-12 col-md-4 mb-2"><div className="border rounded p-3 h-100">
+                            <div className="text-muted small">{ar ? 'المخزون المتوفر لهذه الصفحة' : 'Available stock on this page'}</div>
+                            <strong className="h4 mb-0 d-block">{allStocksReported
+                                ? quantityOnPage.toLocaleString(ar ? 'ar-SA' : 'en-US')
+                                : (ar ? 'لم يرسل Odoo الكميات' : 'Quantity not supplied')}</strong>
+                            {allStocksReported && <div className="small text-muted">
+                                {ar ? 'منتجات لها مخزون: ' : 'Products in stock: '}
+                                {availableProductsOnPage.toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                            </div>}
+                        </div></div>
+                    </div>
+                    {isUnfiltered && <p className="text-muted small">{ar
+                        ? 'تُعرض منتجات Odoo على صفحات؛ العدد الكلي ليس مجموع وحدات المخزون.'
+                        : 'Odoo products are paginated; catalog product count is not stock unit quantity.'}</p>}
                     {matches.length === 0 && <p>{ar ? 'لا توجد نتائج مطابقة في الصفحة الحالية.' : 'No matches on this page.'}</p>}
                     {requestedCode && <div className="alert alert-light border mb-4">
                         <strong>{ar ? 'القطعة الأصلية المطلوبة أولًا، ثم البدائل' : 'Requested original part first, then alternatives'}</strong>
