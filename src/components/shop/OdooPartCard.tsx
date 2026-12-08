@@ -21,10 +21,11 @@ interface Props {
     kind: 'primary' | 'alternative' | 'other';
     ar: boolean;
     featured?: boolean;
+    fallbackImageUrl?: string | null;
 }
 
-export default function OdooPartCard({ part, kind, ar, featured = false }: Props) {
-    const [imageFailed, setImageFailed] = useState(false);
+export default function OdooPartCard({ part, kind, ar, featured = false, fallbackImageUrl = null }: Props) {
+    const [imageStage, setImageStage] = useState<'product' | 'original' | 'category'>('product');
     const name = (ar ? part.name?.name_ar || part.name?.name_en : part.name?.name_en || part.name?.name_ar)
         || (ar ? 'قطعة غيار' : 'Spare part');
     const code = typeof part.default_code === 'string' && part.default_code.trim() ? part.default_code : null;
@@ -42,7 +43,31 @@ export default function OdooPartCard({ part, kind, ar, featured = false }: Props
         fit.start_year && fit.end_year ? fit.start_year + '–' + fit.end_year : '',
     ].filter(Boolean).join(' ')).filter(Boolean);
     const uniqueCars = makeAndModel.filter((value, index) => makeAndModel.indexOf(value) === index);
-    const imageAvailable = typeof part.image_url === 'string' && part.image_url.length > 0 && !imageFailed;
+    const productImage = typeof part.image_url === 'string' && part.image_url.startsWith('http')
+        ? part.image_url : null;
+    const borrowedImage = kind === 'alternative' && typeof fallbackImageUrl === 'string'
+        && fallbackImageUrl.startsWith('http') && fallbackImageUrl !== productImage
+        ? fallbackImageUrl : null;
+    const description = ((part.name?.name_en || '') + ' ' + (part.name?.name_ar || '')).toLowerCase();
+    const category = /brake|pad|disc|rotor|فرامل|فحمات|وسادات|هوبات/.test(description)
+        ? 'brakes'
+        : /filter|فلتر|فلاتر|تنقية/.test(description)
+            ? 'filters'
+            : /headlight|tail ?light|lamp|light|مصباح|لمب|انوار|إضاءة|اضاءة|كشاف/.test(description)
+                ? 'lighting'
+                : /shock|suspension|strut|damper|مساعد|مقص|تعليق/.test(description)
+                    ? 'suspension'
+                    : /oil|lubricant|زيت|زيوت|تشحيم/.test(description)
+                        ? 'oils' : 'engine';
+    const categoryImage = '/images/autogate-fallback/' + category + '.svg';
+    const source = imageStage === 'product' && productImage ? productImage
+        : imageStage !== 'category' && borrowedImage ? borrowedImage : null;
+    const imageSrc = source ? '/api/autogate/image?url=' + encodeURIComponent(source) : categoryImage;
+    const illustrative = !source || (source === borrowedImage);
+    const advanceImage = () => {
+        if (imageStage === 'product' && borrowedImage) setImageStage('original');
+        else setImageStage('category');
+    };
 
     return (
         <article className={'ag-odoo-card' + (featured ? ' ag-odoo-card--featured' : '')}>
@@ -52,14 +77,12 @@ export default function OdooPartCard({ part, kind, ar, featured = false }: Props
                         : kind === 'alternative' ? (ar ? 'بديل مقترح' : 'Suggested alternative')
                             : (ar ? 'من كتالوج Odoo' : 'Odoo catalog')}
                 </span>
-                {imageAvailable
-                    ? <img src={'/api/autogate/image?url=' + encodeURIComponent(String(part.image_url))}
-                        alt={name} loading="lazy" onError={() => setImageFailed(true)} />
-                    : <div className="ag-odoo-card__empty" role="img"
-                        aria-label={ar ? 'صورة المنتج غير متاحة' : 'Product image unavailable'}>
-                        <span className="ag-odoo-card__empty-icon" aria-hidden="true">▧</span>
-                        <span>{ar ? 'صورة المنتج غير متاحة' : 'Product image unavailable'}</span>
-                    </div>}
+                <img src={imageSrc}
+                    alt={illustrative ? (ar ? 'صورة توضيحية لفئة ' + name : 'Illustrative image for ' + name) : name}
+                    loading="lazy" onError={advanceImage} />
+                {illustrative && <span className="ag-odoo-card__image-note">
+                    {ar ? 'صورة توضيحية' : 'Illustrative image'}
+                </span>}
             </div>
             <div className="ag-odoo-card__content">
                 <h4 className="ag-odoo-card__name">{name}</h4>
