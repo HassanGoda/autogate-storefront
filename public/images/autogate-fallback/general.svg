@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 360" role="img">
+<defs><linearGradient id="chrome" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f3f5f6"/><stop offset=".52" stop-color="#92999e"/><stop offset="1" stop-color="#eaedee"/></linearGradient><linearGradient id="dark" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#696f74"/><stop offset="1" stop-color="#363b3e"/></linearGradient></defs>
+<rect width="440" height="360" fill="#fff"/>
+<ellipse cx="216" cy="304" rx="135" ry="13" fill="#e6e4e2"/>
+<g transform="translate(219 170)">
+<path d="M-30-125H30L39-96L62-88L88-103L120-62L101-38L110-16L142-5V37L110 46L101 69L119 96L88 128L60 110L39 119L30 147H-30L-39 119L-61 111L-88 128L-120 96L-102 68L-111 45L-142 36V-5L-110-15L-102-39L-120-62L-88-103L-61-88L-39-96Z" fill="url(#chrome)" stroke="#686f73" stroke-width="7" transform="scale(.74)"/>
+<circle r="61" fill="#fff" stroke="#707980" stroke-width="14"/><circle r="31" fill="url(#dark)" stroke="#bdc4c6" stroke-width="8"/>
+</g>
+<path d="M295 72Q326 45 346 65L311 104L334 129L370 91Q387 126 363 152Q343 173 304 160L250 216L216 184L272 128Q261 97 295 72Z" fill="url(#chrome)" stroke="#636a6d" stroke-width="7"/>
+</svg>
