@@ -17,6 +17,8 @@ import CheckoutCart from '~/components/shop/CheckoutCart';
 import CheckoutForm from '~/components/shop/CheckoutForm';
 import CheckoutPayments from '~/components/shop/CheckoutPayments';
 import StoreDemoCheckout from '~/components/shop/StoreDemoCheckout';
+import OdooCheckoutReview from '~/components/shop/OdooCheckoutReview';
+import { isOdooCartActive } from '~/services/commerce/odooCart';
 import { readStoreDemo, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 import PageTitle from '~/components/shared/PageTitle';
 import url from '~/services/url';
@@ -49,6 +51,8 @@ function Page() {
     const userSignUp = useUserSignUp();
     const cart = useCart();
     const [orderError, setOrderError] = useState(false);
+    const [odooCartActive, setOdooCartActive] = useState(false);
+    const [odooCartChecked, setOdooCartChecked] = useState(false);
     const formMethods = useForm<IForm>({
         defaultValues: {
             billingAddress: { ...getAddressFormDefaultValue(), country: 'SA' },
@@ -102,11 +106,19 @@ function Page() {
     }, [intl, cart, userSignUp, router]);
 
     useEffect(() => {
+        setOdooCartActive(isOdooCartActive());
+        setOdooCartChecked(true);
+    }, []);
+
+    useEffect(() => {
+        if (odooCartActive || !odooCartChecked) return;
         if (cart.stateFrom === 'client' && cart.items.length < 1 && !(isHassanDemoActive() && readStoreDemo().added)) {
             router.replace(url.cart()).then();
         }
-    }, [cart.stateFrom, cart.items.length, router]);
+    }, [cart.stateFrom, cart.items.length, router, odooCartActive, odooCartChecked]);
 
+    if (!odooCartChecked) return null;
+    if (odooCartActive) return <OdooCheckoutReview />;
     if (router.isReady && isHassanDemoActive() && readStoreDemo().added && !readStoreDemo().ordered) return <StoreDemoCheckout />;
     if (cart.items.length < 1) {
         return null;
