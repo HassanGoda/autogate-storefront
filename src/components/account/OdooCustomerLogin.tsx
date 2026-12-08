@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
 
-type User = { id: number; partner_id: number; name: string };
+type User = { id?: number; partner_id?: number; name: string };
 type Result = { status: string; user?: User; orders?: { total: number } };
 export default function OdooCustomerLogin() {
     const { locale } = useRouter();
@@ -18,7 +18,7 @@ export default function OdooCustomerLogin() {
         fetch('/api/customer/session', { credentials: 'same-origin', cache: 'no-store' })
             .then(r => r.json()).then((data: Result) => {
                 if (active && data.status === 'success') {
-                    setUser({ id: 0, partner_id: 0, name: label('عميل AutoGate', 'AutoGate customer') });
+                    setUser({ name: typeof data.user?.name === 'string' ? data.user.name : label('عميل AutoGate', 'AutoGate customer') });
                     setOrders(data.orders?.total || 0);
                 }
             }).catch(() => {});
@@ -38,6 +38,7 @@ export default function OdooCustomerLogin() {
             const result: Result = await response.json();
             if (response.ok && result.status === 'success' && result.user) {
                 setUser(result.user);
+                window.dispatchEvent(new Event('autogate-auth-changed'));
                 setPassword('');
                 setNotice(label('تم تسجيل الدخول بنجاح إلى Odoo.', 'Signed in successfully to Odoo.'));
                 const sessionResponse = await fetch('/api/customer/session', { credentials: 'same-origin', cache: 'no-store' });
@@ -61,7 +62,8 @@ export default function OdooCustomerLogin() {
             });
             const result: Result = await response.json();
             if (!response.ok) throw new Error('logout_failed');
-            setUser(null); setOrders(null); setNotice(label('تم تسجيل الخروج.', 'Signed out.'));
+            setUser(null); setOrders(null);
+            window.dispatchEvent(new Event('autogate-auth-changed')); setNotice(label('تم تسجيل الخروج.', 'Signed out.'));
             if (result.status === 'local_signed_out') {
                 setNotice(label('تم إنهاء الجلسة في AutoGate؛ تعذر تأكيد إنهائها في Odoo.', 'Signed out locally; remote Odoo logout could not be confirmed.'));
             }
