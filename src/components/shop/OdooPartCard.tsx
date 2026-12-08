@@ -32,7 +32,7 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
     const name = (ar ? part.name?.name_ar || part.name?.name_en : part.name?.name_en || part.name?.name_ar)
         || (ar ? 'قطعة غيار' : 'Spare part');
     const detailsUrl = typeof part.id === 'number' && Number.isInteger(part.id) && part.id > 0
-        ? '/odoo-parts/' + part.id + '?page=' + page : null;
+        ? (ar ? '/ar' : '') + '/odoo-parts/' + part.id + '?page=' + page : null;
     const code = typeof part.default_code === 'string' && part.default_code.trim() ? part.default_code : null;
     // Some Odoo records contain the SKU only in their bilingual product names.
     const titleCode = (part.name?.name_en || part.name?.name_ar || '').match(/^[^0-9]*([0-9]{3,})/);
