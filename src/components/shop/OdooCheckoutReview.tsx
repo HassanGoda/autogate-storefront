@@ -148,22 +148,28 @@ export default function OdooCheckoutReview() {
                         <hr />
                         <h2 className="h5 mb-3">{ar ? '2. طريقة استلام قطع الغيار' : '2. Fulfillment method'}</h2>
                         <p className="small text-muted">{ar
-                            ? 'اختر الاستلام من أقرب فرع مناسب أو التوصيل بواسطة AutoGate. سيتم تحديد الفرع الأقرب بناءً على بيانات الفروع والعنوان وتوفر القطع؛ ولا نؤكد رسومًا أو موعدًا قبل الربط الفعلي.'
-                            : 'Choose pickup at the nearest eligible branch or delivery operated by AutoGate. Branch assignment, inventory, service availability, fees and times require real integration.'}</p>
+                            ? 'اختر الاستلام من أقرب فرع مناسب، أو التوصيل بواسطة AutoGate، أو إحدى شركات الشحن الخارجية: سبل وسمسا وأرامكس. هذه خيارات طلب مبدئية؛ لم تُربط الأسعار أو المواعيد أو تغطية العنوان بعقود شركات الشحن بعد.'
+                            : 'Choose nearest eligible branch pickup, AutoGate-operated delivery, or a third-party carrier (SPL, SMSA, Aramex). These options are provisional until carrier contracts, serviceability, fees and times are integrated.'}</p>
                         <div className="form-group">
                             <label htmlFor="ag-checkout-shipping">{ar ? 'طريقة الاستلام' : 'Fulfillment method'}</label>
                             <select id="ag-checkout-shipping" value={draft.delivery} className="form-control"
                                 onChange={e => set('delivery', e.target.value as OdooCheckoutDraft['delivery'])}>
                                 <option value="autogate_delivery">{ar ? 'توصيل بواسطة AutoGate — السعر والموعد بانتظار التأكيد' : 'AutoGate-operated delivery — fee and timing pending'}</option>
                                 <option value="pickup">{ar ? 'استلام من أقرب فرع مناسب — الفرع والتوفر بانتظار التأكيد' : 'Pickup from nearest eligible branch — assignment and stock pending'}</option>
+                                <option value="spl">{ar ? 'سبل (البريد السعودي SPL) — بانتظار الربط' : 'Saudi Post (SPL) — integration pending'}</option>
+                                <option value="smsa">{ar ? 'سمسا إكسبريس (SMSA) — بانتظار الربط' : 'SMSA Express — integration pending'}</option>
+                                <option value="aramex">{ar ? 'أرامكس (Aramex) — بانتظار الربط' : 'Aramex — integration pending'}</option>
                             </select>
                         </div>
                         <div className="alert alert-light border small" role="note">
                             {draft.delivery === 'pickup'
                                 ? (ar ? 'سيتم اقتراح أقرب فرع يخدم عنوانك بعد توفر قائمة الفروع ومواقعها وكميات القطع. لا يوجد فرع معين أو موعد استلام مؤكد الآن.'
                                     : 'The nearest eligible branch will be determined from the actual branch network and item availability. No branch or pickup date is confirmed yet.')
-                                : (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
-                                    : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')}
+                                : draft.delivery === 'autogate_delivery'
+                                    ? (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
+                                        : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')
+                                    : (ar ? 'شركة الشحن المحددة خيار مبدئي فقط، ولم يتم ربط واجهة الطلب أو تسعير الشحن أو التأكد من التغطية. لن يتم إرسال شحنة قبل اعتماد الربط.'
+                                        : 'The selected carrier is a provisional option only; shipment booking, pricing and coverage are not connected. No shipment will be sent before integration approval.')}
                         </div>
                         <div className="d-flex flex-wrap" style={{ gap: 10 }}>
                             <button type="button" className="btn btn-secondary" onClick={() => persist(false)}>
