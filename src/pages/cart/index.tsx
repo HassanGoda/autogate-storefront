@@ -3,7 +3,7 @@ import { useLocalize } from '~/services/i18n/localize';
 import React, { useEffect, useState } from 'react';
 import StoreDemoCart from '~/components/shop/StoreDemoCart';
 import OdooCart from '~/components/shop/OdooCart';
-import { readOdooCart, ODOO_CART_CHANGED } from '~/services/commerce/odooCart';
+import { isOdooCartActive, ODOO_CART_CHANGED } from '~/services/commerce/odooCart';
 import { readStoreDemo, STORE_DEMO_CHANGED, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 // third-party
 import classNames from 'classnames';
@@ -38,7 +38,7 @@ function Page() {
     const [hassanCart, setHassanCart] = useState(false);
     const [hasOdooCart, setHasOdooCart] = useState(false);
     useEffect(() => {
-        const refresh = () => setHasOdooCart(readOdooCart().length > 0);
+        const refresh = () => setHasOdooCart(isOdooCartActive());
         refresh();
         window.addEventListener(ODOO_CART_CHANGED, refresh);
         return () => window.removeEventListener(ODOO_CART_CHANGED, refresh);
