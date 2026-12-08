@@ -180,7 +180,7 @@ export default function OdooCheckoutReview() {
                                 value={draft.pickupCity} onChange={e => set('pickupCity', e.target.value)}>
                                 <option value="">{ar ? 'تحديد أقرب فرع مناسب لاحقًا' : 'Determine nearest eligible branch later'}</option>
                                 {autogateBranchCities.map(branch => <option key={branch.cityEn} value={branch.cityEn}>
-                                    {ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الرئيسي' : ' — Head office') : ''}
+                                    {branch.branchNumber === 1 ? (ar ? 'فرع رقم 1 — ' : 'Branch No. 1 — ') : ''}{ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الرئيسي' : ' — Head office') : ''}
                                 </option>)}
                             </select>
                             <div className="small text-muted mt-1">{ar
@@ -195,6 +195,7 @@ export default function OdooCheckoutReview() {
                                 </li>)}
                             </ul>
                             <div className="small text-muted">{ar ? 'للاستفسار عن الفروع:' : 'Branch inquiries:'} <bdi dir="ltr">{autogateContact.phone}</bdi></div>
+                            <div className="small mt-1"><a href="https://autogate.sa/en" target="_blank" rel="noopener noreferrer">{ar ? 'الموقع الرسمي — فرع رقم 1' : 'Official AutoGate site — Branch No. 1'}</a></div>
                         </div>}
                         <div className="d-flex flex-wrap" style={{ gap: 10 }}>
                             <button type="button" className="btn btn-secondary" onClick={() => persist(false)}>
