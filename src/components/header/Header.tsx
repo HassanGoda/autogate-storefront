@@ -18,6 +18,7 @@ import Topbar from '~/components/header/Topbar';
 import url from '~/services/url';
 import { Heart32Svg, Person32Svg, Cart32Svg } from '~/svg';
 import { useCart } from '~/store/cart/cartHooks';
+import { useOdooBasket } from '~/services/commerce/useOdooBasket';
 import { useOptions } from '~/store/options/optionsHooks';
 import { useUser } from '~/store/user/userHooks';
 import { useWishlist } from '~/store/wishlist/wishlistHooks';
@@ -42,6 +43,7 @@ function Header() {
     const accountIndicatorCtrl = useRef<IIndicatorController | null>(null);
 
     const cart = useCart();
+    const odooBasket = useOdooBasket();
     const cartIndicatorLabel = <FormattedMessage id="TEXT_INDICATOR_CART_LABEL" />;
     const cartIndicatorCtrl = useRef<IIndicatorController | null>(null);
 
@@ -113,12 +115,20 @@ function Header() {
                     href={url.cart()}
                     icon={<Cart32Svg />}
                     label={cartIndicatorLabel}
-                    value={<CurrencyFormat value={cart.total} />}
-                    counter={cart.quantity}
+                    value={<CurrencyFormat value={odooBasket.items.length ? odooBasket.total : cart.total} />}
+                    counter={odooBasket.items.length ? odooBasket.quantity : cart.quantity}
                     trigger="click"
                     controllerRef={cartIndicatorCtrl}
                 >
-                    <Dropcart onCloseMenu={() => cartIndicatorCtrl.current?.close()} />
+                    {odooBasket.items.length ? <div className="p-3" style={{ minWidth: 280 }}>
+                        <strong>{'Odoo review basket'}</strong>
+                        <p className="mb-2">{odooBasket.quantity} {'units · '}
+                            <CurrencyFormat value={odooBasket.total} /></p>
+                        <p className="small text-muted">{'Browser-only review, no stock reservation.'}</p>
+                        <AppLink className="btn btn-primary btn-block" href={url.cart()} onClick={() => cartIndicatorCtrl.current?.close()}>
+                            <FormattedMessage id="HEADER_SHOPPING_CART" />
+                        </AppLink>
+                    </div> : <Dropcart onCloseMenu={() => cartIndicatorCtrl.current?.close()} />}
                 </Indicator>
             </div>
         </div>
