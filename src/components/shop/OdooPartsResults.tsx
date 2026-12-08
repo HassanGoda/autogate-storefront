@@ -67,6 +67,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
 
     const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const needle = normalized(query);
+    const vinLike = /^[A-HJ-NPR-Z0-9]{17}$/i.test(query.trim());
     const makeAliases: Record<string, string[]> = {
         bmw: ['bmw'], mg: ['mg'], 'mercedes benz': ['mercedes', 'mercedes-benz'],
         'link & co': ['lynk & co', 'lynk co'],
@@ -113,6 +114,10 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                 {ar
                     ? 'نتائج الصفحة الحالية فقط من Odoo وليست كل النتائج المطابقة. يلزم API بحث شامل لتصفية جميع المنتجات.'
                     : 'Matches are limited to the current Odoo page, not all matching products. Global backend search is required.'}
+            </p>}
+            {vinLike && <p className="alert alert-warning" role="status">
+                {ar ? 'بحث VIN يحتاج خدمة فك رقم الهيكل وربط المركبة بالقطع من Odoo. لا يمكن تأكيد نتائج VIN من API المنتجات الحالي.'
+                    : 'VIN requires a vehicle decoding and fitment API. The current parts endpoint cannot verify VIN matches.'}
             </p>}
             {!!engine && result?.search_mode !== 'server' && (
                 <p className="alert alert-warning" role="status">
