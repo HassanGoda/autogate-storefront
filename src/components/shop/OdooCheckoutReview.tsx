@@ -43,7 +43,7 @@ export default function OdooCheckoutReview() {
 
     // Read the authenticated customer name only; never assume an email or phone number.
     // Avoid silently overwriting user-entered recipient names.
-    const set = <K extends keyof OdooCheckoutDraft>(key: K, value: OdooCheckoutDraft[K]) => {
+    const set = (key: keyof OdooCheckoutDraft, value: string) => {
         setDraft(prev => ({ ...prev, [key]: value, reviewed: false, fingerprint: '' }));
         setSaved(false);
         setMessage('');
