@@ -103,8 +103,8 @@ export default function OdooPaymentReview({ ar, draft, items, loaded }: Props) {
                     <div className="border rounded p-3">
                         <h3 className="h6">{ar ? 'سياسة الدفع والرسوم' : 'Payment policy and totals'}</h3>
                         <p className="small">{ar
-                            ? 'الدفع إلكتروني بالكامل مقدمًا (100%)، دون دفع عند الاستلام أو دفعات جزئية. لن يطلب السداد قبل تحديد السعر النهائي والضريبة والتوصيل والتأكد من المخزون.'
-                            : '100% prepaid online payment only. No cash on delivery or partial payment. No charge may be requested until the final price, tax, shipping and stock are confirmed.'}</p>
+                            ? 'تتم جميع عمليات الشراء وإنشاء الطلب والدفع إلكترونيًا عبر متجر AutoGate فقط، والسداد مقدمًا بالكامل (100%). الفروع للاستلام بعد اعتماد الطلب المدفوع إلكترونيًا وليست للبيع أو تحصيل النقد. لا دفع عند الاستلام ولا دفعات جزئية. لن يطلب السداد قبل تحديد السعر النهائي والضريبة والتوصيل والتأكد من المخزون.'
+                            : 'All purchases, orders and payments take place online through AutoGate only, with 100% advance electronic payment. Branches are collection points for verified prepaid orders, not in-person sales or cash collection. No cash on delivery or partial payments. No charge is requested until final pricing, tax, delivery and stock are confirmed.'}</p>
                         <p className="small mb-2">{ar ? 'بوابة الدفع: Geidea (بانتظار الربط)' : 'Gateway: Geidea (integration pending)'}</p>
                         <p className="small mb-2">{ar ? 'رسوم التسليم: غير معتمدة' : 'Delivery charge: not quoted'}</p>
                         <p className="small mb-2">{ar ? 'الضريبة: بانتظار سياسة Odoo' : 'Tax: pending Odoo configuration'}</p>
