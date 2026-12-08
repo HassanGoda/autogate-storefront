@@ -2,6 +2,8 @@ import { useLocalize } from '~/services/i18n/localize';
 // react
 import React, { useEffect, useState } from 'react';
 import StoreDemoCart from '~/components/shop/StoreDemoCart';
+import OdooCart from '~/components/shop/OdooCart';
+import { readOdooCart, ODOO_CART_CHANGED } from '~/services/commerce/odooCart';
 import { readStoreDemo, STORE_DEMO_CHANGED, isHassanDemoActive } from '~/services/commerce/storefrontDemo';
 // third-party
 import classNames from 'classnames';
@@ -34,6 +36,13 @@ function Page() {
     const cartUpdateQuantities = useCartUpdateQuantities();
     const [quantities, setQuantities] = useState<Quantity[]>([]);
     const [hassanCart, setHassanCart] = useState(false);
+    const [hasOdooCart, setHasOdooCart] = useState(false);
+    useEffect(() => {
+        const refresh = () => setHasOdooCart(readOdooCart().length > 0);
+        refresh();
+        window.addEventListener(ODOO_CART_CHANGED, refresh);
+        return () => window.removeEventListener(ODOO_CART_CHANGED, refresh);
+    }, []);
     useEffect(() => {
         const refresh = () => setHassanCart(isHassanDemoActive() && readStoreDemo().added && !readStoreDemo().ordered);
         refresh();
@@ -88,6 +97,9 @@ function Page() {
         });
     };
 
+    // Real Odoo catalog items take precedence over the legacy demonstration cart.
+    // Never merge Odoo records with seeded fake-server product IDs or demo checkout.
+    if (hasOdooCart) return <OdooCart />;
     if (hassanCart) return <StoreDemoCart />;
 
     if (items.length === 0) {
