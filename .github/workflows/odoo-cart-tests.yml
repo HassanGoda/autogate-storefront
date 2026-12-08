@@ -1,4 +1,4 @@
-name: AutoGate Stages 3-5 cart, address and payment review tests
+name: AutoGate Stages 3-6 pre-order reviews and build tests
 
 on:
   push:
@@ -11,6 +11,9 @@ on:
       - "scripts/test-odoo-cart.cjs"
       - "scripts/test-odoo-checkout.cjs"
       - "scripts/test-odoo-payment.cjs"
+      - "scripts/test-odoo-order-readiness.cjs"
+      - "src/services/commerce/odooOrderReadiness.ts"
+      - "src/components/shop/OdooOrderReadiness.tsx"
       - "src/services/commerce/odooPaymentDraft.ts"
       - "src/components/shop/OdooPaymentReview.tsx"
       - "src/services/commerce/odooCheckoutDraft.ts"
@@ -36,6 +39,8 @@ jobs:
         run: node scripts/test-odoo-checkout.cjs
       - name: Test online payment preference and no-charge review
         run: node scripts/test-odoo-payment.cjs
+      - name: Test order confirmation readiness and no fake sale orders
+        run: node scripts/test-odoo-order-readiness.cjs
 
   production-build:
     name: Production build smoke test (Next.js)
