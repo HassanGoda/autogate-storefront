@@ -103,11 +103,24 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
             ));
         });
     };
-    const exactPart = (part: Part) => !!requestedCode && (
-        normalized(String(part.default_code || '')) === normalized(requestedCode)
-        || [part.name?.name_en, part.name?.name_ar].some(name =>
-            !!name && normalized(name).includes(normalized(requestedCode)))
-    );
+    // Treat numeric SKU leading-zero variants as equivalent for lookup only:
+    // "000212" matches stored "0000212". Preserve the original Odoo SKU on cards.
+    const skuKey = (value: string) => {
+        const text = normalized(value);
+        return /^\\d+$/.test(text) ? text.replace(/^0+(?=\\d)/, '') : text;
+    };
+    const exactPart = (part: Part) => {
+        if (!requestedCode) return false;
+        const requested = skuKey(requestedCode);
+        if (part.default_code && skuKey(String(part.default_code)) === requested) return true;
+        const labels = [part.name?.name_en, part.name?.name_ar].filter((x): x is string => !!x);
+        return labels.some(name => {
+            // A numeric part number in Odoo is often embedded in its name,
+            // such as "0000212 [REAR BRAKE PADS]".
+            const tokens = name.match(/[A-Za-z0-9_-]+/g) || [];
+            return tokens.some(token => skuKey(token) === requested);
+        });
+    };
     const byVehicle = (result?.data || []).filter(part => fitsVehicle(part));
     // Stage-two merchandising: the searched SKU is first; remaining returned
     // similar products are displayed directly below as alternatives.
