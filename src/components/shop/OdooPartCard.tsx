@@ -14,6 +14,8 @@ export interface OdooCardPart {
     list_price?: number;
     part_model?: OdooCardFitment[];
     image_url?: string | false;
+    available_qty?: number | null;
+    stock_status?: 'in_stock' | 'out_of_stock' | 'unknown';
 }
 
 interface Props {
@@ -36,6 +38,16 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
     const price = validPrice
         ? new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(part.list_price!)
         : null;
+    // Never equate Odoo catalog records with physically available stock.
+    const quantity = typeof part.available_qty === 'number'
+        && Number.isFinite(part.available_qty) && part.available_qty >= 0 ? part.available_qty : null;
+    const stockLabel = quantity !== null
+        ? (quantity > 0 ? (ar ? 'المتوفر: ' : 'Available: ') + quantity.toLocaleString(ar ? 'ar-SA' : 'en-US')
+            : (ar ? 'غير متوفر حاليًا' : 'Out of stock'))
+        : part.stock_status === 'in_stock' ? (ar ? 'متوفر' : 'In stock')
+            : part.stock_status === 'out_of_stock' ? (ar ? 'غير متوفر حاليًا' : 'Out of stock')
+                : (ar ? 'المخزون غير محدد' : 'Stock not provided');
+    const stockKnown = quantity !== null || part.stock_status === 'in_stock' || part.stock_status === 'out_of_stock';
     const applications = Array.isArray(part.part_model) ? part.part_model : [];
     const label = (pair?: OdooCardName) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const makeAndModel = applications.map(fit => [
@@ -119,6 +131,11 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
                 </div>
                 <div className="ag-odoo-card__price">
                     {price || <span className="ag-odoo-card__missing">{ar ? 'السعر غير متاح' : 'Price unavailable'}</span>}
+                </div>
+                <div className="ag-odoo-card__stock" aria-label={ar ? 'حالة المخزون' : 'Stock status'}>
+                    <span className={stockKnown
+                        ? ((quantity !== null ? quantity > 0 : part.stock_status === 'in_stock') ? 'text-success' : 'text-danger')
+                        : 'text-muted'}>{stockLabel}</span>
                 </div>
                 <div className="ag-odoo-card__vehicles">
                     <div className="ag-odoo-card__detail-title">
