@@ -24,6 +24,7 @@ interface OdooResponse { data?: OdooPart[]; }
 export default function OdooPartDetail() {
     const router = useRouter();
     const ar = router.locale === 'ar';
+    const path = (target: string) => (ar ? '/ar' : '') + target;
     const rawId = router.query.id;
     const rawPage = router.query.page;
     const id = typeof rawId === 'string' ? Number(rawId) : NaN;
@@ -108,7 +109,7 @@ export default function OdooPartDetail() {
 
     return <div className="container py-5" dir={ar ? 'rtl' : 'ltr'}>
         <nav className="mb-4" aria-label={ar ? 'التنقل' : 'Navigation'}>
-            <a href="/catalog/products">{ar ? 'قطع الغيار' : 'Spare parts'}</a>
+            <a href={path("/catalog/products")}>{ar ? 'قطع الغيار' : 'Spare parts'}</a>
             <span> / </span>{ar ? 'تفاصيل القطعة' : 'Part details'}
         </nav>
         {busy && <p role="status">{ar ? 'جارٍ تحميل بيانات القطعة من Odoo...' : 'Loading Odoo part details...'}</p>}
@@ -157,11 +158,11 @@ export default function OdooPartDetail() {
                 <button type="button" className="btn btn-primary" disabled={!canAdd} onClick={addItem}>
                     {ar ? 'إضافة إلى سلة المراجعة' : 'Add to review basket'}
                 </button>
-                <a href="/cart" className="btn btn-secondary ml-2 mr-2">
+                <a href={path("/cart")} className="btn btn-secondary ml-2 mr-2">
                     {ar ? 'عرض سلة المشتريات' : 'View shopping cart'}
                 </a>
                 {cartMessage && <p role="status" className="alert alert-light border mt-3">{cartMessage}</p>}
-                <div className="mt-3"><a href="/catalog/products">{ar ? 'العودة إلى قطع الغيار' : 'Back to spare parts'}</a></div>
+                <div className="mt-3"><a href={path("/catalog/products")}>{ar ? 'العودة إلى قطع الغيار' : 'Back to spare parts'}</a></div>
             </div>
         </div>}
     </div>;
