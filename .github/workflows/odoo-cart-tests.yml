@@ -1,0 +1,27 @@
+name: AutoGate Stage 3 Odoo cart add-update-remove tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/services/commerce/odooCart.ts"
+      - "src/services/commerce/useOdooBasket.ts"
+      - "src/components/shop/OdooCart.tsx"
+      - "src/pages/cart/index.tsx"
+      - "scripts/test-odoo-cart.cjs"
+      - ".github/workflows/odoo-cart-tests.yml"
+  workflow_dispatch:
+
+jobs:
+  basket:
+    name: Browser-local Odoo basket logic
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "18"
+      - name: Install TypeScript compiler only
+        run: npm install --no-save --ignore-scripts --legacy-peer-deps typescript@4.4.2
+      - name: Test add, update, remove and zero-reset
+        run: node scripts/test-odoo-cart.cjs
