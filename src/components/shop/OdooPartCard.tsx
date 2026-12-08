@@ -24,12 +24,15 @@ interface Props {
     ar: boolean;
     featured?: boolean;
     fallbackImageUrl?: string | null;
+    page?: number;
 }
 
-export default function OdooPartCard({ part, kind, ar, featured = false, fallbackImageUrl = null }: Props) {
+export default function OdooPartCard({ part, kind, ar, featured = false, fallbackImageUrl = null, page = 1 }: Props) {
     const [imageStage, setImageStage] = useState<'product' | 'original' | 'category' | 'illustration'>('product');
     const name = (ar ? part.name?.name_ar || part.name?.name_en : part.name?.name_en || part.name?.name_ar)
         || (ar ? 'قطعة غيار' : 'Spare part');
+    const detailsUrl = typeof part.id === 'number' && Number.isInteger(part.id) && part.id > 0
+        ? '/odoo-parts/' + part.id + '?page=' + page : null;
     const code = typeof part.default_code === 'string' && part.default_code.trim() ? part.default_code : null;
     // Some Odoo records contain the SKU only in their bilingual product names.
     const titleCode = (part.name?.name_en || part.name?.name_ar || '').match(/^[^0-9]*([0-9]{3,})/);
@@ -116,15 +119,19 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
                         : kind === 'alternative' ? (ar ? 'بديل مقترح' : 'Suggested alternative')
                             : (ar ? 'من كتالوج Odoo' : 'Odoo catalog')}
                 </span>
-                <img src={imageSrc}
+                {detailsUrl ? <a href={detailsUrl} aria-label={(ar ? 'عرض تفاصيل ' : 'View details of ') + name}>
+                    <img src={imageSrc}
+                        alt={illustrative ? (ar ? 'صورة توضيحية لفئة ' + name : 'Illustrative image for ' + name) : name}
+                        loading="lazy" onError={advanceImage} />
+                </a> : <img src={imageSrc}
                     alt={illustrative ? (ar ? 'صورة توضيحية لفئة ' + name : 'Illustrative image for ' + name) : name}
-                    loading="lazy" onError={advanceImage} />
+                    loading="lazy" onError={advanceImage} />}
                 {illustrative && <span className="ag-odoo-card__image-note">
                     {ar ? 'صورة توضيحية' : 'Illustrative image'}
                 </span>}
             </div>
             <div className="ag-odoo-card__content">
-                <h4 className="ag-odoo-card__name">{name}</h4>
+                <h4 className="ag-odoo-card__name">{detailsUrl ? <a href={detailsUrl}>{name}</a> : name}</h4>
                 <div className="ag-odoo-card__sku">
                     <span>{ar ? 'رقم القطعة' : 'Part number'}</span>
                     <strong dir="ltr">{displayCode || (ar ? 'غير مسجل' : 'Not provided')}</strong>
@@ -146,6 +153,9 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
                         : <p>{ar ? 'لا توجد بيانات سيارة لهذه القطعة' : 'No vehicle application listed'}</p>}
                     {uniqueCars.length > 3 && <small>{ar ? 'و' : 'and '}{uniqueCars.length - 3}{ar ? ' سيارات أخرى' : ' more'}</small>}
                 </div>
+                {detailsUrl && <a href={detailsUrl} className="btn btn-primary btn-block mt-3">
+                    {ar ? 'عرض تفاصيل القطعة' : 'View part details'}
+                </a>}
                 {kind === 'alternative' && <p className="ag-odoo-card__note">
                     {ar ? 'مقترح حسب نوع القطعة، ويجب التحقق من ملاءمته للسيارة قبل الشراء.'
                         : 'Suggested by part type. Please verify vehicle fitment before ordering.'}
