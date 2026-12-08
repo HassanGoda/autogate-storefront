@@ -1,69 +1,27 @@
-import { useLocalize } from '~/services/i18n/localize';
-// react
 import React from 'react';
-import CustomerRegistration from '~/components/account/CustomerRegistration';
-import OdooCustomerLogin from '~/components/account/OdooCustomerLogin';
-// third-party
-import classNames from 'classnames';
-import { FormattedMessage, useIntl } from 'react-intl';
-// application
-import AppLink from '~/components/shared/AppLink';
+import { useRouter } from 'next/router';
 import BlockSpace from '~/components/blocks/BlockSpace';
-import Checkbox from '~/components/shared/Checkbox';
 import PageTitle from '~/components/shared/PageTitle';
-import Redirect from '~/components/shared/Redirect';
-import url from '~/services/url';
-import { useSignInForm } from '~/services/forms/sign-in';
-import { useUser } from '~/store/user/userHooks';
-import { validateEmail } from '~/services/validators';
+import AppLink from '~/components/shared/AppLink';
+import OdooCustomerLogin from '~/components/account/OdooCustomerLogin';
 
-function Page() {
-    const l10n = useLocalize();
-
-    const intl = useIntl();
-    const user = useUser();
-
-    if (user) {
-        return <Redirect href={url.accountDashboard()} />;
-    }
-
-
-    return (
-        <React.Fragment>
-            <PageTitle>{l10n(intl.formatMessage({ id: 'HEADER_LOGIN' }))}</PageTitle>
-
-            <BlockSpace layout="after-header" />
-
-            <div className="block">
-                <div className="container container--max--lg">
-                    <div className="row">
-                        <div className="col-md-6 d-flex">
-                            <div className="card flex-grow-1 mb-md-0 mr-0 mr-lg-3 ml-0 ml-lg-4">
-                                <div className="card-body card-body--padding--2">
-                                    <h3 className="card-title">
-                                        <FormattedMessage id="HEADER_LOGIN" />
-                                    </h3>
-                                    <OdooCustomerLogin />
-                                </div>
-                            </div>
-                        </div>
-                        <div className="col-md-6 d-flex mt-4 mt-md-0">
-                            <div className="card flex-grow-1 mb-0 ml-0 ml-lg-3 mr-0 mr-lg-4">
-                                <div className="card-body card-body--padding--2">
-                                    <h3 className="card-title">
-                                        <FormattedMessage id="HEADER_REGISTER" />
-                                    </h3>
-                                    <CustomerRegistration />
-                                </div>
-                            </div>
-                        </div>
+export default function LoginPage() {
+    const { locale } = useRouter();
+    const ar = locale === 'ar';
+    return <>
+        <PageTitle>{ar ? 'تسجيل الدخول' : 'Sign in'}</PageTitle>
+        <BlockSpace layout="after-header" />
+        <div className="block"><div className="container container--max--lg">
+            <div className="row justify-content-center"><div className="col-md-8 col-lg-6">
+                <div className="card"><div className="card-body card-body--padding--2">
+                    <h3 className="card-title">{ar ? 'تسجيل الدخول إلى حسابك' : 'Sign in to your account'}</h3>
+                    <OdooCustomerLogin />
+                    <div className="mt-4">
+                        <AppLink href="/account/register">{ar ? 'عميل جديد؟ إنشاء حساب' : 'New customer? Create account'}</AppLink>
                     </div>
-                </div>
-            </div>
-
-            <BlockSpace layout="before-footer" />
-        </React.Fragment>
-    );
+                </div></div>
+            </div></div>
+        </div></div>
+        <BlockSpace layout="before-footer" />
+    </>;
 }
-
-export default Page;
