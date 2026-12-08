@@ -58,7 +58,9 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
                 : /shock|suspension|strut|damper|مساعد|مقص|تعليق/.test(description)
                     ? 'suspension'
                     : /oil|lubricant|زيت|زيوت|تشحيم/.test(description)
-                        ? 'oils' : 'engine';
+                        ? 'oils'
+                        : /spark|plug|bearing|belt|engine|بوجيه|سير|بلية|محرك/.test(description)
+                            ? 'engine' : 'general';
     const categoryImage = '/images/autogate-fallback/' + category + '.svg';
     const source = imageStage === 'product' && productImage ? productImage
         : imageStage !== 'category' && borrowedImage ? borrowedImage : null;
