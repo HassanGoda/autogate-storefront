@@ -72,7 +72,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
 
     const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const searchTerms = query.trim().split(/\s+/).filter(Boolean);
-    const requestedCode = searchTerms.find(term => /^(?=.*\\d)[A-Za-z0-9_-]{4,40}$/.test(term)) || '';
+    const requestedCode = searchTerms.find(term => /^(?=.*\d)[A-Za-z0-9_-]{4,40}$/.test(term)) || '';
     const vehicleWords = searchTerms.filter(term => term !== requestedCode);
     const needle = normalized(requestedCode || query);
     const normalizedVehicleQuery = normalized(vehicleWords.join(' '));
@@ -118,9 +118,9 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     // Product titles contain bracketed numeric SKUs. Strip them so a shared
     // part family (e.g. BRAKE PADS) can be recognized without extra API fields.
     const familyWords = (part: Part) => normalized(part.name?.name_en || part.name?.name_ar || '')
-        .replace(/\\[[^\\]]*\\]/g, ' ')
+        .replace(/\[[^\]]*\]/g, ' ')
         .replace(/[0-9_-]+/g, ' ')
-        .split(/\\s+/)
+        .split(/\s+/)
         .filter(word => word.length >= 3 && !['rear', 'front', 'left', 'right', 'the', 'for'].includes(word));
     const sourceFamily = primary.length ? familyWords(primary[0]) : [];
     const sameFamily = (part: Part) => sourceFamily.length >= 2
