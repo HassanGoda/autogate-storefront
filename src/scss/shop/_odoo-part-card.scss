@@ -36,6 +36,19 @@
         }
     }
 
+    &__image-note {
+        position: absolute;
+        inset-inline-end: 10px;
+        bottom: 9px;
+        z-index: 1;
+        padding: 4px 8px;
+        border-radius: 4px;
+        background: rgba(255,255,255,.93);
+        color: #8a6b56;
+        font-size: 11px;
+        border: 1px solid #ede4de;
+    }
+
     &__tag {
         position: absolute;
         top: 13px;
