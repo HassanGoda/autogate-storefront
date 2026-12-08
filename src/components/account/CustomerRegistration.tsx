@@ -49,6 +49,7 @@ export default function CustomerRegistration() {
                 setSuccess(true);
                 // A newly registered customer is signed in via the same Odoo
                 // authentication endpoint, never by trusting registration alone.
+                try {
                 const authResponse = await fetch('/api/customer/login', {
                     method: 'POST', credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/json' },
@@ -63,6 +64,11 @@ export default function CustomerRegistration() {
                 } else {
                     setMessage(label('تم إنشاء الحساب، ولكن تعذر الدخول تلقائيًا. يرجى تسجيل الدخول من النموذج المجاور.',
                         'Your account was created, but automatic sign-in was unavailable. Please sign in using the adjacent form.'));
+                }
+                } catch (_) {
+                    setValues(previous => ({ ...previous, password: '', confirm: '' }));
+                    setMessage(label('تم إنشاء الحساب. يرجى تسجيل الدخول من النموذج المجاور.',
+                        'Account created. Please sign in using the adjacent form.'));
                 }
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
