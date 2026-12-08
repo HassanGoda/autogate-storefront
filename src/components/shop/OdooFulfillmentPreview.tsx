@@ -1,4 +1,5 @@
 import React from 'react';
+import OdooTrackingPreview from '~/components/shop/OdooTrackingPreview';
 import { autogateBranchCities } from '~/data/autogateBranches';
 import { OdooCheckoutDraft } from '~/services/commerce/odooCheckoutDraft';
 import { createFulfillmentPlan, requiresExternalTracking } from '~/services/commerce/odooFulfillmentPlan';
@@ -50,5 +51,6 @@ export default function OdooFulfillmentPreview({ ar, draft }: Props) {
                 ? 'تتم عمليات البيع والطلب والسداد إلكترونيًا بنسبة 100%. جميع مراحل التجهيز والتسليم تتطلب تحديثات موثوقة من Odoo أو شركة الشحن.'
                 : 'Sales, order placement and payment are 100% online. Fulfillment statuses must be sourced from Odoo or the selected carrier.'}</p>
         </div>
+        <div className="px-3 pb-3"><OdooTrackingPreview ar={ar} draft={draft} /></div>
     </section>;
 }
