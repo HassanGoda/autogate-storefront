@@ -164,8 +164,8 @@ export default function OdooCheckoutReview() {
                         </div>
                         <div className="alert alert-light border small" role="note">
                             {draft.delivery === 'pickup'
-                                ? (ar ? 'الموقع الرسمي يعرض الفروع في بريدة (الرئيسي)، الرياض، الدمام وجدة. لا يمكن اعتماد أقرب فرع أو موعد الاستلام حتى توفر عناوين الفروع ومخزون القطع.'
-                                    : 'The official website lists Buraydah (head office), Riyadh, Dammam and Jeddah. Nearest eligible pickup and pickup timing remain unconfirmed until exact branch addresses and sellable stock are available.')
+                                ? (ar ? 'تم توثيق عنوان وموقع فرع رقم 1 الرئيسي ببريدة على خرائط Google. ما زال تحديد أقرب فرع متاح فعليًا وموعد الاستلام يتطلب مخزون الفرع وتأكيد التشغيل.'
+                                    : 'Branch No. 1 in Buraydah now has a verified map pin and address. Actual nearest eligible pickup and collection time still require branch stock and operating confirmation.')
                                 : draft.delivery === 'autogate_delivery'
                                     ? (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
                                         : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')
@@ -192,10 +192,16 @@ export default function OdooCheckoutReview() {
                             <ul className="small mb-2">
                                 {autogateBranchCities.map(branch => <li key={branch.cityEn}>
                                     {ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الفرع الرئيسي' : ' — Head office') : ''}
+                                    {branch.mapsUrl && branch.addressConfirmed && <div>
+                                        <div className="text-muted">{ar ? branch.addressAr : branch.addressEn}</div>
+                                        <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer">
+                                            {ar ? 'موقع فرع رقم 1 والاتجاهات على خرائط Google' : 'Branch No. 1 location and Google Maps directions'}
+                                        </a>
+                                    </div>}
                                 </li>)}
                             </ul>
                             <div className="small text-muted">{ar ? 'للاستفسار عن الفروع:' : 'Branch inquiries:'} <bdi dir="ltr">{autogateContact.phone}</bdi></div>
-                            <div className="small mt-1"><a href="https://autogate.sa/en" target="_blank" rel="noopener noreferrer">{ar ? 'الموقع الرسمي — فرع رقم 1' : 'Official AutoGate site — Branch No. 1'}</a></div>
+                            <div className="small mt-1"><a href="https://autogate.sa/en" target="_blank" rel="noopener noreferrer">{ar ? 'موقع AutoGate الرسمي' : 'Official AutoGate website'}</a></div>
                         </div>}
                         <div className="d-flex flex-wrap" style={{ gap: 10 }}>
                             <button type="button" className="btn btn-secondary" onClick={() => persist(false)}>
