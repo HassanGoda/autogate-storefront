@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import OdooFulfillmentPreview from '~/components/shop/OdooFulfillmentPreview';
 import { OdooBasketItem } from '~/services/commerce/odooCart';
 import { OdooCheckoutDraft } from '~/services/commerce/odooCheckoutDraft';
 import { OdooPaymentDraft } from '~/services/commerce/odooPaymentDraft';
@@ -47,5 +48,6 @@ export default function OdooOrderReadiness({ ar, items, delivery, payment }: Pro
                 ? 'يجب جلب المخزون والإجمالي من Odoo والتحقق من بوابة الدفع من الخادم قبل إتاحة زر التأكيد.'
                 : 'Actual inventory, final price and tax must come from Odoo, with payment confirmed server-side before enabling final submission.'}</p>
         </div>
+        <div className="px-3 pb-3"><OdooFulfillmentPreview ar={ar} draft={delivery} /></div>
     </section>;
 }
