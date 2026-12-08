@@ -1,4 +1,5 @@
 import React from 'react';
+import OdooAfterSalesPreview from '~/components/shop/OdooAfterSalesPreview';
 import { OdooCheckoutDraft } from '~/services/commerce/odooCheckoutDraft';
 
 const notices = [
@@ -29,5 +30,6 @@ export default function OdooNotificationPreview({ ar, delivery }: Props) {
                 ? 'وسائل الإرسال المخططة: البريد الإلكتروني والرسائل النصية بعد تفعيلها. لا يتم طلب رمز تحقق أو بيانات بطاقة من خلال هذه الإشعارات.'
                 : 'Planned channels: email and SMS once approved. Notifications never request OTP or card details.'}</p>
         </div>
+        <div className="px-3 pb-3"><OdooAfterSalesPreview ar={ar} /></div>
     </section>;
 }
