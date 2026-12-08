@@ -84,10 +84,12 @@ function ShopPageShop(props: Props) {
         return <BlockHeader pageTitle={pageTitle} breadcrumb={breadcrumb} />;
     }, [intl, shopState.category]);
 
-    // Catalog listing and filtered search must always use Odoo, never fake inventory.
-    if (router.pathname === '/catalog/products'
-        || (typeof term === 'string' && term.trim())
-        || (typeof make === 'string' && make.trim())) {
+    // Preserve the complete original RedParts shop page for general browsing:
+    // sidebar, catalogue cards, filters, grid/list views and pagination.
+    // Only explicit part/vehicle searches use the real Odoo results component.
+    // The original showcase items are UI demonstration data, not Odoo stock.
+    if ((typeof term === 'string' && !!term.trim())
+        || (typeof make === 'string' && !!make.trim())) {
         return <OdooPartsResults
             query={typeof term === 'string' ? term.trim() : ''}
             make={typeof make === 'string' ? make : ''}
