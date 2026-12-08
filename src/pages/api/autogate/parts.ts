@@ -61,13 +61,35 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     if (!Number.isSafeInteger(page) || page < 1 || page > 100000) {
         return res.status(400).json({ error: 'invalid_page' });
     }
+    // Server-side search is enabled only after Odoo confirms the filtered API.
+    const filtering = process.env.ODOO_PARTS_FILTERS_ENABLED === '1';
+    const keys = ['query', 'make', 'model', 'year', 'engine'] as const;
+    const filters: Record<string, string | number> = {};
+    for (const key of keys) {
+        const raw = req.query[key];
+        if (raw !== undefined && (typeof raw !== 'string' || raw.length > 120)) {
+            return res.status(400).json({ error: 'invalid_filter' });
+        }
+        const value = typeof raw === 'string' ? raw.trim() : '';
+        if (value) {
+            if (key === 'year') {
+                const n = Number(value);
+                if (!Number.isInteger(n) || n < 1900 || n > 2100) return res.status(400).json({ error: 'invalid_year' });
+                filters[key] = n;
+            } else {
+                filters[key] = value;
+            }
+        }
+    }
     try {
-        const response = await postJson(endpoint, { jsonrpc: '2.0', params: { page } });
+        const response = await postJson(endpoint, {
+            jsonrpc: '2.0', params: filtering ? { page, ...filters } : { page },
+        });
         if (response.error || !response.result || !Array.isArray(response.result.data)) {
             return res.status(502).json({ error: 'invalid_backend_response' });
         }
         res.setHeader('Cache-Control', 'private, no-store');
-        return res.status(200).json(response.result);
+        return res.status(200).json({ ...response.result, search_mode: filtering ? 'server' : 'page' });
     } catch (error) {
         // Do not expose internal backend details or network addresses to browsers.
         return res.status(502).json({ error: 'backend_unavailable' });
