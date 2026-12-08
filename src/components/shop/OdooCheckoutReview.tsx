@@ -114,8 +114,8 @@ export default function OdooCheckoutReview() {
                 <div className="card"><div className="card-body">
                     <h2 className="h5 mb-3">{ar ? '1. بيانات العميل وعنوان التوصيل — جميع أنحاء المملكة العربية السعودية' : '1. Customer and delivery address — anywhere in Saudi Arabia'}</h2>
                     <p className="small text-muted">{ar
-                        ? 'نستقبل العناوين من جميع مناطق ومدن ومحافظات المملكة. اكتب المدينة أو المحافظة حتى إن لم تظهر في المقترحات؛ تأكيد التغطية الفعلية والرسوم والمدة يكون بعد ربط شركة الشحن.'
-                        : 'Enter an address in any Saudi region, city, or governorate. You can enter locations not shown in the suggestions. Actual carrier serviceability, rates, and delivery time require carrier integration.'}</p>
+                        ? 'نستقبل العناوين من جميع مناطق ومدن ومحافظات المملكة. اكتب المدينة أو المحافظة حتى إن لم تظهر في المقترحات؛ تحديد أقرب فرع أو إمكانية توصيل AutoGate وتكلفة التوصيل وموعده يخضع للتحقق من بيانات الفروع وخدمة التوصيل.'
+                        : 'Enter an address in any Saudi region, city, or governorate. You can enter locations not shown in the suggestions. The nearest eligible branch or AutoGate-operated delivery, its fee and timing must be confirmed from actual branch and fleet data.'}</p>
                     {!checking && <p className="small text-muted">{customerName
                         ? (ar ? 'الحساب المسجل: ' : 'Signed-in account: ') + customerName
                         : (ar ? 'لا توجد جلسة عميل مؤكدة من Odoo. يرجى تسجيل الدخول قبل اعتماد الطلب الفعلي.'
@@ -146,18 +146,24 @@ export default function OdooCheckoutReview() {
                                 value={draft.instructions} onChange={e => set('instructions', e.target.value)} />
                         </div>
                         <hr />
-                        <h2 className="h5 mb-3">{ar ? '2. تفضيل الشحن' : '2. Delivery preference'}</h2>
+                        <h2 className="h5 mb-3">{ar ? '2. طريقة استلام قطع الغيار' : '2. Fulfillment method'}</h2>
                         <p className="small text-muted">{ar
-                            ? 'هذه الخيارات تفضيلات فقط وليست خدمات مؤكدة، ولا توجد أسعار أو مواعيد تسليم معتمدة حتى ربط شركة الشحن.'
-                            : 'These are preferences only, not confirmed services. No shipping price or delivery date is available until integration.'}</p>
+                            ? 'اختر الاستلام من أقرب فرع مناسب أو التوصيل بواسطة AutoGate. سيتم تحديد الفرع الأقرب بناءً على بيانات الفروع والعنوان وتوفر القطع؛ ولا نؤكد رسومًا أو موعدًا قبل الربط الفعلي.'
+                            : 'Choose pickup at the nearest eligible branch or delivery operated by AutoGate. Branch assignment, inventory, service availability, fees and times require real integration.'}</p>
                         <div className="form-group">
-                            <label htmlFor="ag-checkout-shipping">{ar ? 'الخيار المفضل' : 'Preferred shipping'}</label>
+                            <label htmlFor="ag-checkout-shipping">{ar ? 'طريقة الاستلام' : 'Fulfillment method'}</label>
                             <select id="ag-checkout-shipping" value={draft.delivery} className="form-control"
                                 onChange={e => set('delivery', e.target.value as OdooCheckoutDraft['delivery'])}>
-                                <option value="standard">{ar ? 'توصيل عادي — السعر والموعد غير محددين' : 'Standard delivery — price/date pending'}</option>
-                                <option value="express">{ar ? 'توصيل سريع — السعر والتوفر غير مؤكدين' : 'Express delivery — availability/price pending'}</option>
-                                <option value="pickup">{ar ? 'استلام من الفرع — يتطلب تأكيد الفرع' : 'Branch collection — branch confirmation required'}</option>
+                                <option value="autogate_delivery">{ar ? 'توصيل بواسطة AutoGate — السعر والموعد بانتظار التأكيد' : 'AutoGate-operated delivery — fee and timing pending'}</option>
+                                <option value="pickup">{ar ? 'استلام من أقرب فرع مناسب — الفرع والتوفر بانتظار التأكيد' : 'Pickup from nearest eligible branch — assignment and stock pending'}</option>
                             </select>
+                        </div>
+                        <div className="alert alert-light border small" role="note">
+                            {draft.delivery === 'pickup'
+                                ? (ar ? 'سيتم اقتراح أقرب فرع يخدم عنوانك بعد توفر قائمة الفروع ومواقعها وكميات القطع. لا يوجد فرع معين أو موعد استلام مؤكد الآن.'
+                                    : 'The nearest eligible branch will be determined from the actual branch network and item availability. No branch or pickup date is confirmed yet.')
+                                : (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
+                                    : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')}
                         </div>
                         <div className="d-flex flex-wrap" style={{ gap: 10 }}>
                             <button type="button" className="btn btn-secondary" onClick={() => persist(false)}>
@@ -196,7 +202,7 @@ export default function OdooCheckoutReview() {
                     </tr>)}</tbody></table>
                     <p>{ar ? 'عدد الوحدات: ' : 'Total units: '}{count}</p>
                     <p><strong>{ar ? 'مجموع القطع المبدئي: ' : 'Preliminary parts subtotal: '}{currency(subtotal, ar)}</strong></p>
-                    <p>{ar ? 'رسوم الشحن: بانتظار التسعير' : 'Delivery charge: pending quote'}</p>
+                    <p>{ar ? 'تكلفة التوصيل بواسطة AutoGate / الاستلام من الفرع: بانتظار التأكيد' : 'AutoGate delivery / branch pickup fee: pending confirmation'}</p>
                     <p>{ar ? 'الضريبة النهائية: بانتظار تحديد شمولها في سعر Odoo' : 'Final tax: pending Odoo price tax configuration'}</p>
                     <p className="alert alert-warning">
                         {ar ? 'الإجمالي النهائي غير محدد. لا يوجد زر إرسال طلب أو دفع إلى حين اعتماد المخزون والشحن والضريبة وواجهات Odoo.'
