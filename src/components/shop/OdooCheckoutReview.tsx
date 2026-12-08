@@ -20,6 +20,7 @@ const currency = (value: number, ar: boolean) => new Intl.NumberFormat(ar ? 'ar-
 export default function OdooCheckoutReview() {
     const router = useRouter();
     const ar = router.locale === 'ar';
+    const path = (target: string) => (ar ? '/ar' : '') + target;
     const { name: customerName, checking } = useOdooAuth();
     const [items, setItems] = useState<OdooBasketItem[]>([]);
     const [draft, setDraft] = useState<OdooCheckoutDraft>({ ...blankOdooCheckout });
@@ -97,7 +98,7 @@ export default function OdooCheckoutReview() {
     </div>;
 
     return <div className="container py-5" dir={ar ? 'rtl' : 'ltr'}>
-        <nav className="mb-3"><a href="/cart">{ar ? 'السلة' : 'Cart'}</a> / {ar ? 'مراجعة الطلب والعنوان والشحن' : 'Order, address and shipping review'}</nav>
+        <nav className="mb-3"><a href={path("/cart")}>{ar ? 'السلة' : 'Cart'}</a> / {ar ? 'مراجعة الطلب والعنوان والشحن' : 'Order, address and shipping review'}</nav>
         <h1 className="h2 mb-3">{ar ? 'المرحلة الرابعة: مراجعة الطلب والشحن' : 'Stage 4: Order and shipping review'}</h1>
         <div className="alert alert-info" role="status">
             {ar ? 'هذه مراجعة قبل الطلب فقط. لا ترسل بيانات إلى Odoo أو شركات الشحن، ولا تحجز مخزونًا أو تصدر فاتورة أو تنفذ دفعًا. أسعار الشحن والضريبة النهائية غير معروفة بعد.'
@@ -106,7 +107,7 @@ export default function OdooCheckoutReview() {
         {!loaded && <p>{ar ? 'جارٍ تحميل السلة...' : 'Loading basket...'}</p>}
         {loaded && items.length === 0 && <div className="alert alert-warning">
             {ar ? 'السلة فارغة. أضف قطعة من نتائج البحث أولًا.' : 'Your basket is empty. Add a part first.'}
-            <div className="mt-2"><a href="/catalog/products" className="btn btn-primary">{ar ? 'تصفح قطع الغيار' : 'Browse parts'}</a></div>
+            <div className="mt-2"><a href={path("/catalog/products")} className="btn btn-primary">{ar ? 'تصفح قطع الغيار' : 'Browse parts'}</a></div>
         </div>}
         {loaded && items.length > 0 && <div className="row">
             <section className="col-12 col-lg-7 mb-4" aria-label={ar ? 'بيانات التوصيل' : 'Shipping address'}>
@@ -184,7 +185,7 @@ export default function OdooCheckoutReview() {
                         <th>{ar ? 'العدد' : 'Qty'}</th>
                         <th>{ar ? 'الإجمالي' : 'Amount'}</th>
                     </tr></thead><tbody>{items.map(item => <tr key={item.id}>
-                        <td><a href={'/odoo-parts/' + item.id + '?page=' + item.source_page}>
+                        <td><a href={path('/odoo-parts/' + item.id + '?page=' + item.source_page)}>
                             {(ar ? item.name_ar || item.name_en : item.name_en || item.name_ar) || item.sku}
                         </a><div className="text-muted small" dir="ltr">{item.sku}</div></td>
                         <td>{item.quantity}</td>
@@ -201,7 +202,7 @@ export default function OdooCheckoutReview() {
                     <button type="button" disabled className="btn btn-primary btn-block">
                         {ar ? 'إرسال الطلب والدفع — غير مفعل' : 'Place order and pay — not enabled'}
                     </button>
-                    <div className="mt-3"><a href="/cart">{ar ? 'العودة لتعديل السلة' : 'Back to edit basket'}</a></div>
+                    <div className="mt-3"><a href={path("/cart")}>{ar ? 'العودة لتعديل السلة' : 'Back to edit basket'}</a></div>
                 </div></div>
             </section>
         </div>}
