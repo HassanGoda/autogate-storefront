@@ -1,4 +1,5 @@
 import ProductPrice from '~/components/shared/ProductPrice';
+import { rememberPartSearch } from '~/services/partSearch';
 import SelectedVehicleIdentity from '~/components/shared/SelectedVehicleIdentity';
 import { useRouter } from 'next/router';
 import VehicleMakeLogo from '~/components/shared/VehicleMakeLogo';
@@ -63,6 +64,7 @@ export function Search() {
         setProducts([]);
         setCategories([]);
         setQuery(value);
+        rememberPartSearch(value);
     };
 
     const toggleSuggestions = (force?: boolean) => {
