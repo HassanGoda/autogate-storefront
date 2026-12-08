@@ -21,6 +21,7 @@ interface PartsResult {
     total: number;
     total_pages: number;
     data: Part[];
+    search_mode?: 'page' | 'server';
 }
 
 const normalized = (value: string) => value.normalize('NFKC').toLowerCase().trim()
@@ -49,7 +50,9 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
         setLoading(true);
         setError(false);
         setResult(null);
-        fetch('/api/autogate/parts?page=' + page, { signal: controller.signal })
+        fetch('/api/autogate/parts?' + new URLSearchParams({
+            page: String(page), query, make, model, year, engine,
+        }).toString(), { signal: controller.signal, cache: 'no-store' })
             .then((response) => {
                 if (!response.ok) throw new Error('API error');
                 return response.json();
@@ -76,6 +79,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     };
     const requestedYear = Number(year);
     const matches = (result?.data || []).filter((part) => {
+        if (result?.search_mode === 'server') return true;
         const fields = [part.default_code || '', part.name?.name_ar || '', part.name?.name_en || ''];
         if (needle && !fields.some((field) => normalized(String(field)).includes(needle))) return false;
         if (!make) return true;
@@ -100,17 +104,17 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
 
     return (
         <div className="container py-4" dir={ar ? 'rtl' : 'ltr'}>
-            <h2>{ar ? 'نتائج البحث من مخزون AutoGate' : 'AutoGate backend search results'}</h2>
+            <h2>{ar ? 'نتائج البحث من كتالوج AutoGate' : 'AutoGate catalog search results'}</h2>
             <p className="text-muted">
                 {ar ? 'معايير البحث: ' : 'Search criteria: '}
                 <strong>{[query, make, model, year, engine].filter(Boolean).join(' / ')}</strong>
             </p>
-            <p className="alert alert-info" role="status">
+            {result?.search_mode !== 'server' && <p className="alert alert-info" role="status">
                 {ar
-                    ? 'يبحث النظام حاليًا ضمن منتجات الصفحة المحمّلة من Odoo فقط. ابحث في الصفحات التالية للمزيد من النتائج؛ البحث الشامل يحتاج دعم التصفية في API.'
-                    : 'Search currently matches products on the loaded Odoo page only. Check subsequent pages for more matches; full-catalog search needs backend filtering.'}
-            </p>
-            {!!engine && (
+                    ? 'نتائج الصفحة الحالية فقط من Odoo وليست كل النتائج المطابقة. يلزم API بحث شامل لتصفية جميع المنتجات.'
+                    : 'Matches are limited to the current Odoo page, not all matching products. Global backend search is required.'}
+            </p>}
+            {!!engine && result?.search_mode !== 'server' && (
                 <p className="alert alert-warning" role="status">
                     {ar
                         ? 'بيانات API الحالية لا تحتوي على حقل المحرك، لذلك لا يمكن تأكيد التوافق مع المحرك المختار.'
@@ -123,22 +127,28 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
             </p>}
             {!loading && !error && result && (
                 <React.Fragment>
-                    <p>{ar ? 'نتائج مطابقة في هذه الصفحة: ' : 'Matches on this page: '}{matches.length}
-                        {' · '}{ar ? 'إجمالي المنتجات المسجلة: ' : 'Reported total products: '}{result.total}
+                    <p>{result.search_mode === 'server'
+                        ? (ar ? 'إجمالي النتائج المطابقة: ' : 'Total matching results: ')
+                        : (ar ? 'القطع المطابقة في الصفحة الحالية: ' : 'Matches on this page: ')}
+                        {result.search_mode === 'server' ? result.total : matches.length}
+                        {result.search_mode !== 'server' && <> {' · '}{ar ? 'إجمالي القطع في الكتالوج: ' : 'Total catalog records: '}{result.total}</>}
                     </p>
                     {matches.length === 0 && <p>{ar ? 'لا توجد نتائج مطابقة في الصفحة الحالية.' : 'No matches on this page.'}</p>}
                     <div className="row">
                         {matches.map((part, i) => (
                             <div className="col-12 col-md-6 col-lg-4 mb-4" key={(part.default_code || 'part') + '-' + i}>
                                 <div className="card h-100">
-                                    {part.image_url && (
+                                    {typeof part.image_url === 'string' && part.image_url && (
                                         <img src={'/api/autogate/image?url=' + encodeURIComponent(part.image_url)} className="card-img-top"
-                                            alt={label(part.name)} style={{ height: 180, objectFit: 'contain' }} />
+                                            alt={label(part.name)} loading="lazy" style={{ height: 180, objectFit: 'contain' }}
+                                            onError={event => { event.currentTarget.style.display = 'none'; }} />
                                     )}
                                     <div className="card-body">
                                         <h5 className="card-title">{label(part.name)}</h5>
                                         <p className="mb-2">{ar ? 'رقم القطعة: ' : 'Part number: '}{part.default_code || '—'}</p>
-                                        <strong>{money(part.list_price)}</strong>
+                                        {typeof part.list_price === 'number' && Number.isFinite(part.list_price)
+                                            ? <strong>{money(part.list_price)}</strong>
+                                            : <span className="text-muted">{ar ? 'السعر غير متاح' : 'Price unavailable'}</span>}
                                         <div className="mt-2">
                                             <small>{ar ? 'السيارات المسجلة: ' : 'Listed vehicle applications: '}</small>
                                             {(part.part_model || []).map((fit, j) => (
