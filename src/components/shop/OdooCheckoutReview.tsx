@@ -164,8 +164,8 @@ export default function OdooCheckoutReview() {
                         </div>
                         <div className="alert alert-light border small" role="note">
                             {draft.delivery === 'pickup'
-                                ? (ar ? 'تم توثيق عنوان وموقع فرع رقم 1 الرئيسي ببريدة على خرائط Google. ما زال تحديد أقرب فرع متاح فعليًا وموعد الاستلام يتطلب مخزون الفرع وتأكيد التشغيل.'
-                                    : 'Branch No. 1 in Buraydah now has a verified map pin and address. Actual nearest eligible pickup and collection time still require branch stock and operating confirmation.')
+                                ? (ar ? 'تم اعتماد موقع فرع 1 ببريدة، وتأكيد حي القادسية لفرع 2 بالرياض. بيانات فرعي 3 بالدمام و4 بجدة مؤقتة على مستوى المدينة؛ ولا يمكن تأكيد الاستلام دون المخزون والعنوان الدقيق.'
+                                    : 'Branch 1 in Buraydah has a verified map pin; Riyadh Branch 2 is confirmed in Al Qadisiyah. Dammam Branch 3 and Jeddah Branch 4 have provisional city-only records. Pickup awaits precise addresses and stock.')
                                 : draft.delivery === 'autogate_delivery'
                                     ? (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
                                         : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')
@@ -191,7 +191,13 @@ export default function OdooCheckoutReview() {
                             <div className="small font-weight-bold mb-1">{ar ? 'مدن فروع AutoGate الرسمية (للعلم، ليست مواقع استلام مؤكدة):' : 'Official AutoGate branch cities (not confirmed pickup locations):'}</div>
                             <ul className="small mb-2">
                                 {autogateBranchCities.map(branch => <li key={branch.cityEn}>
-                                    {ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الفرع الرئيسي' : ' — Head office') : ''}
+                                    {ar ? 'فرع رقم ' + branch.branchNumber + ' — ' : 'Branch No. ' + branch.branchNumber + ' — '}
+                                    {ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الرئيسي' : ' — Head office') : ''}
+                                    {branch.detailsStatus !== 'confirmed' && <div className="text-muted small">
+                                        {ar ? (branch.detailsStatus === 'partial' ? 'الموقع على مستوى الحي مؤكد، العنوان التفصيلي غير متوفر بعد' : 'بيانات مؤقتة على مستوى المدينة فقط — عنوان الفرع غير مؤكد')
+                                            : (branch.detailsStatus === 'partial' ? 'District confirmed; exact address not yet available' : 'Provisional city-level information only; branch address unconfirmed')}
+                                    </div>}
+                                    {branch.detailsStatus !== 'confirmed' && <div className="text-muted small">{ar ? branch.addressAr : branch.addressEn}</div>}
                                     {branch.mapsUrl && branch.addressConfirmed && <div>
                                         <div className="text-muted">{ar ? branch.addressAr : branch.addressEn}</div>
                                         <a href={branch.mapsUrl} target="_blank" rel="noopener noreferrer">
