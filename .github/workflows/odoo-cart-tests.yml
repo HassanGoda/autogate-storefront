@@ -1,4 +1,4 @@
-name: AutoGate Stage 3 Odoo cart add-update-remove tests
+name: AutoGate Stage 3-4 cart and address review tests
 
 on:
   push:
@@ -9,6 +9,10 @@ on:
       - "src/components/shop/OdooCart.tsx"
       - "src/pages/cart/index.tsx"
       - "scripts/test-odoo-cart.cjs"
+      - "scripts/test-odoo-checkout.cjs"
+      - "src/services/commerce/odooCheckoutDraft.ts"
+      - "src/components/shop/OdooCheckoutReview.tsx"
+      - "src/pages/cart/checkout/index.tsx"
       - ".github/workflows/odoo-cart-tests.yml"
   workflow_dispatch:
 
@@ -25,3 +29,5 @@ jobs:
         run: npm install --no-save --ignore-scripts --legacy-peer-deps typescript@4.4.2
       - name: Test add, update, remove and zero-reset
         run: node scripts/test-odoo-cart.cjs
+      - name: Test Saudi address/shipping review and session draft
+        run: node scripts/test-odoo-checkout.cjs
