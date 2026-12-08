@@ -1,181 +1,51 @@
-import { useLocalize } from '~/services/i18n/localize';
-// react
-import React, { useCallback } from 'react';
-// third-party
-import classNames from 'classnames';
-import { FormattedMessage, useIntl } from 'react-intl';
-// application
-import AppImage from '~/components/shared/AppImage';
+import React, { useState } from 'react';
+import { useRouter } from 'next/router';
 import AppLink from '~/components/shared/AppLink';
 import url from '~/services/url';
-import { useSignInForm } from '~/services/forms/sign-in';
-import { useUser, useUserSignOut } from '~/store/user/userHooks';
-import { validateEmail } from '~/services/validators';
+import { useOdooAuth } from '~/components/account/OdooAuthProvider';
 
-interface Props {
-    onCloseMenu: () => void;
-}
+interface Props { onCloseMenu: () => void }
 
-function AccountMenu(props: Props) {
-    const l10n = useLocalize();
-
-    const { onCloseMenu } = props;
-    const intl = useIntl();
-    const user = useUser();
-    const userSignOut = useUserSignOut();
-
-    const signInForm = useSignInForm({
-        onSuccess: useCallback(() => {
-            if (onCloseMenu) {
-                onCloseMenu();
-            }
-        }, [onCloseMenu]),
-    });
-
-    const onLogOutButtonClick = () => {
-        userSignOut().then(() => {
-            if (onCloseMenu) {
-                onCloseMenu();
-            }
-        });
+export default function AccountMenu({ onCloseMenu }: Props) {
+    const { locale } = useRouter();
+    const ar = locale === 'ar';
+    const label = (a: string, e: string) => ar ? a : e;
+    const { name, checking, refresh } = useOdooAuth();
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState('');
+    const signOut = async () => {
+        setBusy(true);
+        setError('');
+        try {
+            const response = await fetch('/api/customer/logout', {
+                method: 'POST', credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' }, body: '{}',
+            });
+            if (!response.ok) throw new Error('logout_failed');
+            await refresh();
+            window.dispatchEvent(new Event('autogate-auth-changed'));
+            onCloseMenu();
+        } catch (_) { setError(label('تعذر تسجيل الخروج.', 'Could not sign out.')); }
+        finally { setBusy(false); }
     };
-
-    return (
-        <div className="account-menu" onSubmit={signInForm.submit}>
-            {l10n(user === null && (
-                <form className="account-menu__form">
-                    <div className="account-menu__form-title">
-                        <FormattedMessage id="HEADER_LOGIN_TO_YOUR_ACCOUNT" />
-                    </div>
-                    {l10n(signInForm.serverError && (
-                        <div className="alert alert-xs alert-danger mt-n2">
-                            <FormattedMessage id={signInForm.serverError} />
-                        </div>
-                    ))}
-                    <div className="form-group">
-                        <label htmlFor="header-signin-email" className="sr-only">
-                            <FormattedMessage id="INPUT_EMAIL_ADDRESS_LABEL" />
-                        </label>
-                        <input
-                            id="header-signin-email"
-                            type="email"
-                            className={classNames('form-control', 'form-control-sm', {
-                                'is-invalid': signInForm.errors.email,
-                            })}
-                            autoComplete="email"
-                            placeholder={intl.formatMessage({ id: 'INPUT_EMAIL_ADDRESS_LABEL' })}
-                            {...signInForm.register('email', { required: true, validate: { email: validateEmail } })}
-                        />
-                        <div className="invalid-feedback">
-                            {l10n(signInForm.errors.email?.type === 'required' && (
-                                <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                            ))}
-                            {l10n(signInForm.errors.email?.type === 'email' && (
-                                <FormattedMessage id="ERROR_FORM_INCORRECT_EMAIL" />
-                            ))}
-                        </div>
-                    </div>
-                    <div className="form-group">
-                        <label htmlFor="header-signin-password" className="sr-only">
-                            <FormattedMessage id="INPUT_PASSWORD_LABEL" />
-                        </label>
-                        <div
-                            className={classNames('account-menu__form-forgot', {
-                                'is-invalid': signInForm.errors.password,
-                            })}
-                        >
-                            <input
-                                id="header-signin-password"
-                                type="password"
-                                className={classNames('form-control', 'form-control-sm', {
-                                    'is-invalid': signInForm.errors.password,
-                                })}
-                                placeholder={l10n(intl.formatMessage({ id: 'INPUT_PASSWORD_PLACEHOLDER' }))}
-                                {...signInForm.register('password', { required: true })}
-                            />
-                            <AppLink href={url.passwordRecovery()} className="account-menu__form-forgot-link">
-                                <FormattedMessage id="LINK_FORGOT" />
-                            </AppLink>
-                        </div>
-                        <div className="invalid-feedback">
-                            {l10n(signInForm.errors.password?.type === 'required' && (
-                                <FormattedMessage id="ERROR_FORM_REQUIRED" />
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="form-group account-menu__form-button">
-                        <button
-                            type="submit"
-                            className={classNames('btn', 'btn-primary', 'btn-sm', {
-                                'btn-loading': signInForm.submitInProgress,
-                            })}
-                        >
-                            <FormattedMessage id="BUTTON_LOGIN" />
-                        </button>
-                    </div>
-                    <div className="account-menu__form-link">
-                        <AppLink href={url.signUp()} onClick={onCloseMenu}>
-                            <FormattedMessage id="LINK_CREATE_ACCOUNT" />
-                        </AppLink>
-                    </div>
-                </form>
-            ))}
-            {l10n(user !== null && (
-                <React.Fragment>
-                    <AppLink href={url.accountDashboard()} className="account-menu__user" onClick={onCloseMenu}>
-                        <div className="account-menu__user-avatar">
-                            <AppImage src={user.avatar} />
-                        </div>
-                        <div className=" account-menu__user-info">
-                            <div className=" account-menu__user-name">
-                                {l10n(`${user.firstName} ${user.lastName}`)}
-                            </div>
-                            <div className=" account-menu__user-email">
-                                {l10n(user.email)}
-                            </div>
-                        </div>
-                    </AppLink>
-                    <div className="account-menu__divider" />
-                    <ul className="account-menu__links">
-                        <li>
-                            <AppLink href={url.accountDashboard()} onClick={onCloseMenu}>
-                                <FormattedMessage id="LINK_ACCOUNT_DASHBOARD" />
-                            </AppLink>
-                        </li>
-                        <li>
-                            <AppLink href={url.accountGarage()} onClick={onCloseMenu}>
-                                <FormattedMessage id="LINK_ACCOUNT_GARAGE" />
-                            </AppLink>
-                        </li>
-                        <li>
-                            <AppLink href={url.accountProfile()} onClick={onCloseMenu}>
-                                <FormattedMessage id="LINK_ACCOUNT_PROFILE" />
-                            </AppLink>
-                        </li>
-                        <li>
-                            <AppLink href={url.accountOrders()} onClick={onCloseMenu}>
-                                <FormattedMessage id="LINK_ACCOUNT_ORDERS" />
-                            </AppLink>
-                        </li>
-                        <li>
-                            <AppLink href={url.accountAddresses()} onClick={onCloseMenu}>
-                                <FormattedMessage id="LINK_ACCOUNT_ADDRESSES" />
-                            </AppLink>
-                        </li>
-                    </ul>
-                    <div className="account-menu__divider" />
-                    <ul className="account-menu__links">
-                        <li>
-                            <button type="button" onClick={onLogOutButtonClick}>
-                                <FormattedMessage id="LINK_ACCOUNT_LOGOUT" />
-                            </button>
-                        </li>
-                    </ul>
-                </React.Fragment>
-            ))}
-        </div>
-    );
+    return <div className="account-menu">
+        {checking ? <p className="p-3">{label('جارٍ التحقق من الحساب...', 'Checking your account...')}</p>
+            : name ? <div className="p-3">
+                <p className="mb-3"><strong>{label('مرحبًا، ', 'Welcome, ')}{name}</strong></p>
+                <AppLink href={url.signUp()} onClick={onCloseMenu}>
+                    {label('حسابي والطلبات', 'My account and orders')}
+                </AppLink>
+                <div className="mt-3">
+                    <button type="button" className="btn btn-sm btn-primary" disabled={busy} onClick={signOut}>
+                        {label('تسجيل الخروج', 'Sign out')}
+                    </button>
+                </div>
+            </div> : <div className="p-3">
+                <p>{label('مرحبًا بك في أوتوجيت', 'Welcome to AutoGate')}</p>
+                <AppLink href={url.signUp()} onClick={onCloseMenu}>
+                    {label('تسجيل الدخول أو إنشاء حساب', 'Sign in or create an account')}
+                </AppLink>
+            </div>}
+        {error && <p role="alert" className="alert alert-warning">{error}</p>}
+    </div>;
 }
-
-export default AccountMenu;
