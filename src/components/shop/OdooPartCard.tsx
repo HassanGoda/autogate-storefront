@@ -25,7 +25,7 @@ interface Props {
 }
 
 export default function OdooPartCard({ part, kind, ar, featured = false, fallbackImageUrl = null }: Props) {
-    const [imageStage, setImageStage] = useState<'product' | 'original' | 'category'>('product');
+    const [imageStage, setImageStage] = useState<'product' | 'original' | 'category' | 'illustration'>('product');
     const name = (ar ? part.name?.name_ar || part.name?.name_en : part.name?.name_en || part.name?.name_ar)
         || (ar ? 'قطعة غيار' : 'Spare part');
     const code = typeof part.default_code === 'string' && part.default_code.trim() ? part.default_code : null;
@@ -64,14 +64,36 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
         : /belt|timing|سير|سيور/.test(description) ? 'belts'
         : /wiper|مساحة|مساحات/.test(description) ? 'wipers'
         : /spark|plug|bearing|engine|بوجيه|بلية|محرك/.test(description) ? 'engine' : 'general';
-    const categoryImage = '/image/' + category + '.svg';
+    // Reuse the photographs already distributed with this AutoGate repository.
+    // These are illustrative category photos, never presented as the actual Odoo SKU.
+    const localPhotos: Record<string, string> = {
+        brakes: '/images/products/product-2-1.jpg',
+        filters: '/images/autogate-parts/ag-air-filter.jpg',
+        lighting: '/images/products/product-3-1.jpg',
+        suspension: '/images/products/product-20-1.jpg',
+        oils: '/images/products/product-6-1.jpg',
+        engine: '/images/products/product-7-1.jpg',
+        wheels: '/images/products/product-4-1.jpg',
+        battery: '/images/autogate-parts/ag-car-battery.jpg',
+        cooling: '/images/autogate-parts/ag-engine-parts.jpg',
+        exhaust: '/images/products/product-5-1.jpg',
+        transmission: '/images/products/product-9-1.jpg',
+        steering: '/images/autogate-parts/ag-suspension.jpg',
+        body: '/images/products/product-19-1.jpg',
+        belts: '/images/products/product-7-1.jpg',
+        wipers: '/images/products/product-12-1.jpg',
+        general: '/images/autogate-parts/ag-engine-parts.jpg',
+    };
+    const photoFallback = localPhotos[category];
+    const vectorFallback = '/image/' + category + '.svg';
     const source = imageStage === 'product' && productImage ? productImage
-        : imageStage !== 'category' && borrowedImage ? borrowedImage : null;
-    const imageSrc = source ? '/api/autogate/image?url=' + encodeURIComponent(source) : categoryImage;
-    const illustrative = !source || (source === borrowedImage);
+        : (imageStage === 'product' || imageStage === 'original') && borrowedImage ? borrowedImage : null;
+    const imageSrc = source ? '/api/autogate/image?url=' + encodeURIComponent(source)
+        : imageStage === 'illustration' ? vectorFallback : photoFallback;
+    const illustrative = !source || source === borrowedImage;
     const advanceImage = () => {
         if (imageStage === 'product' && borrowedImage) setImageStage('original');
-        else setImageStage('category');
+        else if (imageStage !== 'illustration') setImageStage(imageStage === 'category' ? 'illustration' : 'category');
     };
 
     return (
