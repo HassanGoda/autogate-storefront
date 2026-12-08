@@ -112,7 +112,10 @@ export default function OdooCheckoutReview() {
         {loaded && items.length > 0 && <div className="row">
             <section className="col-12 col-lg-7 mb-4" aria-label={ar ? 'بيانات التوصيل' : 'Shipping address'}>
                 <div className="card"><div className="card-body">
-                    <h2 className="h5 mb-3">{ar ? '1. بيانات العميل وعنوان التوصيل — السعودية' : '1. Customer and delivery address — Saudi Arabia'}</h2>
+                    <h2 className="h5 mb-3">{ar ? '1. بيانات العميل وعنوان التوصيل — جميع أنحاء المملكة العربية السعودية' : '1. Customer and delivery address — anywhere in Saudi Arabia'}</h2>
+                    <p className="small text-muted">{ar
+                        ? 'نستقبل العناوين من جميع مناطق ومدن ومحافظات المملكة. اكتب المدينة أو المحافظة حتى إن لم تظهر في المقترحات؛ تأكيد التغطية الفعلية والرسوم والمدة يكون بعد ربط شركة الشحن.'
+                        : 'Enter an address in any Saudi region, city, or governorate. You can enter locations not shown in the suggestions. Actual carrier serviceability, rates, and delivery time require carrier integration.'}</p>
                     {!checking && <p className="small text-muted">{customerName
                         ? (ar ? 'الحساب المسجل: ' : 'Signed-in account: ') + customerName
                         : (ar ? 'لا توجد جلسة عميل مؤكدة من Odoo. يرجى تسجيل الدخول قبل اعتماد الطلب الفعلي.'
