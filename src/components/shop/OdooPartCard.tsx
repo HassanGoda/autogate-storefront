@@ -39,13 +39,13 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
     const displayCode = code || (titleCode ? titleCode[1] : null);
     const validPrice = typeof part.list_price === 'number' && Number.isFinite(part.list_price) && part.list_price >= 0;
     const price = validPrice
-        ? new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(part.list_price!)
+        ? new Intl.NumberFormat(ar ? 'ar-SA-u-nu-latn' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(part.list_price!)
         : null;
     // Never equate Odoo catalog records with physically available stock.
     const quantity = typeof part.available_qty === 'number'
         && Number.isFinite(part.available_qty) && part.available_qty >= 0 ? part.available_qty : null;
     const stockLabel = quantity !== null
-        ? (quantity > 0 ? (ar ? 'المتوفر: ' : 'Available: ') + quantity.toLocaleString(ar ? 'ar-SA' : 'en-US')
+        ? (quantity > 0 ? (ar ? 'المتوفر: ' : 'Available: ') + quantity.toLocaleString(ar ? 'ar-SA-u-nu-latn' : 'en-US')
             : (ar ? 'غير متوفر حاليًا' : 'Out of stock'))
         : part.stock_status === 'in_stock' ? (ar ? 'متوفر' : 'In stock')
             : part.stock_status === 'out_of_stock' ? (ar ? 'غير متوفر حاليًا' : 'Out of stock')
