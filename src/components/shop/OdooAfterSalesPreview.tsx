@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import OdooServiceCasePreview from '~/components/shop/OdooServiceCasePreview';
 import {
     AFTER_SALES_REASONS, AFTER_SALES_RESOLUTIONS,
     AfterSalesReason, AfterSalesResolution,
@@ -48,5 +49,6 @@ export default function OdooAfterSalesPreview({ ar }: Props) {
                 ? 'الاختيارات أعلاه لا تُرسل ولا تُحفظ ولا تُنشئ رقم طلب. ستتوفر خدمة الإرسال بعد ربط حساب العميل وطلب Odoo الفعلي وسياسة المرتجعات.'
                 : 'Nothing entered above is submitted, saved or assigned a case number. Actual submission requires the customer account, verified Odoo order and approved returns policy.'}</p>
         </div>
+        <div className="px-3 pb-3"><OdooServiceCasePreview ar={ar} /></div>
     </section>;
 }
