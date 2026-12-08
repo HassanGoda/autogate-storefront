@@ -9,6 +9,7 @@ import { useStore } from 'react-redux';
 import config from '~/config';
 import LanguageProvider, { getLanguageInitialProps, ILanguageProviderProps } from '~/services/i18n/provider';
 import Layout from '~/components/Layout';
+import { OdooAuthProvider } from '~/components/account/OdooAuthProvider';
 import PageTitle from '~/components/shared/PageTitle';
 import { AppDispatch } from '~/store/types';
 import { CurrentVehicleGarageProvider } from '~/services/current-vehicle';
@@ -92,6 +93,7 @@ function App(props: Props) {
     // noinspection HtmlRequiredTitleElement
     return (
         <LanguageProvider {...languageInitialProps}>
+            <OdooAuthProvider>
             <CurrentVehicleGarageProvider>
                 <PageTitle />
 
@@ -101,6 +103,7 @@ function App(props: Props) {
 
                 {page}
             </CurrentVehicleGarageProvider>
+            </OdooAuthProvider>
         </LanguageProvider>
     );
 }
