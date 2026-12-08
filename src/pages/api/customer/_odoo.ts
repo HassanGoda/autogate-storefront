@@ -1,6 +1,30 @@
 import { NextApiRequest, NextApiResponse } from 'next';
+import { createHmac, timingSafeEqual } from 'crypto';
 
 // Never expose the Odoo server session to browser JavaScript.
+const IDENTITY_COOKIE = 'ag_odoo_identity';
+
+// Display-only name signed using the private server-side Odoo session.
+// The signature prevents a user-supplied cookie from being treated as an Odoo name.
+export function identityCookie(name: string, session: string, clear = false): string {
+    const value = clear ? '' : Buffer.from(name.slice(0, 120), 'utf8').toString('base64url');
+    const signature = clear ? '' : createHmac('sha256', session).update(value).digest('hex');
+    return [IDENTITY_COOKIE + '=' + (clear ? '' : value + '.' + signature),
+        'Path=/api/customer', 'HttpOnly', 'Secure', 'SameSite=Strict',
+        'Max-Age=' + (clear ? '0' : '28800')].join('; ');
+}
+
+export function readIdentity(req: NextApiRequest, session: string): string | null {
+    const raw = req.cookies[IDENTITY_COOKIE];
+    if (!raw || typeof raw !== 'string' || raw.length > 600) return null;
+    const [value, sig, extra] = raw.split('.');
+    if (extra || !value || !sig || !/^[A-Za-z0-9_-]+$/.test(value) || !/^[a-f0-9]{64}$/.test(sig)) return null;
+    const expected = createHmac('sha256', session).update(value).digest('hex');
+    if (!timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(sig, 'hex'))) return null;
+    try { const name = Buffer.from(value, 'base64url').toString('utf8').trim(); return name.length >= 2 && name.length <= 120 ? name : null; }
+    catch (_) { return null; }
+}
+
 export const SESSION_COOKIE = 'ag_odoo_session';
 
 export function configuredOdoo(): URL | null {
