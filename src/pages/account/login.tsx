@@ -1,8 +1,6 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
 import React from 'react';
-import { useRouter } from 'next/router';
-import StoreDemoRegistration from '~/components/account/StoreDemoRegistration';
 import CustomerRegistration from '~/components/account/CustomerRegistration';
 import OdooCustomerLogin from '~/components/account/OdooCustomerLogin';
 // third-party
@@ -23,8 +21,6 @@ function Page() {
     const l10n = useLocalize();
 
     const intl = useIntl();
-    const router = useRouter();
-    const showHassanTest = router.isReady && router.query['hassan-demo'] === '1';
     const user = useUser();
 
     if (user) {
@@ -40,7 +36,6 @@ function Page() {
 
             <div className="block">
                 <div className="container container--max--lg">
-                    {showHassanTest && <StoreDemoRegistration />}
                     <div className="row">
                         <div className="col-md-6 d-flex">
                             <div className="card flex-grow-1 mb-md-0 mr-0 mr-lg-3 ml-0 ml-lg-4">
