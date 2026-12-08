@@ -78,7 +78,7 @@ export function updateStoreDemo(change: Partial<StoreDemo>) {
     writeStoreDemo({ ...readStoreDemo(), ...change });
 }
 export function money(value: number, market: Market, ar: boolean) {
-    return new Intl.NumberFormat(ar ? 'ar-SA' : 'en-US', {
+    return new Intl.NumberFormat(ar ? 'ar-SA-u-nu-latn' : 'en-US', {
         style: 'currency', currency: market === 'SA' ? 'SAR' : 'EGP',
     }).format(value);
 }
