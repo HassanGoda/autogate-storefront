@@ -28,6 +28,9 @@ export default function OdooOrderReadiness({ ar, items, delivery, payment }: Pro
             <p className="alert alert-warning" role="status">{ar
                 ? 'هذه قائمة تحقق قبل إنشاء الطلب وليست تأكيد شراء. لا يوجد رقم طلب، ولا حجز مخزون، ولا إيصال دفع، ولا شحنة في Odoo.'
                 : 'Pre-order checklist only, not an order confirmation. There is no Odoo order number, stock reservation, payment receipt or shipment.'}</p>
+            <p className="small text-muted">{ar
+                ? 'سياسة التشغيل: البيع وإنشاء الطلب والسداد أونلاين فقط. الاستلام من الفروع وسيلة تسليم للطلبات المدفوعة إلكترونيًا وليس شراءً أو دفعًا من الفرع.'
+                : 'Operating policy: sales, order placement and payment are online only. Branch pickup is fulfillment for electronically paid orders, never in-branch purchasing or payment.'}</p>
             <div className="small mb-3">{ar
                 ? 'نتيجة المراجعة المحلية: ' + localDone + ' من 3 خطوات عميل؛ وتبقى 4 عمليات تكامل لازمة قبل الطلب الفعلي.'
                 : 'Local review: ' + localDone + ' of 3 customer steps; 4 real integrations remain before an order can be placed.'}</div>
