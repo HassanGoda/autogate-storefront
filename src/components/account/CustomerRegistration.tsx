@@ -47,9 +47,23 @@ export default function CustomerRegistration() {
             const result: { status?: string; message?: string } = await response.json();
             if (response.ok && result.status === 'success') {
                 setSuccess(true);
+                // A newly registered customer is signed in via the same Odoo
+                // authentication endpoint, never by trusting registration alone.
+                const authResponse = await fetch('/api/customer/login', {
+                    method: 'POST', credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ login: values.login.trim(), password: values.password }),
+                });
+                const authResult: { status?: string } = await authResponse.json();
                 setValues(previous => ({ ...previous, password: '', confirm: '' }));
-                setMessage(label('تم إنشاء الحساب في Odoo. يمكنك الآن تسجيل الدخول من النموذج المجاور بنفس بياناتك.',
-                    'Account created in Odoo. You can now sign in using the adjacent login form.'));
+                if (authResponse.ok && authResult.status === 'success') {
+                    window.dispatchEvent(new Event('autogate-auth-changed'));
+                    setMessage(label('تم إنشاء الحساب وتسجيل الدخول تلقائيًا. مرحبًا بك في AutoGate.',
+                        'Your account was created and you are now signed in. Welcome to AutoGate.'));
+                } else {
+                    setMessage(label('تم إنشاء الحساب، ولكن تعذر الدخول تلقائيًا. يرجى تسجيل الدخول من النموذج المجاور.',
+                        'Your account was created, but automatic sign-in was unavailable. Please sign in using the adjacent form.'));
+                }
             } else if (result.status === 'duplicate_account') {
                 setMessage(label('البريد الإلكتروني أو الجوال مسجل مسبقًا.', 'This email or mobile is already registered.'));
             } else if (result.status === 'odoo_connection_failed' || result.status === 'odoo_timeout') {
