@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useOdooAuth } from '~/components/account/OdooAuthProvider';
+import { autogateBranchCities, autogateContact } from '~/data/autogateBranches';
 import { ODOO_CART_CHANGED, OdooBasketItem, readOdooCart } from '~/services/commerce/odooCart';
 import {
     blankOdooCheckout, clearOdooCheckoutDraft, OdooCheckoutDraft, odooBasketFingerprint,
@@ -163,14 +164,23 @@ export default function OdooCheckoutReview() {
                         </div>
                         <div className="alert alert-light border small" role="note">
                             {draft.delivery === 'pickup'
-                                ? (ar ? 'تضم الشبكة الحالية 4 فروع في المملكة، والفرع الرئيسي في بريدة بمنطقة القصيم. سيتم اقتراح أقرب فرع مناسب بعد تأكيد مواقع الفروع وتوفر القطعة؛ لا يوجد فرع أو موعد استلام مؤكد الآن.'
-                                    : 'The network currently has 4 branches in Saudi Arabia; the main branch is in Buraydah, Qassim. The nearest eligible branch requires actual branch locations and stock data. No pickup location or time is confirmed yet.')
+                                ? (ar ? 'الموقع الرسمي يعرض الفروع في بريدة (الرئيسي)، الرياض، الدمام وجدة. لا يمكن اعتماد أقرب فرع أو موعد الاستلام حتى توفر عناوين الفروع ومخزون القطع.'
+                                    : 'The official website lists Buraydah (head office), Riyadh, Dammam and Jeddah. Nearest eligible pickup and pickup timing remain unconfirmed until exact branch addresses and sellable stock are available.')
                                 : draft.delivery === 'autogate_delivery'
                                     ? (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
                                         : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')
                                     : (ar ? 'شركة الشحن المحددة خيار مبدئي فقط، ولم يتم ربط واجهة الطلب أو تسعير الشحن أو التأكد من التغطية. لن يتم إرسال شحنة قبل اعتماد الربط.'
                                         : 'The selected carrier is a provisional option only; shipment booking, pricing and coverage are not connected. No shipment will be sent before integration approval.')}
                         </div>
+                        {draft.delivery === 'pickup' && <div className="mb-3">
+                            <div className="small font-weight-bold mb-1">{ar ? 'مدن فروع AutoGate الرسمية (للعلم، ليست مواقع استلام مؤكدة):' : 'Official AutoGate branch cities (not confirmed pickup locations):'}</div>
+                            <ul className="small mb-2">
+                                {autogateBranchCities.map(branch => <li key={branch.cityEn}>
+                                    {ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الفرع الرئيسي' : ' — Head office') : ''}
+                                </li>)}
+                            </ul>
+                            <div className="small text-muted">{ar ? 'للاستفسار عن الفروع:' : 'Branch inquiries:'} <bdi dir="ltr">{autogateContact.phone}</bdi></div>
+                        </div>}
                         <div className="d-flex flex-wrap" style={{ gap: 10 }}>
                             <button type="button" className="btn btn-secondary" onClick={() => persist(false)}>
                                 {ar ? 'حفظ مسودة المراجعة' : 'Save review draft'}
