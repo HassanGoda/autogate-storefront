@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { configuredOdoo, odooCall, readSession, safeMutation, sessionCookie } from './_odoo';
+import { configuredOdoo, odooCall, readSession, safeMutation, sessionCookie, identityCookie } from './_odoo';
 
 export default async function logout(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader('Cache-Control', 'no-store');
@@ -8,7 +8,7 @@ export default async function logout(req: NextApiRequest, res: NextApiResponse) 
     const cookie = readSession(req);
     const base = configuredOdoo();
     // Always clear the local cookie, even when the Odoo service is unavailable.
-    res.setHeader('Set-Cookie', sessionCookie('', true));
+    res.setHeader('Set-Cookie', [sessionCookie('', true), identityCookie('', '', true)]);
     if (base && cookie) {
         try { await odooCall(base, '/api/v1/user/logout', {}, cookie); }
         catch (_) { return res.status(200).json({ status: 'local_signed_out', remoteLogoutConfirmed: false }); }
