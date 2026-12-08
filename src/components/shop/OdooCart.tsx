@@ -13,7 +13,7 @@ export default function OdooCart() {
         return () => window.removeEventListener(ODOO_CART_CHANGED, refresh);
     }, []);
     const ar = locale !== 'en';
-    const money = (n: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(n);
+    const money = (n: number) => new Intl.NumberFormat(ar ? 'ar-SA-u-nu-latn' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(n);
     const sum = items.reduce((total, item) => total + item.unit_price * item.quantity, 0);
     return <div className="container py-5" dir={ar ? 'rtl' : 'ltr'}>
         <nav className="mb-4"><a href="/catalog/products">{ar ? 'قطع الغيار' : 'Spare parts'}</a> / {ar ? 'السلة' : 'Cart'}</nav>
@@ -37,7 +37,7 @@ export default function OdooCart() {
                         {(ar ? item.name_ar || item.name_en : item.name_en || item.name_ar) || item.sku}
                     </a><div className="text-muted small">{ar ? 'رقم القطعة: ' : 'Part code: '}{item.sku || item.id}</div></td>
                     <td>{money(item.unit_price)}</td>
-                    <td style={{ maxWidth: 130 }}><input type="number" className="form-control"
+                    <td style={{ maxWidth: 130 }}><input type="number" lang="en" dir="ltr" className="form-control"
                         aria-label={ar ? 'كمية ' + item.sku : 'Quantity of ' + item.sku}
                         value={item.quantity} min={1} max={99} onChange={event => {
                             const quantity = Number(event.target.value);
