@@ -68,3 +68,6 @@ Date: 2026-12-08 · Branch: `main` · Status: frontend review workflow implement
 
 ## Gate condition
 **Do not** enable actual checkout, order submission, courier calls, or payment while contracts and security/privacy/fulfillment responsibilities remain unverified.
+
+## Approved fulfillment policy — 2026-12-08
+The project owner approved nationwide Saudi coverage and **exactly two fulfillment modes** for this stage: (1) customer pickup from the nearest eligible stocked branch, (2) delivery operated directly by AutoGate. No third-party courier and no separate express option at this stage. The closest branch cannot be promised until the branch registry provides IDs, addresses, coordinates, service areas, opening hours, and branch-level sellable quantity. AutoGate fleet serviceability, fees and time estimates also require verified operating data. UI is preference-only, no fake assigned branch, no invented freight.
