@@ -27,7 +27,7 @@ export function parseVerifiedTracking(input: unknown): VerifiedOrderTracking | n
         || !carrierSources.includes(x.source as TrackingSource)
         || !deliveries.includes(x.delivery as DeliveryPreference)
         || typeof x.updatedAt !== 'string'
-        || !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}/.test(x.updatedAt)
+        || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(x.updatedAt)
         || !Number.isFinite(Date.parse(x.updatedAt))) return null;
     if (x.trackingNumber !== undefined
         && (typeof x.trackingNumber !== 'string' || x.trackingNumber.length > 100
