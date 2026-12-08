@@ -1,6 +1,7 @@
 import { useLocalize } from '~/services/i18n/localize';
 // react
 import React, { useMemo, useRef } from 'react';
+import { useRouter } from 'next/router';
 // third-party
 import { FormattedMessage } from 'react-intl';
 // application
@@ -25,6 +26,7 @@ import { useWishlist } from '~/store/wishlist/wishlistHooks';
 
 function Header() {
     const l10n = useLocalize();
+    const router = useRouter();
 
     const user = useUser();
     const { name: customerName } = useOdooAuth();
@@ -44,6 +46,12 @@ function Header() {
 
     const cart = useCart();
     const odooBasket = useOdooBasket();
+    // Odoo's list_price is already denominated in SAR.
+    // The legacy CurrencyFormat applies a 3.75 conversion intended for demo products.
+    // NEVER run that conversion on Odoo basket totals.
+    const odooTotalSAR = new Intl.NumberFormat(router.locale === 'ar' ? 'ar-SA-u-nu-latn' : 'en-SA', {
+        style: 'currency', currency: 'SAR',
+    }).format(odooBasket.total);
     const cartIndicatorLabel = <FormattedMessage id="TEXT_INDICATOR_CART_LABEL" />;
     const cartIndicatorCtrl = useRef<IIndicatorController | null>(null);
 
@@ -115,7 +123,7 @@ function Header() {
                     href={url.cart()}
                     icon={<Cart32Svg />}
                     label={cartIndicatorLabel}
-                    value={<CurrencyFormat value={odooBasket.active ? odooBasket.total : cart.total} />}
+                    value={odooBasket.active ? <bdi>{odooTotalSAR}</bdi> : <CurrencyFormat value={cart.total} />}
                     counter={odooBasket.active ? odooBasket.quantity : cart.quantity}
                     trigger="click"
                     controllerRef={cartIndicatorCtrl}
@@ -123,7 +131,7 @@ function Header() {
                     {odooBasket.active ? <div className="p-3" style={{ minWidth: 280 }}>
                         <strong>{'Odoo review basket'}</strong>
                         <p className="mb-2">{odooBasket.quantity} {'units · '}
-                            <CurrencyFormat value={odooBasket.total} /></p>
+                            <bdi>{odooTotalSAR}</bdi></p>
                         <p className="small text-muted">{'Browser-only review, no stock reservation.'}</p>
                         <AppLink className="btn btn-primary btn-block" href={url.cart()} onClick={() => cartIndicatorCtrl.current?.close()}>
                             <FormattedMessage id="HEADER_SHOPPING_CART" />
