@@ -2,7 +2,7 @@
 // Never submit to Odoo, calculate fictitious delivery fees, or create orders.
 export const ODOO_CHECKOUT_DRAFT_KEY = 'autogate.stage4.checkout.session.v1';
 
-export type DeliveryPreference = 'autogate_delivery' | 'pickup';
+export type DeliveryPreference = 'autogate_delivery' | 'pickup' | 'spl' | 'smsa' | 'aramex';
 export interface OdooCheckoutDraft {
     recipient: string;
     mobile: string;
@@ -37,7 +37,7 @@ export function readOdooCheckoutDraft(): OdooCheckoutDraft {
         for (const field of fields) {
             if (typeof x[field] === 'string') value[field] = String(x[field]).slice(0, 400);
         }
-        if (x.delivery === 'pickup') value.delivery = 'pickup';
+        if (x.delivery === 'pickup' || x.delivery === 'spl' || x.delivery === 'smsa' || x.delivery === 'aramex') value.delivery = x.delivery;
         // Migrate pre-policy drafts to AutoGate's own delivery; express is no longer offered.
         else if (x.delivery === 'standard' || x.delivery === 'express' || x.delivery === 'autogate_delivery') value.delivery = 'autogate_delivery';
         value.reviewed = x.reviewed === true;
@@ -67,7 +67,7 @@ export function validateOdooAddress(d: OdooCheckoutDraft): string[] {
     if (!isSaudiMobile(d.mobile)) problems.push('mobile');
     if (!/^[0-9]{5}$/.test(d.postalCode.trim())) problems.push('postalCode');
     if (d.additionalNumber && !/^[0-9]{4}$/.test(d.additionalNumber.trim())) problems.push('additionalNumber');
-    if (!['autogate_delivery', 'pickup'].includes(d.delivery)) problems.push('delivery');
+    if (!['autogate_delivery', 'pickup', 'spl', 'smsa', 'aramex'].includes(d.delivery)) problems.push('delivery');
     return problems;
 }
 // Snapshot of basket id+quantity+price to invalidate approval when the cart changes.
