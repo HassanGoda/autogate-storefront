@@ -72,7 +72,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
 
     const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const searchTerms = query.trim().split(/\s+/).filter(Boolean);
-    const requestedCode = searchTerms.find(term => /^(?=.*\d)[A-Za-z0-9_-]{4,40}$/.test(term)) || '';
+    const requestedCode = searchTerms.find(term => /^(?:[0-9]{1,40}|(?=.*[0-9])[A-Za-z0-9_-]{4,40})$/.test(term)) || '';
     const vehicleWords = searchTerms.filter(term => term !== requestedCode);
     const needle = normalized(requestedCode || query);
     const normalizedVehicleQuery = normalized(vehicleWords.join(' '));
@@ -107,7 +107,9 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     // "000212" matches stored "0000212". Preserve the original Odoo SKU on cards.
     const skuKey = (value: string) => {
         const text = normalized(value);
-        return /^\\d+$/.test(text) ? text.replace(/^0+(?=\\d)/, '') : text;
+        // Ignore any number of leading zeroes only when the entire SKU is numeric.
+        // Preserve alphanumeric SKUs (AB00212 !== AB212) and displayed Odoo codes.
+        return /^[0-9]+$/.test(text) ? text.replace(/^0+(?=[0-9])/, '') : text;
     };
     const exactPart = (part: Part) => {
         if (!requestedCode) return false;
