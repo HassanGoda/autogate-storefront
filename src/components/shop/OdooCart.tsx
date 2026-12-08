@@ -59,9 +59,14 @@ export default function OdooCart() {
                     <p className="text-muted small">{ar
                         ? 'لا يشمل الشحن أو الضريبة إن لم تكن ضمن أسعار Odoo. السعر النهائي والمخزون يؤكدان من Odoo قبل الطلب.'
                         : 'Shipping and any tax not included in Odoo prices are excluded. Final availability and pricing require Odoo verification.'}</p>
-                    <button type="button" className="btn btn-primary btn-block" disabled>
-                        {ar ? 'إتمام الطلب — بانتظار API الطلبات والمخزون' : 'Checkout — awaiting order and stock APIs'}
-                    </button>
+                    {items.length > 0 ? <a href="/cart/checkout" className="btn btn-primary btn-block">
+                        {ar ? 'التالي: مراجعة العنوان والشحن' : 'Next: Address and shipping review'}
+                    </a> : <button type="button" className="btn btn-primary btn-block" disabled>
+                        {ar ? 'أضف قطعة لمتابعة المراجعة' : 'Add a part to continue reviewing'}
+                    </button>}
+                    <p className="small text-muted mt-2">{ar
+                        ? 'هذه الخطوة تراجع العنوان والشحن فقط؛ لا تنشئ طلبًا ولا تخصم المخزون.'
+                        : 'The next step reviews address and shipping only; it does not place an order or reserve stock.'}</p>
                 </div></div>
             </div>
         </div>
