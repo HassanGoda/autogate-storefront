@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import { addOdooCart } from '~/services/commerce/odooCart';
 
 interface NamePair { name_ar?: string; name_en?: string; }
 interface VehicleFitment {
@@ -33,6 +34,8 @@ export default function OdooPartDetail() {
     const [busy, setBusy] = useState(true);
     const [error, setError] = useState('');
     const [imageFailed, setImageFailed] = useState(false);
+    const [orderQuantity, setOrderQuantity] = useState(1);
+    const [cartMessage, setCartMessage] = useState('');
 
     useEffect(() => {
         if (!router.isReady) return;
@@ -46,6 +49,7 @@ export default function OdooPartDetail() {
         setError('');
         setPart(null);
         setImageFailed(false);
+        setCartMessage('');
         // Read the original product record from Odoo; never substitute legacy demo inventory.
         fetch('/api/autogate/parts?page=' + page, { signal: controller.signal, cache: 'no-store' })
             .then((r) => { if (!r.ok) throw new Error('odoo_failure'); return r.json(); })
@@ -83,6 +87,24 @@ export default function OdooPartDetail() {
                 : (ar ? 'لم يرسل Odoo كمية المخزون' : 'Odoo did not provide stock quantity');
     const carName = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
     const vehicles = Array.isArray(part?.part_model) ? part!.part_model! : [];
+    const canAdd = !!part && typeof part.id === 'number' && Number.isSafeInteger(part.id) && part.id > 0
+        && typeof part.list_price === 'number' && Number.isFinite(part.list_price) && part.list_price > 0
+        && (qty === null || orderQuantity <= qty) && part.stock_status !== 'out_of_stock'
+        && Number.isSafeInteger(orderQuantity) && orderQuantity >= 1 && orderQuantity <= 99;
+    const addItem = () => {
+        if (!part || !canAdd) return;
+        const added = addOdooCart({
+            id: part.id!, name_ar: part.name?.name_ar || '', name_en: part.name?.name_en || '',
+            sku, unit_price: part.list_price!, quantity: orderQuantity,
+            image_url: typeof part.image_url === 'string' ? part.image_url : null,
+            source_page: page,
+        });
+        setCartMessage(added
+            ? (ar ? 'تمت إضافة القطعة إلى سلة مراجعة الطلب المحلية. لم يتم حجز مخزون أو إرسال طلب إلى Odoo.'
+                : 'Added to your local review basket. No stock reservation or Odoo order was created.')
+            : (ar ? 'تعذر حفظ القطعة في السلة. تأكد من تفعيل التخزين المحلي بالمتصفح.'
+                : 'Could not save to your basket. Check browser storage.'));
+    };
 
     return <div className="container py-5" dir={ar ? 'rtl' : 'ltr'}>
         <nav className="mb-4" aria-label={ar ? 'التنقل' : 'Navigation'}>
@@ -120,12 +142,25 @@ export default function OdooPartDetail() {
                     : <p className="text-muted">{ar ? 'لا توجد سيارات محددة في بيانات هذه القطعة.' : 'No vehicle fitment data for this part.'}</p>}
                 <div className="alert alert-info mt-4">
                     {ar
-                        ? 'صفحة التفاصيل متصلة ببيانات Odoo الحقيقية. إضافة القطعة إلى السلة والشراء غير مفعّلين حتى توثيق API المخزون والطلبات؛ لن ننشئ طلبًا وهميًا.'
-                        : 'Details are loaded from real Odoo records. Add to cart and checkout remain disabled until stock and order APIs are verified; no mock orders are created.'}
+                        ? 'المرحلة الثالثة: يمكنك إضافة القطعة الحقيقية إلى سلة مراجعة محلية. الكميات والمخزون غير مؤكدين، ولا تُرسل السلة إلى Odoo ولا تنشئ حجزًا أو طلب شراء.'
+                        : 'Stage 3: Add the actual catalog item to a local review basket. Stock is unverified. No Odoo reservation or purchase order is created.'}
                 </div>
-                <button type="button" className="btn btn-primary" disabled>
-                    {ar ? 'إضافة إلى السلة — بانتظار تكامل Odoo' : 'Add to cart — awaiting Odoo integration'}
+                <div className="form-group" style={{ maxWidth: 180 }}>
+                    <label htmlFor="odoo-quantity">{ar ? 'الكمية المطلوبة' : 'Requested quantity'}</label>
+                    <input id="odoo-quantity" className="form-control" type="number" min={1}
+                        max={qty !== null ? Math.min(99, qty) : 99}
+                        value={orderQuantity} onChange={event => {
+                            setOrderQuantity(Number(event.target.value));
+                            setCartMessage('');
+                        }} />
+                </div>
+                <button type="button" className="btn btn-primary" disabled={!canAdd} onClick={addItem}>
+                    {ar ? 'إضافة إلى سلة المراجعة' : 'Add to review basket'}
                 </button>
+                <a href="/cart" className="btn btn-secondary ml-2 mr-2">
+                    {ar ? 'عرض سلة المشتريات' : 'View shopping cart'}
+                </a>
+                {cartMessage && <p role="status" className="alert alert-light border mt-3">{cartMessage}</p>}
                 <div className="mt-3"><a href="/catalog/products">{ar ? 'العودة إلى قطع الغيار' : 'Back to spare parts'}</a></div>
             </div>
         </div>}
