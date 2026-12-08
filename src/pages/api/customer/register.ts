@@ -1,4 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
+import { safeMutation } from './_odoo';
 
 type Response = { status: string; message?: string };
 const normalizeMobile = (value: string): string | null => {
@@ -14,6 +15,8 @@ export default async function register(req: NextApiRequest, res: NextApiResponse
         res.setHeader('Allow', 'POST');
         return res.status(405).json({ status: 'method_not_allowed' });
     }
+    // Browser requests must originate from this HTTPS storefront (CSRF protection).
+    if (!safeMutation(req)) return res.status(403).json({ status: 'forbidden_origin' });
     const configuredHost = process.env.ODOO_API_BASE_URL;
     if (!configuredHost) return res.status(503).json({ status: 'unavailable' });
     let base: URL;
