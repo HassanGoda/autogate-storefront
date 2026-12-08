@@ -36,7 +36,7 @@ function MobileHeader() {
     const wishlist = useWishlist();
     const cart = useCart();
     const odooBasket = useOdooBasket();
-    const visibleQuantity = odooBasket.items.length ? odooBasket.quantity : cart.quantity;
+    const visibleQuantity = odooBasket.active ? odooBasket.quantity : cart.quantity;
     const vehicle: IVehicle | null = useGarageCurrent();
     const garageSetCurrent = useGarageSetCurrent();
     const searchFormRef = useRef<HTMLDivElement | null>(null);
