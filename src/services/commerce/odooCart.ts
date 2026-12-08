@@ -2,6 +2,13 @@
 // No stock reservations, server cart, orders, payment, or mock Odoo data.
 export const ODOO_CART_KEY = 'autogate.odoo.cart.v1';
 export const ODOO_CART_CHANGED = 'autogate:odoo-cart-changed';
+export const ODOO_CART_MODE_KEY = 'autogate.odoo.cart.active.v1';
+
+export function isOdooCartActive(): boolean {
+    if (typeof window === 'undefined') return false;
+    try { return window.localStorage.getItem(ODOO_CART_MODE_KEY) === '1'; }
+    catch (_) { return false; }
+}
 
 export interface OdooBasketItem {
     id: number;
@@ -30,6 +37,7 @@ export function readOdooCart(): OdooBasketItem[] {
 }
 function save(items: OdooBasketItem[]) {
     window.localStorage.setItem(ODOO_CART_KEY, JSON.stringify(items));
+    window.localStorage.setItem(ODOO_CART_MODE_KEY, '1');
     window.dispatchEvent(new Event(ODOO_CART_CHANGED));
 }
 export function addOdooCart(item: OdooBasketItem) {
