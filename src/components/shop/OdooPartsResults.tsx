@@ -71,7 +71,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     }, [page, query, make, model, year, engine]);
 
     const label = (pair?: NamePair) => (ar ? pair?.name_ar || pair?.name_en : pair?.name_en || pair?.name_ar) || '';
-    const searchTerms = query.trim().split(/\\s+/).filter(Boolean);
+    const searchTerms = query.trim().split(/\s+/).filter(Boolean);
     const requestedCode = searchTerms.find(term => /^(?=.*\\d)[A-Za-z0-9_-]{4,40}$/.test(term)) || '';
     const vehicleWords = searchTerms.filter(term => term !== requestedCode);
     const needle = normalized(requestedCode || query);
@@ -108,22 +108,38 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
         || [part.name?.name_en, part.name?.name_ar].some(name =>
             !!name && normalized(name).includes(normalized(requestedCode)))
     );
-    const matches = (result?.data || []).filter((part) => {
-        if (result?.search_mode === 'server') return true;
-        const fields = [part.default_code || '', part.name?.name_ar || '', part.name?.name_en || ''];
-        if (needle && !fields.some((field) => normalized(String(field)).includes(needle))) return false;
-        return fitsVehicle(part);
-    });
-    // A part is shown as the requested original only when its number matches
-    // and its vehicle application is recorded by Odoo. OEM authenticity itself
-    // must come from the supplier or an explicit backend field.
-    const primary = matches.filter(part => exactPart(part) && fitsVehicle(part));
-    const remainder = matches.filter(part => !primary.includes(part));
-    const verifiedAlternatives = remainder.filter(part => part.is_alternative === true
-        && !!requestedCode && Array.isArray(part.alternative_to)
-        && part.alternative_to.some(code => normalized(code) === normalized(requestedCode))
-        && fitsVehicle(part));
-    const otherProducts = remainder.filter(part => !verifiedAlternatives.includes(part));
+    const byVehicle = (result?.data || []).filter(part => fitsVehicle(part));
+    // Stage-two merchandising: the searched SKU is first; remaining returned
+    // similar products are displayed directly below as alternatives.
+    // Do not require Odoo alternative_to/is_alternative flags.
+    const primary = requestedCode
+        ? byVehicle.filter(exactPart)
+        : [];
+    // Product titles contain bracketed numeric SKUs. Strip them so a shared
+    // part family (e.g. BRAKE PADS) can be recognized without extra API fields.
+    const familyWords = (part: Part) => normalized(part.name?.name_en || part.name?.name_ar || '')
+        .replace(/\\[[^\\]]*\\]/g, ' ')
+        .replace(/[0-9_-]+/g, ' ')
+        .split(/\\s+/)
+        .filter(word => word.length >= 3 && !['rear', 'front', 'left', 'right', 'the', 'for'].includes(word));
+    const sourceFamily = primary.length ? familyWords(primary[0]) : [];
+    const sameFamily = (part: Part) => sourceFamily.length >= 2
+        && sourceFamily.filter(word => familyWords(part).includes(word)).length >= 2;
+    const alternatives = requestedCode && primary.length
+        ? (result?.data || []).filter(part => !primary.includes(part)
+            && (sameFamily(part) || (fitsVehicle(part) && !!part.part_model?.length
+                && Array.isArray(part.alternative_to)
+                && part.alternative_to.some(code => normalized(code) === normalized(requestedCode)))))
+        : [];
+    const matches = requestedCode
+        ? [...primary, ...alternatives]
+        : (result?.data || []).filter(part => {
+            if (result?.search_mode === 'server') return true;
+            const fields = [part.default_code || '', part.name?.name_ar || '', part.name?.name_en || ''];
+            return (!needle || fields.some(field => normalized(String(field)).includes(needle)))
+                && fitsVehicle(part);
+        });
+    const otherProducts = requestedCode ? [] : matches;
     const money = (price?: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', {
         style: 'currency',
         currency: 'SAR',
@@ -136,7 +152,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                     <span className={'badge ' + (type === 'primary' ? 'badge-primary' : 'badge-success')}>
                         {type === 'primary'
                             ? (ar ? 'مطابقة لرقم القطعة والسيارة' : 'Part number and vehicle match')
-                            : (ar ? 'بديل مرتبط بالقطعة' : 'Linked alternative')}
+                            : (ar ? 'بديل' : 'Alternative')}
                     </span>
                 </div>}
                 {typeof part.image_url === 'string' && !!part.image_url
@@ -160,10 +176,8 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                                 .filter(Boolean).join(' ')}
                         </div>)}
                     </div>
-                    {type === 'primary' && <p className="small text-muted mt-2 mb-0">
-                        {part.is_original === true
-                            ? (ar ? 'مصنفة كقطعة أصلية حسب بيانات Odoo' : 'Classified as genuine by Odoo')
-                            : (ar ? 'يلزم تأكيد حالة OEM من المورد' : 'OEM authenticity must be verified with the supplier')}
+                    {type === 'alternative' && <p className="small text-muted mt-2 mb-0">
+                        {ar ? 'بديل مقترح حسب وصف القطعة؛ تحقق من التوافق قبل الطلب.' : 'Suggested by part description; check fitment before ordering.'}
                     </p>}
                 </div>
             </div>
@@ -206,24 +220,27 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                         {result.search_mode !== 'server' && <> {' · '}{ar ? 'إجمالي القطع في الكتالوج: ' : 'Total catalog records: '}{result.total}</>}
                     </p>
                     {matches.length === 0 && <p>{ar ? 'لا توجد نتائج مطابقة في الصفحة الحالية.' : 'No matches on this page.'}</p>}
-                    {requestedCode && (make || normalizedVehicleQuery || model) && <div className="alert alert-light border mb-4">
-                        <strong>{ar ? 'ترتيب البحث: القطعة المطلوبة أولاً، ثم البدائل' : 'Search order: requested part first, then alternatives'}</strong>
+                    {requestedCode && <div className="alert alert-light border mb-4">
+                        <strong>{ar ? 'القطعة الأصلية المطلوبة أولًا، ثم البدائل' : 'Requested original part first, then alternatives'}</strong>
                         <div className="small text-muted mt-1">{ar
-                            ? 'اسم السيارة ورقم القطعة يحددان القطعة المطلوبة؛ إثبات أنها أصلية OEM أو أن البديل متوافق يتطلب تأكيد بيانات Odoo والمورد.'
-                            : 'Vehicle and part number identify the requested part; genuine OEM status and alternative compatibility require Odoo/supplier verification.'}</div>
+                            ? 'ترتيب حسب رقم القطعة ووصفها في نتائج Odoo المتاحة؛ البدائل مقترحة وليست ضمانًا للتوافق.'
+                            : 'Ordered by the requested part number and Odoo item descriptions; alternatives are suggestions, not a fitment guarantee.'}</div>
                     </div>}
-                    {primary.length > 0 && <section aria-label={ar ? 'القطعة المطلوبة' : 'Requested part'} className="mb-4">
-                        <h3 className="mb-3">{ar ? 'القطعة المطلوبة لسيارتك' : 'Requested part for your vehicle'}</h3>
+                    {primary.length > 0 && <section aria-label={ar ? 'القطعة الأصلية المطلوبة' : 'Requested original part'} className="mb-4">
+                        <h3 className="mb-3">{ar ? 'القطعة الأصلية المطلوبة' : 'Requested original part'}</h3>
                         <div className="row">{primary.map((part, i) => renderPart(part, i, 'primary'))}</div>
                     </section>}
-                    {verifiedAlternatives.length > 0 && <section aria-label={ar ? 'البدائل المتوافقة' : 'Verified alternatives'} className="mb-4">
-                        <h3>{ar ? 'بدائل متوافقة مسجلة في Odoo' : 'Odoo-linked compatible alternatives'}</h3>
-                        <div className="row">{verifiedAlternatives.map((part, i) => renderPart(part, i, 'alternative'))}</div>
+                    {requestedCode && primary.length === 0 && <p className="alert alert-secondary" role="status">
+                        {ar ? 'لم تظهر القطعة المطلوبة في صفحة النتائج الحالية. يمكن الانتقال إلى الصفحة التالية.'
+                            : 'The requested part is not on this results page. You can check the next page.'}
+                    </p>}
+                    {requestedCode && <section aria-label={ar ? 'البدائل' : 'Alternatives'} className="mb-4">
+                        <h3 className="mb-3">{ar ? 'البدائل' : 'Alternatives'}</h3>
+                        {alternatives.length
+                            ? <div className="row">{alternatives.map((part, i) => renderPart(part, i, 'alternative'))}</div>
+                            : <p className="text-muted">{ar ? 'لا توجد بدائل ظاهرة في الصفحة الحالية.' : 'No alternatives on the current results page.'}</p>}
                     </section>}
-                    {otherProducts.length > 0 && <section aria-label={ar ? 'منتجات أخرى' : 'Other products'} className="mb-4">
-                        <h3>{requestedCode && (make || model || normalizedVehicleQuery)
-                            ? (ar ? 'نتائج أخرى — لم يتم تأكيد أنها بدائل' : 'Other results — not verified as alternatives')
-                            : (ar ? 'منتجات Odoo' : 'Odoo products')}</h3>
+                    {otherProducts.length > 0 && <section aria-label={ar ? 'المنتجات' : 'Products'} className="mb-4">
                         <div className="row">{otherProducts.map((part, i) => renderPart(part, i, 'other'))}</div>
                     </section>}
                     <div className="d-flex align-items-center justify-content-center my-4" style={{ gap: 16 }}>
