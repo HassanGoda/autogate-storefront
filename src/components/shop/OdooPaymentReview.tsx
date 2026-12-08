@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import OdooOrderReadiness from '~/components/shop/OdooOrderReadiness';
 import { OdooCheckoutDraft, odooBasketFingerprint, validateOdooAddress } from '~/services/commerce/odooCheckoutDraft';
 import { OdooBasketItem } from '~/services/commerce/odooCart';
 import {
@@ -115,5 +116,6 @@ export default function OdooPaymentReview({ ar, draft, items, loaded }: Props) {
                 </div>
             </div>
         </div>
+        <div className="px-3 pb-3"><OdooOrderReadiness ar={ar} items={items} delivery={draft} payment={payment} /></div>
     </section>;
 }
