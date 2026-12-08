@@ -1,8 +1,11 @@
 import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/router';
 import { ODOO_CART_CHANGED, OdooBasketItem, readOdooCart, removeOdooCartItem, updateOdooCartQuantity } from '~/services/commerce/odooCart';
 
 // Real Odoo product references, stored only in this browser. This is NOT an Odoo order.
 export default function OdooCart() {
+    const router = useRouter();
+    const path = (target: string) => (router.locale === 'ar' ? '/ar' : '') + target;
     const [items, setItems] = useState<OdooBasketItem[]>([]);
     const [locale, setLocale] = useState('ar');
     useEffect(() => {
@@ -16,7 +19,7 @@ export default function OdooCart() {
     const money = (n: number) => new Intl.NumberFormat(ar ? 'ar-SA-u-nu-latn' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(n);
     const sum = items.reduce((total, item) => total + item.unit_price * item.quantity, 0);
     return <div className="container py-5" dir={ar ? 'rtl' : 'ltr'}>
-        <nav className="mb-4"><a href="/catalog/products">{ar ? 'قطع الغيار' : 'Spare parts'}</a> / {ar ? 'السلة' : 'Cart'}</nav>
+        <nav className="mb-4"><a href={path("/catalog/products")}>{ar ? 'قطع الغيار' : 'Spare parts'}</a> / {ar ? 'السلة' : 'Cart'}</nav>
         <h1 className="h2 mb-4">{ar ? 'سلة المشتريات — مراجعة قطع Odoo' : 'Shopping cart — Odoo parts review'}</h1>
         <div role="status" className="alert alert-info">
             {ar
@@ -33,7 +36,7 @@ export default function OdooCart() {
                     <th>{ar ? 'حذف' : 'Remove'}</th>
                 </tr></thead>
                 <tbody>{items.map(item => <tr key={item.id}>
-                    <td><a href={'/odoo-parts/' + item.id + '?page=' + item.source_page}>
+                    <td><a href={path('/odoo-parts/' + item.id + '?page=' + item.source_page)}>
                         {(ar ? item.name_ar || item.name_en : item.name_en || item.name_ar) || item.sku}
                     </a><div className="text-muted small">{ar ? 'رقم القطعة: ' : 'Part code: '}{item.sku || item.id}</div></td>
                     <td>{money(item.unit_price)}</td>
@@ -59,7 +62,7 @@ export default function OdooCart() {
                     <p className="text-muted small">{ar
                         ? 'لا يشمل الشحن أو الضريبة إن لم تكن ضمن أسعار Odoo. السعر النهائي والمخزون يؤكدان من Odoo قبل الطلب.'
                         : 'Shipping and any tax not included in Odoo prices are excluded. Final availability and pricing require Odoo verification.'}</p>
-                    {items.length > 0 ? <a href="/cart/checkout" className="btn btn-primary btn-block">
+                    {items.length > 0 ? <a href={path("/cart/checkout")} className="btn btn-primary btn-block">
                         {ar ? 'التالي: مراجعة العنوان والشحن' : 'Next: Address and shipping review'}
                     </a> : <button type="button" className="btn btn-primary btn-block" disabled>
                         {ar ? 'أضف قطعة لمتابعة المراجعة' : 'Add a part to continue reviewing'}
@@ -70,6 +73,6 @@ export default function OdooCart() {
                 </div></div>
             </div>
         </div>
-        <div className="mt-4"><a href="/catalog/products">{ar ? 'الاستمرار في تصفح قطع الغيار' : 'Continue browsing parts'}</a></div>
+        <div className="mt-4"><a href={path("/catalog/products")}>{ar ? 'الاستمرار في تصفح قطع الغيار' : 'Continue browsing parts'}</a></div>
     </div>;
 }
