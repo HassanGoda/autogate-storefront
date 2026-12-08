@@ -13,6 +13,7 @@ import url from '~/services/url';
 import VehiclePickerModal from '~/components/shared/VehiclePickerModal';
 import { IVehicle } from '~/interfaces/vehicle';
 import { useCart } from '~/store/cart/cartHooks';
+import { useOdooBasket } from '~/services/commerce/useOdooBasket';
 import { useGarageCurrent, useGarageSetCurrent } from '~/store/garage/garageHooks';
 import { useGlobalMousedown } from '~/services/hooks';
 import { useMobileMenuOpen } from '~/store/mobile-menu/mobileMenuHooks';
@@ -34,6 +35,8 @@ function MobileHeader() {
     const mobileMenuOpen = useMobileMenuOpen();
     const wishlist = useWishlist();
     const cart = useCart();
+    const odooBasket = useOdooBasket();
+    const visibleQuantity = odooBasket.items.length ? odooBasket.quantity : cart.quantity;
     const vehicle: IVehicle | null = useGarageCurrent();
     const garageSetCurrent = useGarageSetCurrent();
     const searchFormRef = useRef<HTMLDivElement | null>(null);
@@ -199,9 +202,9 @@ function MobileHeader() {
                             <AppLink href={url.cart()} className="mobile-indicator__button">
                                 <span className="mobile-indicator__icon">
                                     <Cart20Svg />
-                                    {l10n(cart.quantity > 0 && (
+                                    {l10n(visibleQuantity > 0 && (
                                         <span className="mobile-indicator__counter">
-                                            {l10n(cart.quantity)}
+                                            {l10n(visibleQuantity)}
                                         </span>
                                     ))}
                                 </span>
