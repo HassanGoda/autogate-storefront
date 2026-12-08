@@ -33,9 +33,12 @@ assert.strictEqual(validate({ ...good, city: '' }).includes('city'), true, 'Miss
 assert.strictEqual(validate({ ...good, additionalNumber: 'bad' }).includes('additionalNumber'), true);
 console.log('PASS Saudi address fields, phone and postal validation');
 assert.strictEqual(validate({ ...good, delivery: 'pickup' }).length, 0, 'Pickup accepted');
+for (const carrier of ['spl', 'smsa', 'aramex']) {
+  assert.strictEqual(validate({ ...good, delivery: carrier }).length, 0, carrier + ' must be accepted');
+}
 assert.strictEqual(validate({ ...good, delivery: 'standard' }).includes('delivery'), true, 'Deprecated delivery type rejected');
 assert.strictEqual(validate({ ...good, delivery: 'express' }).includes('delivery'), true, 'External express rejected');
-console.log('PASS only AutoGate own delivery and branch pickup accepted');
+console.log('PASS AutoGate own delivery, branch pickup and three Saudi carriers accepted');
 
 
 const basket1 = [{ id: 24318, quantity: 1, unit_price: 50 }];
