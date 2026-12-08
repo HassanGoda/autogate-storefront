@@ -1,0 +1,54 @@
+/* eslint-disable no-console */
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const ts = require('typescript');
+
+const code = fs.readFileSync(path.join(__dirname, '../src/services/commerce/odooCheckoutDraft.ts'), 'utf8');
+const compiled = ts.transpileModule(code, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2019 },
+}).outputText;
+const memory = new Map();
+const fakeWindow = {
+  sessionStorage: {
+    getItem(key) { return memory.has(key) ? memory.get(key) : null; },
+    setItem(key, val) { memory.set(key, val); },
+    removeItem(key) { memory.delete(key); },
+  },
+};
+const mod = { exports: {} };
+vm.runInNewContext(compiled, { module: mod, exports: mod.exports, window: fakeWindow });
+const draft = mod.exports;
+const good = {
+  ...draft.blankOdooCheckout, recipient: 'Test Buyer', mobile: '0500000000',
+  city: 'Riyadh', district: 'Test District', street: 'Test Street',
+  building: '1234', postalCode: '12345', additionalNumber: '1234', delivery: 'standard',
+};
+const validate = d => Array.from(draft.validateOdooAddress(d));
+assert.strictEqual(validate(good).length, 0, 'Saudi draft validates');
+assert.strictEqual(validate({ ...good, mobile: '123' }).includes('mobile'), true, 'Invalid mobile rejected');
+assert.strictEqual(validate({ ...good, postalCode: '1234' }).includes('postalCode'), true, 'Invalid postal rejected');
+assert.strictEqual(validate({ ...good, city: '' }).includes('city'), true, 'Missing city rejected');
+assert.strictEqual(validate({ ...good, additionalNumber: 'bad' }).includes('additionalNumber'), true);
+console.log('PASS Saudi address fields, phone and postal validation');
+
+const basket1 = [{ id: 24318, quantity: 1, unit_price: 50 }];
+const basket2 = [{ id: 24318, quantity: 2, unit_price: 50 }];
+const stamp1 = draft.odooBasketFingerprint(basket1);
+assert.notStrictEqual(stamp1, draft.odooBasketFingerprint(basket2));
+assert.strictEqual(stamp1, draft.odooBasketFingerprint([...basket1]));
+console.log('PASS review fingerprint invalidates after cart quantity change');
+
+const saved = { ...good, reviewed: true, fingerprint: stamp1 };
+assert.strictEqual(draft.saveOdooCheckoutDraft(saved), true);
+const actual = draft.readOdooCheckoutDraft();
+assert.strictEqual(actual.recipient, 'Test Buyer');
+assert.strictEqual(actual.delivery, 'standard');
+assert.strictEqual(actual.fingerprint, stamp1);
+assert.strictEqual(actual.reviewed, true);
+console.log('PASS session-only reviewed draft saves and reloads');
+
+assert.strictEqual(draft.clearOdooCheckoutDraft(), true);
+assert.strictEqual(draft.readOdooCheckoutDraft().recipient, '');
+console.log('PASS clear sensitive checkout session draft');
