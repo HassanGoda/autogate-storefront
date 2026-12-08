@@ -1,0 +1,146 @@
+// Odoo catalog merchandising cards only. Keep the original RedParts layout intact.
+.ag-odoo-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #e9e1dc;
+    background: #fff;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(95, 65, 49, .06);
+    transition: box-shadow .18s ease, transform .18s ease;
+    color: #62453b;
+
+    &:hover {
+        box-shadow: 0 10px 26px rgba(95, 65, 49, .13);
+        transform: translateY(-2px);
+    }
+
+    &--featured { border: 2px solid #e88b32; }
+
+    &__picture {
+        position: relative;
+        height: 224px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-bottom: 1px solid #f1ebe6;
+        background: #fff;
+        padding: 42px 20px 18px;
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+    }
+
+    &__tag {
+        position: absolute;
+        top: 13px;
+        inset-inline-start: 13px;
+        z-index: 1;
+        padding: 6px 11px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.35;
+        background: #f6eee8;
+        color: #79533b;
+
+        &--primary { background: #e8832a; color: #fff; }
+        &--alternative { background: #f0f6ed; color: #36734a; }
+    }
+
+    &__empty {
+        display: flex;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        color: #9a8d84;
+        font-size: 12px;
+        text-align: center;
+    }
+
+    &__empty-icon { font-size: 38px; line-height: 1; color: #d4c6ba; }
+
+    &__content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 20px;
+        min-width: 0;
+    }
+
+    &__name {
+        font-size: 17px;
+        line-height: 1.55;
+        font-weight: 700;
+        min-height: 52px;
+        overflow-wrap: anywhere;
+        margin: 0 0 14px;
+        color: #6b4539;
+    }
+
+    &__sku {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        font-size: 13px;
+        padding: 11px 0;
+        border-top: 1px solid #eee8e3;
+        border-bottom: 1px solid #eee8e3;
+        color: #85766b;
+
+        strong { font-size: 14px; color: #6b4539; overflow-wrap: anywhere; }
+    }
+
+    &__price {
+        min-height: 58px;
+        display: flex;
+        align-items: center;
+        font-size: 21px;
+        font-weight: 800;
+        color: #bd6a2a;
+        font-variant-numeric: tabular-nums;
+    }
+
+    &__missing { color: #95877e; font-size: 14px; font-weight: 500; }
+
+    &__vehicles {
+        border-top: 1px solid #f0eae5;
+        padding-top: 12px;
+        font-size: 12px;
+        color: #776b62;
+
+        ul { margin: 8px 0 0; padding-inline-start: 19px; }
+        li { margin: 0 0 5px; overflow-wrap: anywhere; }
+        p { margin: 8px 0 0; color: #9a8d84; }
+        small { display: block; margin-top: 6px; }
+    }
+
+    &__detail-title { font-size: 12px; font-weight: 700; color: #6e5041; }
+
+    &__note {
+        margin: 14px 0 0;
+        padding: 10px 12px;
+        border-radius: 5px;
+        font-size: 12px;
+        background: #f7f4ef;
+        color: #887269;
+        line-height: 1.6;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .ag-odoo-card {
+        &__picture { height: 200px; }
+        &__content { padding: 16px; }
+        &__name { min-height: 0; font-size: 16px; }
+    }
+}
