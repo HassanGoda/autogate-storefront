@@ -13,7 +13,7 @@ export function translateText(value: string, locale: string): string {
     if (!entry) {
         if (/^\d{4}-\d{2}-\d{2}$/.test(normalized)) {
             const date = new Date(`${normalized}T12:00:00Z`);
-            if (!Number.isNaN(date.getTime())) return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'}).format(date);
+            if (!Number.isNaN(date.getTime())) return new Intl.DateTimeFormat(locale === 'ar' ? 'ar-u-nu-latn' : 'en', {year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC'}).format(date);
         }
         return value;
     }
