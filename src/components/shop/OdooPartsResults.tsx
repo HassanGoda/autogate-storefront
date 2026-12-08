@@ -156,10 +156,12 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                 && fitsVehicle(part);
         });
     const otherProducts = requestedCode ? [] : matches;
+    const primaryImageUrl = primary.find(part => typeof part.image_url === 'string' && part.image_url.startsWith('http'))?.image_url || null;
     const renderPart = (part: Part, index: number, type: 'primary' | 'alternative' | 'other') => (
         <div className="col-12 col-md-6 col-lg-4 mb-4"
             key={(part.id || part.default_code || 'part') + '-' + type + '-' + index}>
-            <OdooPartCard part={part} kind={type} ar={ar} featured={type === 'primary'} />
+            <OdooPartCard part={part} kind={type} ar={ar} featured={type === 'primary'}
+                fallbackImageUrl={typeof primaryImageUrl === 'string' ? primaryImageUrl : null} />
         </div>
     );
 
