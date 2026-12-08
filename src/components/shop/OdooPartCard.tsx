@@ -49,19 +49,22 @@ export default function OdooPartCard({ part, kind, ar, featured = false, fallbac
         && fallbackImageUrl.startsWith('http') && fallbackImageUrl !== productImage
         ? fallbackImageUrl : null;
     const description = ((part.name?.name_en || '') + ' ' + (part.name?.name_ar || '')).toLowerCase();
-    const category = /brake|pad|disc|rotor|فرامل|فحمات|وسادات|هوبات/.test(description)
-        ? 'brakes'
-        : /filter|فلتر|فلاتر|تنقية/.test(description)
-            ? 'filters'
-            : /headlight|tail ?light|lamp|light|مصباح|لمب|انوار|إضاءة|اضاءة|كشاف/.test(description)
-                ? 'lighting'
-                : /shock|suspension|strut|damper|مساعد|مقص|تعليق/.test(description)
-                    ? 'suspension'
-                    : /oil|lubricant|زيت|زيوت|تشحيم/.test(description)
-                        ? 'oils'
-                        : /spark|plug|bearing|belt|engine|بوجيه|سير|بلية|محرك/.test(description)
-                            ? 'engine' : 'general';
-    const categoryImage = '/images/autogate-fallback/' + category + '.svg';
+    const category = /brake|pad|disc|rotor|فرامل|فحمات|وسادات|هوبات/.test(description) ? 'brakes'
+        : /filter|فلتر|فلاتر|تنقية/.test(description) ? 'filters'
+        : /headlight|tail ?light|lamp|light|مصباح|لمب|انوار|إضاءة|اضاءة|كشاف/.test(description) ? 'lighting'
+        : /shock|suspension|strut|damper|مساعد|مقص|تعليق/.test(description) ? 'suspension'
+        : /oil|lubricant|زيت|زيوت|تشحيم/.test(description) ? 'oils'
+        : /wheel|tire|tyre|rim|عجل|جنوط|كفر|اطار/.test(description) ? 'wheels'
+        : /battery|alternator|electrical|بطارية|دينمو|كهرباء/.test(description) ? 'battery'
+        : /radiator|coolant|cooling|رديتر|تبريد|مبرد/.test(description) ? 'cooling'
+        : /exhaust|muffler|عادم|شكمان|دبة تلوث/.test(description) ? 'exhaust'
+        : /gearbox|transmission|clutch|قير|فتيس|كلتش/.test(description) ? 'transmission'
+        : /steering|tie rod|دركسيون|توجيه|مقود/.test(description) ? 'steering'
+        : /bumper|door|fender|body|صدام|رفرف|باب|هيكل/.test(description) ? 'body'
+        : /belt|timing|سير|سيور/.test(description) ? 'belts'
+        : /wiper|مساحة|مساحات/.test(description) ? 'wipers'
+        : /spark|plug|bearing|engine|بوجيه|بلية|محرك/.test(description) ? 'engine' : 'general';
+    const categoryImage = '/image/' + category + '.svg';
     const source = imageStage === 'product' && productImage ? productImage
         : imageStage !== 'category' && borrowedImage ? borrowedImage : null;
     const imageSrc = source ? '/api/autogate/image?url=' + encodeURIComponent(source) : categoryImage;
