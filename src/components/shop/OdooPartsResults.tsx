@@ -131,7 +131,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
     // Product titles contain bracketed numeric SKUs. Strip them so a shared
     // part family (e.g. BRAKE PADS) can be recognized without extra API fields.
     const familyWords = (part: Part) => normalized(part.name?.name_en || part.name?.name_ar || '')
-        .replace(/\[[^\]]*\]/g, ' ')
+        .replace(/[\[\]]/g, ' ')
         .replace(/[0-9_-]+/g, ' ')
         .split(/\s+/)
         .filter(word => word.length >= 3 && !['rear', 'front', 'left', 'right', 'the', 'for'].includes(word));
