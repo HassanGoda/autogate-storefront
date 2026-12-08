@@ -75,7 +75,7 @@ export default function OdooPartDetail() {
     const photo = typeof part?.image_url === 'string' && /^https?:\/\//.test(part.image_url)
         ? '/api/autogate/image?url=' + encodeURIComponent(part.image_url) : '';
     const price = typeof part?.list_price === 'number' && Number.isFinite(part.list_price)
-        ? new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(part.list_price)
+        ? new Intl.NumberFormat(ar ? 'ar-SA-u-nu-latn' : 'en-SA', { style: 'currency', currency: 'SAR' }).format(part.list_price)
         : (ar ? 'غير متاح' : 'Unavailable');
     const qty = typeof part?.available_qty === 'number' && Number.isFinite(part.available_qty)
         && part.available_qty >= 0 ? part.available_qty : null;
@@ -147,7 +147,7 @@ export default function OdooPartDetail() {
                 </div>
                 <div className="form-group" style={{ maxWidth: 180 }}>
                     <label htmlFor="odoo-quantity">{ar ? 'الكمية المطلوبة' : 'Requested quantity'}</label>
-                    <input id="odoo-quantity" className="form-control" type="number" min={1}
+                    <input id="odoo-quantity" className="form-control" type="number" lang="en" dir="ltr" min={1}
                         max={qty !== null ? Math.min(99, qty) : 99}
                         value={orderQuantity} onChange={event => {
                             setOrderQuantity(Number(event.target.value));
