@@ -242,8 +242,10 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                         <div className="row">{primary.map((part, i) => renderPart(part, i, 'primary'))}</div>
                     </section>}
                     {requestedCode && primary.length === 0 && <p className="alert alert-secondary" role="status">
-                        {ar ? 'لم تظهر القطعة المطلوبة في صفحة النتائج الحالية. يمكن الانتقال إلى الصفحة التالية.'
-                            : 'The requested part is not on this results page. You can check the next page.'}
+                        {result.search_mode === 'server'
+                            ? (ar ? 'لم تظهر القطعة المطلوبة في نتائج البحث الحالية.' : 'The requested part was not found in these search results.')
+                            : (ar ? 'لم تظهر القطعة المطلوبة ضمن بيانات Odoo المحمّلة. يلزم بحث شامل من Odoo للوصول إلى جميع القطع.'
+                                : 'The requested part was not found in the loaded Odoo data. Full backend search is required.')}
                     </p>}
                     {requestedCode && <section aria-label={ar ? 'البدائل' : 'Alternatives'} className="mb-4">
                         <h3 className="mb-3">{ar ? 'البدائل' : 'Alternatives'}</h3>
@@ -254,7 +256,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                     {otherProducts.length > 0 && <section aria-label={ar ? 'المنتجات' : 'Products'} className="mb-4">
                         <div className="row">{otherProducts.map((part, i) => renderPart(part, i, 'other'))}</div>
                     </section>}
-                    <div className="d-flex align-items-center justify-content-center my-4" style={{ gap: 16 }}>
+                    {(isUnfiltered || result.search_mode === 'server') && <div className="d-flex align-items-center justify-content-center my-4" style={{ gap: 16 }}>
                         <button type="button" className="btn btn-secondary"
                             disabled={page <= 1} onClick={() => setPage(page - 1)}>
                             {ar ? 'السابق' : 'Previous'}
@@ -264,7 +266,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                             disabled={page >= result.total_pages} onClick={() => setPage(page + 1)}>
                             {ar ? 'التالي' : 'Next'}
                         </button>
-                    </div>
+                    </div>}
                 </React.Fragment>
             )}
         </div>
