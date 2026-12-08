@@ -208,22 +208,22 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                             <div className="text-muted small">{result.search_mode === 'server' && !isUnfiltered
                                 ? (ar ? 'إجمالي المنتجات المطابقة' : 'Matching products')
                                 : (ar ? 'إجمالي منتجات الكتالوج' : 'Catalog products')}</div>
-                            <strong className="h4 mb-0 d-block">{Number(result.total).toLocaleString(ar ? 'ar-SA' : 'en-US')}</strong>
+                            <strong className="h4 mb-0 d-block">{Number(result.total).toLocaleString(ar ? 'ar-SA-u-nu-latn' : 'en-US')}</strong>
                         </div></div>
                         <div className="col-12 col-md-4 mb-2"><div className="border rounded p-3 h-100">
                             <div className="text-muted small">{isUnfiltered
                                 ? (ar ? 'المنتجات المعروضة بهذه الصفحة' : 'Products on this page')
                                 : (ar ? 'المنتجات المطابقة بهذه الصفحة' : 'Matches on this page')}</div>
-                            <strong className="h4 mb-0 d-block">{matches.length.toLocaleString(ar ? 'ar-SA' : 'en-US')}</strong>
+                            <strong className="h4 mb-0 d-block">{matches.length.toLocaleString(ar ? 'ar-SA-u-nu-latn' : 'en-US')}</strong>
                         </div></div>
                         <div className="col-12 col-md-4 mb-2"><div className="border rounded p-3 h-100">
                             <div className="text-muted small">{ar ? 'المخزون المتوفر لهذه الصفحة' : 'Available stock on this page'}</div>
                             <strong className="h4 mb-0 d-block">{allStocksReported
-                                ? quantityOnPage.toLocaleString(ar ? 'ar-SA' : 'en-US')
+                                ? quantityOnPage.toLocaleString(ar ? 'ar-SA-u-nu-latn' : 'en-US')
                                 : (ar ? 'لم يرسل Odoo الكميات' : 'Quantity not supplied')}</strong>
                             {allStocksReported && <div className="small text-muted">
                                 {ar ? 'منتجات لها مخزون: ' : 'Products in stock: '}
-                                {availableProductsOnPage.toLocaleString(ar ? 'ar-SA' : 'en-US')}
+                                {availableProductsOnPage.toLocaleString(ar ? 'ar-SA-u-nu-latn' : 'en-US')}
                             </div>}
                         </div></div>
                     </div>
