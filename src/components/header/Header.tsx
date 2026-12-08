@@ -5,6 +5,7 @@ import React, { useMemo, useRef } from 'react';
 import { FormattedMessage } from 'react-intl';
 // application
 import AccountMenu from '~/components/header/AccountMenu';
+import { useOdooAuth } from '~/components/account/OdooAuthProvider';
 import AppLink from '~/components/shared/AppLink';
 import CurrencyFormat from '~/components/shared/CurrencyFormat';
 import Departments from '~/components/header/Departments';
@@ -25,6 +26,7 @@ function Header() {
     const l10n = useLocalize();
 
     const user = useUser();
+    const { name: customerName } = useOdooAuth();
     const wishlist = useWishlist();
     const options = useOptions();
     const desktopLayout = options.desktopHeaderLayout;
@@ -35,7 +37,7 @@ function Header() {
             : <FormattedMessage id="BUTTON_DEPARTMENTS_LONG" />
     ), [desktopLayout]);
 
-    const accountIndicatorLabel = user ? user.email : <FormattedMessage id="TEXT_INDICATOR_ACCOUNT_LABEL" />;
+    const accountIndicatorLabel = customerName || (user ? user.email : <FormattedMessage id="TEXT_INDICATOR_ACCOUNT_LABEL" />);
     const accountIndicatorValue = <FormattedMessage id="TEXT_INDICATOR_ACCOUNT_VALUE" />;
     const accountIndicatorCtrl = useRef<IIndicatorController | null>(null);
 
