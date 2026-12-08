@@ -24,11 +24,17 @@ function BlockFinder() {
         }
 
         setCurrentVehicle(vehicle);
+        // Reuse the part number already entered in the site's existing header
+        // search field without adding/changing any original template controls.
+        const headerSearch = document.getElementById('site-search') as HTMLInputElement | null;
+        const mobileSearch = document.getElementById('mobile-site-search') as HTMLInputElement | null;
+        const partQuery = (headerSearch?.value || mobileSearch?.value || '').trim();
         // Send selected vehicle details instead of local mock vehicle IDs.
         // Odoo parts API exposes manufacturer/model/year, not the storefront IDs.
         router.push({
             pathname: '/catalog/products',
             query: {
+                ...(partQuery ? { filter_query: partQuery } : {}),
                 vehicle_make: vehicle.make,
                 vehicle_model: vehicle.model,
                 vehicle_year: String(vehicle.year),
