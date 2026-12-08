@@ -10,6 +10,7 @@ import { baseUrl } from '~/services/utils';
 import { IVehicle } from '~/interfaces/vehicle';
 import { useGarageSetCurrent } from '~/store/garage/garageHooks';
 import SelectedVehicleIdentity from '~/components/shared/SelectedVehicleIdentity';
+import { getPartSearch } from '~/services/partSearch';
 
 function BlockFinder() {
     const router = useRouter();
@@ -28,7 +29,7 @@ function BlockFinder() {
         // search field without adding/changing any original template controls.
         const headerSearch = document.getElementById('site-search') as HTMLInputElement | null;
         const mobileSearch = document.getElementById('mobile-site-search') as HTMLInputElement | null;
-        const partQuery = (headerSearch?.value || mobileSearch?.value || '').trim();
+        const partQuery = (getPartSearch() || headerSearch?.value || mobileSearch?.value || '').trim();
         // Send selected vehicle details instead of local mock vehicle IDs.
         // Odoo parts API exposes manufacturer/model/year, not the storefront IDs.
         router.push({
