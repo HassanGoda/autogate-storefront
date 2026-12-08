@@ -29,7 +29,7 @@ export default function OdooPartCard({ part, kind, ar, featured = false }: Props
         || (ar ? 'قطعة غيار' : 'Spare part');
     const code = typeof part.default_code === 'string' && part.default_code.trim() ? part.default_code : null;
     // Some Odoo records contain the SKU only in their bilingual product names.
-    const titleCode = (part.name?.name_en || part.name?.name_ar || '').match(/^(?:\\[)?([0-9]{3,})(?:\\])?(?=\\s|\\[|$)/);
+    const titleCode = (part.name?.name_en || part.name?.name_ar || '').match(/^[^0-9]*([0-9]{3,})/);
     const displayCode = code || (titleCode ? titleCode[1] : null);
     const validPrice = typeof part.list_price === 'number' && Number.isFinite(part.list_price) && part.list_price >= 0;
     const price = validPrice
