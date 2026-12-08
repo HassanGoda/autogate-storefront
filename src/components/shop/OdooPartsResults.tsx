@@ -170,7 +170,7 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
         <div className="col-12 col-md-6 col-lg-4 mb-4"
             key={(part.id || part.default_code || 'part') + '-' + type + '-' + index}>
             <OdooPartCard part={part} kind={type} ar={ar} featured={type === 'primary'}
-                fallbackImageUrl={typeof primaryImageUrl === 'string' ? primaryImageUrl : null} />
+                fallbackImageUrl={typeof primaryImageUrl === 'string' ? primaryImageUrl : null} page={page} />
         </div>
     );
 
