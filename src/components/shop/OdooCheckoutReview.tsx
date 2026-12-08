@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/router';
 import { useOdooAuth } from '~/components/account/OdooAuthProvider';
+import OdooPaymentReview from '~/components/shop/OdooPaymentReview';
 import { autogateBranchCities, autogateContact } from '~/data/autogateBranches';
 import { ODOO_CART_CHANGED, OdooBasketItem, readOdooCart } from '~/services/commerce/odooCart';
 import {
@@ -259,5 +260,6 @@ export default function OdooCheckoutReview() {
                 </div></div>
             </section>
         </div>}
+        {loaded && items.length > 0 && <OdooPaymentReview ar={ar} draft={draft} items={items} loaded={loaded} />}
     </div>;
 }
