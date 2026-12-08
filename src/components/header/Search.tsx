@@ -55,49 +55,13 @@ export function Search() {
     const searchCancelFnRef = useRef(() => {});
     const rootRef = useRef<HTMLDivElement>(null);
 
+    // Do not show legacy mock products/categories as live Odoo search suggestions.
+    // Product suggestions can return when the backend exposes a filtered search contract.
     const search = (value: string) => {
         searchCancelFnRef.current();
-
-        let canceled = false;
-
-        searchCancelFnRef.current = () => {
-            canceled = true;
-        };
-
-        if (!value.trim()) {
-            setHasSuggestions(false);
-            setProducts([]);
-            setCategories([]);
-            setQuery(value);
-            return;
-        }
-
-        shopApi.getSearchSuggestions(value, {
-            limitProducts: 3,
-            limitCategories: 4,
-        }).then((result) => {
-            if (canceled) {
-                return;
-            }
-
-            if (result.products.length === 0 && result.categories.length === 0) {
-                setHasSuggestions(false);
-                setProducts([]);
-                setCategories([]);
-                return;
-            }
-
-            setHasSuggestions(true);
-            setProducts(result.products);
-            setCategories(result.categories);
-        }).catch(() => {
-            if (!canceled) {
-                setHasSuggestions(false);
-                setProducts([]);
-                setCategories([]);
-            }
-        });
-
+        setHasSuggestions(false);
+        setProducts([]);
+        setCategories([]);
         setQuery(value);
     };
 
