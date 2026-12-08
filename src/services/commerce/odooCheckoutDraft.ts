@@ -15,13 +15,14 @@ export interface OdooCheckoutDraft {
     unit: string;
     instructions: string;
     delivery: DeliveryPreference;
+    pickupCity: string; // Optional preference; never a confirmed nearest branch assignment.
     reviewed: boolean;
     fingerprint: string;
 }
 export const blankOdooCheckout: OdooCheckoutDraft = {
     recipient: '', mobile: '', city: '', district: '', street: '', building: '',
     postalCode: '', additionalNumber: '', unit: '', instructions: '',
-    delivery: 'autogate_delivery', reviewed: false, fingerprint: '',
+    delivery: 'autogate_delivery', pickupCity: '', reviewed: false, fingerprint: '',
 };
 export function readOdooCheckoutDraft(): OdooCheckoutDraft {
     if (typeof window === 'undefined') return { ...blankOdooCheckout };
@@ -30,9 +31,9 @@ export function readOdooCheckoutDraft(): OdooCheckoutDraft {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...blankOdooCheckout };
         const x = parsed as Record<string, unknown>;
         const value: OdooCheckoutDraft = { ...blankOdooCheckout };
-        const fields: Array<'recipient' | 'mobile' | 'city' | 'district' | 'street' | 'building' | 'postalCode' | 'additionalNumber' | 'unit' | 'instructions'> = [
+        const fields: Array<'recipient' | 'mobile' | 'city' | 'district' | 'street' | 'building' | 'postalCode' | 'additionalNumber' | 'unit' | 'instructions' | 'pickupCity'> = [
             'recipient', 'mobile', 'city', 'district', 'street', 'building',
-            'postalCode', 'additionalNumber', 'unit', 'instructions',
+            'postalCode', 'additionalNumber', 'unit', 'instructions', 'pickupCity',
         ];
         for (const field of fields) {
             if (typeof x[field] === 'string') value[field] = String(x[field]).slice(0, 400);
@@ -68,6 +69,7 @@ export function validateOdooAddress(d: OdooCheckoutDraft): string[] {
     if (!/^[0-9]{5}$/.test(d.postalCode.trim())) problems.push('postalCode');
     if (d.additionalNumber && !/^[0-9]{4}$/.test(d.additionalNumber.trim())) problems.push('additionalNumber');
     if (!['autogate_delivery', 'pickup', 'spl', 'smsa', 'aramex'].includes(d.delivery)) problems.push('delivery');
+    if (d.delivery === 'pickup' && d.pickupCity && !['Buraydah', 'Riyadh', 'Dammam', 'Jeddah'].includes(d.pickupCity)) problems.push('pickupCity');
     return problems;
 }
 // Snapshot of basket id+quantity+price to invalidate approval when the cart changes.
