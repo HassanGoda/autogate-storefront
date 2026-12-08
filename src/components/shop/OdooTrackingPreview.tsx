@@ -1,4 +1,5 @@
 import React from 'react';
+import OdooNotificationPreview from '~/components/shop/OdooNotificationPreview';
 import { OdooCheckoutDraft } from '~/services/commerce/odooCheckoutDraft';
 import { requiresExternalTracking } from '~/services/commerce/odooFulfillmentPlan';
 
@@ -40,5 +41,6 @@ export default function OdooTrackingPreview({ ar, draft }: Props) {
                 ? 'سيُعرض التتبع لحساب العميل صاحب الطلب فقط، بعد توثيق الدفع وتأكيد هوية المستخدم من الخادم. لا تنشأ روابط تتبع أو أرقام وهمية.'
                 : 'Tracking will be restricted to the authenticated owner of a server-verified paid order. No fictional order numbers or tracking links are generated.'}</p>
         </div>
+        <div className="px-3 pb-3"><OdooNotificationPreview ar={ar} delivery={draft.delivery} /></div>
     </section>;
 }
