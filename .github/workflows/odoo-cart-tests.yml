@@ -1,4 +1,4 @@
-name: AutoGate Stages 3-10 commerce and after-sales readiness tests
+name: AutoGate Stages 3-11 commerce and service-case readiness tests
 
 on:
   push:
@@ -16,6 +16,9 @@ on:
       - "scripts/test-odoo-tracking.cjs"
       - "scripts/test-odoo-notifications.cjs"
       - "scripts/test-odoo-after-sales.cjs"
+      - "scripts/test-odoo-service-cases.cjs"
+      - "src/services/commerce/odooServiceCaseContract.ts"
+      - "src/components/shop/OdooServiceCasePreview.tsx"
       - "src/services/commerce/odooAfterSalesPolicy.ts"
       - "src/components/shop/OdooAfterSalesPreview.tsx"
       - "src/services/commerce/odooNotificationPolicy.ts"
@@ -61,6 +64,8 @@ jobs:
         run: node scripts/test-odoo-notifications.cjs
       - name: Test authorized after-sales return and exchange review
         run: node scripts/test-odoo-after-sales.cjs
+      - name: Test customer-owned service cases and financial action approval
+        run: node scripts/test-odoo-service-cases.cjs
 
   production-build:
     name: Production build smoke test (Next.js)
