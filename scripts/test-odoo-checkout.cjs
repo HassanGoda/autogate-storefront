@@ -23,7 +23,7 @@ const draft = mod.exports;
 const good = {
   ...draft.blankOdooCheckout, recipient: 'Test Buyer', mobile: '0500000000',
   city: 'Riyadh', district: 'Test District', street: 'Test Street',
-  building: '1234', postalCode: '12345', additionalNumber: '1234', delivery: 'standard',
+  building: '1234', postalCode: '12345', additionalNumber: '1234', delivery: 'autogate_delivery',
 };
 const validate = d => Array.from(draft.validateOdooAddress(d));
 assert.strictEqual(validate(good).length, 0, 'Saudi draft validates');
@@ -32,6 +32,11 @@ assert.strictEqual(validate({ ...good, postalCode: '1234' }).includes('postalCod
 assert.strictEqual(validate({ ...good, city: '' }).includes('city'), true, 'Missing city rejected');
 assert.strictEqual(validate({ ...good, additionalNumber: 'bad' }).includes('additionalNumber'), true);
 console.log('PASS Saudi address fields, phone and postal validation');
+assert.strictEqual(validate({ ...good, delivery: 'pickup' }).length, 0, 'Pickup accepted');
+assert.strictEqual(validate({ ...good, delivery: 'standard' }).includes('delivery'), true, 'Deprecated delivery type rejected');
+assert.strictEqual(validate({ ...good, delivery: 'express' }).includes('delivery'), true, 'External express rejected');
+console.log('PASS only AutoGate own delivery and branch pickup accepted');
+
 
 const basket1 = [{ id: 24318, quantity: 1, unit_price: 50 }];
 const basket2 = [{ id: 24318, quantity: 2, unit_price: 50 }];
@@ -44,7 +49,7 @@ const saved = { ...good, reviewed: true, fingerprint: stamp1 };
 assert.strictEqual(draft.saveOdooCheckoutDraft(saved), true);
 const actual = draft.readOdooCheckoutDraft();
 assert.strictEqual(actual.recipient, 'Test Buyer');
-assert.strictEqual(actual.delivery, 'standard');
+assert.strictEqual(actual.delivery, 'autogate_delivery');
 assert.strictEqual(actual.fingerprint, stamp1);
 assert.strictEqual(actual.reviewed, true);
 console.log('PASS session-only reviewed draft saves and reloads');
