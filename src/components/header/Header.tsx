@@ -115,12 +115,12 @@ function Header() {
                     href={url.cart()}
                     icon={<Cart32Svg />}
                     label={cartIndicatorLabel}
-                    value={<CurrencyFormat value={odooBasket.items.length ? odooBasket.total : cart.total} />}
-                    counter={odooBasket.items.length ? odooBasket.quantity : cart.quantity}
+                    value={<CurrencyFormat value={odooBasket.active ? odooBasket.total : cart.total} />}
+                    counter={odooBasket.active ? odooBasket.quantity : cart.quantity}
                     trigger="click"
                     controllerRef={cartIndicatorCtrl}
                 >
-                    {odooBasket.items.length ? <div className="p-3" style={{ minWidth: 280 }}>
+                    {odooBasket.active ? <div className="p-3" style={{ minWidth: 280 }}>
                         <strong>{'Odoo review basket'}</strong>
                         <p className="mb-2">{odooBasket.quantity} {'units · '}
                             <CurrencyFormat value={odooBasket.total} /></p>
