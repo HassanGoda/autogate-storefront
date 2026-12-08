@@ -1,5 +1,5 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { configuredOdoo, odooCall, safeMutation, sessionCookie, unsupported } from './_odoo';
+import { configuredOdoo, odooCall, safeMutation, sessionCookie, identityCookie, unsupported } from './_odoo';
 
 export default async function login(req: NextApiRequest, res: NextApiResponse) {
     res.setHeader('Cache-Control', 'no-store');
@@ -22,11 +22,13 @@ export default async function login(req: NextApiRequest, res: NextApiResponse) {
             || !Number.isInteger(result.data?.user_id) || !Number.isInteger(result.data?.partner_id)) {
             return res.status(502).json({ status: 'odoo_error' });
         }
-        res.setHeader('Set-Cookie', sessionCookie(session));
+        const displayName = typeof result.data.name === 'string' && result.data.name.trim()
+            ? result.data.name.trim() : loginValue;
+        res.setHeader('Set-Cookie', [sessionCookie(session), identityCookie(displayName, session)]);
         return res.status(200).json({
             status: 'success',
             user: { id: result.data.user_id, partner_id: result.data.partner_id,
-                name: typeof result.data.name === 'string' ? result.data.name : loginValue },
+                name: displayName },
         });
     } catch (_) {
         return res.status(502).json({ status: 'odoo_unreachable' });
