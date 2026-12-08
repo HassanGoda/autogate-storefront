@@ -172,6 +172,21 @@ export default function OdooCheckoutReview() {
                                     : (ar ? 'شركة الشحن المحددة خيار مبدئي فقط، ولم يتم ربط واجهة الطلب أو تسعير الشحن أو التأكد من التغطية. لن يتم إرسال شحنة قبل اعتماد الربط.'
                                         : 'The selected carrier is a provisional option only; shipment booking, pricing and coverage are not connected. No shipment will be sent before integration approval.')}
                         </div>
+                        {draft.delivery === 'pickup' && <div className="form-group">
+                            <label htmlFor="ag-preferred-pickup-city">
+                                {ar ? 'مدينة الفرع المفضلة (اختياري، لا يمثل حجزًا)' : 'Preferred branch city (optional, not a reservation)'}
+                            </label>
+                            <select id="ag-preferred-pickup-city" className="form-control"
+                                value={draft.pickupCity} onChange={e => set('pickupCity', e.target.value)}>
+                                <option value="">{ar ? 'تحديد أقرب فرع مناسب لاحقًا' : 'Determine nearest eligible branch later'}</option>
+                                {autogateBranchCities.map(branch => <option key={branch.cityEn} value={branch.cityEn}>
+                                    {ar ? branch.cityAr : branch.cityEn}{branch.isHeadOffice ? (ar ? ' — الرئيسي' : ' — Head office') : ''}
+                                </option>)}
+                            </select>
+                            <div className="small text-muted mt-1">{ar
+                                ? 'الاختيار يحدد المدينة المفضلة فقط؛ توفر القطع والعنوان التفصيلي والاستلام الفعلي يتطلب تأكيد AutoGate.'
+                                : 'This records only a city preference. Part availability, the exact address and pickup must be verified by AutoGate.'}</div>
+                        </div>}
                         {draft.delivery === 'pickup' && <div className="mb-3">
                             <div className="small font-weight-bold mb-1">{ar ? 'مدن فروع AutoGate الرسمية (للعلم، ليست مواقع استلام مؤكدة):' : 'Official AutoGate branch cities (not confirmed pickup locations):'}</div>
                             <ul className="small mb-2">
