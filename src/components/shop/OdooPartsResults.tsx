@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/router';
+import OdooPartCard from '~/components/shop/OdooPartCard';
 
 interface NamePair { name_ar?: string; name_en?: string; }
 interface Fitment {
@@ -155,47 +156,10 @@ export default function OdooPartsResults({ query, make = '', model = '', year = 
                 && fitsVehicle(part);
         });
     const otherProducts = requestedCode ? [] : matches;
-    const money = (price?: number) => new Intl.NumberFormat(ar ? 'ar-SA' : 'en-SA', {
-        style: 'currency',
-        currency: 'SAR',
-    }).format(Number(price || 0));
-
     const renderPart = (part: Part, index: number, type: 'primary' | 'alternative' | 'other') => (
-        <div className="col-12 col-md-6 col-lg-4 mb-4" key={(part.id || part.default_code || 'part') + '-' + type + '-' + index}>
-            <div className="card h-100" style={{ border: type === 'primary' ? '2px solid #e9802f' : undefined }}>
-                {type !== 'other' && <div className="px-3 pt-3">
-                    <span className={'badge ' + (type === 'primary' ? 'badge-primary' : 'badge-success')}>
-                        {type === 'primary'
-                            ? (ar ? 'مطابقة لرقم القطعة والسيارة' : 'Part number and vehicle match')
-                            : (ar ? 'بديل' : 'Alternative')}
-                    </span>
-                </div>}
-                {typeof part.image_url === 'string' && !!part.image_url
-                    ? <img src={'/api/autogate/image?url=' + encodeURIComponent(part.image_url)}
-                        className="card-img-top" alt={label(part.name)} loading="lazy"
-                        style={{ height: 180, objectFit: 'contain' }}
-                        onError={event => { event.currentTarget.style.display = 'none'; }} />
-                    : <div className="text-muted text-center py-4" role="img" aria-label={ar ? 'لا توجد صورة' : 'No image'}
-                        style={{ minHeight: 100 }}>{ar ? 'الصورة غير متاحة' : 'Image unavailable'}</div>}
-                <div className="card-body">
-                    <h5 className="card-title">{label(part.name) || (ar ? 'قطعة بدون اسم' : 'Unnamed part')}</h5>
-                    <p className="mb-2">{ar ? 'رقم القطعة: ' : 'Part number: '}{part.default_code || '—'}</p>
-                    {typeof part.list_price === 'number' && Number.isFinite(part.list_price)
-                        ? <strong>{money(part.list_price)}</strong>
-                        : <span className="text-muted">{ar ? 'السعر غير متاح' : 'Price unavailable'}</span>}
-                    <div className="mt-2">
-                        <small>{ar ? 'السيارات المسجلة: ' : 'Listed vehicle applications: '}</small>
-                        {(part.part_model || []).map((fit, j) => <div key={j} className="small text-muted">
-                            {[label(fit.manufacturer), label(fit.vehicle_model),
-                                fit.start_year && fit.end_year ? fit.start_year + '–' + fit.end_year : '']
-                                .filter(Boolean).join(' ')}
-                        </div>)}
-                    </div>
-                    {type === 'alternative' && <p className="small text-muted mt-2 mb-0">
-                        {ar ? 'بديل مقترح حسب وصف القطعة؛ تحقق من التوافق قبل الطلب.' : 'Suggested by part description; check fitment before ordering.'}
-                    </p>}
-                </div>
-            </div>
+        <div className="col-12 col-md-6 col-lg-4 mb-4"
+            key={(part.id || part.default_code || 'part') + '-' + type + '-' + index}>
+            <OdooPartCard part={part} kind={type} ar={ar} featured={type === 'primary'} />
         </div>
     );
 
