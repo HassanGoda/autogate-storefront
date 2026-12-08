@@ -163,8 +163,8 @@ export default function OdooCheckoutReview() {
                         </div>
                         <div className="alert alert-light border small" role="note">
                             {draft.delivery === 'pickup'
-                                ? (ar ? 'سيتم اقتراح أقرب فرع يخدم عنوانك بعد توفر قائمة الفروع ومواقعها وكميات القطع. لا يوجد فرع معين أو موعد استلام مؤكد الآن.'
-                                    : 'The nearest eligible branch will be determined from the actual branch network and item availability. No branch or pickup date is confirmed yet.')
+                                ? (ar ? 'تضم الشبكة الحالية 4 فروع في المملكة، والفرع الرئيسي في بريدة بمنطقة القصيم. سيتم اقتراح أقرب فرع مناسب بعد تأكيد مواقع الفروع وتوفر القطعة؛ لا يوجد فرع أو موعد استلام مؤكد الآن.'
+                                    : 'The network currently has 4 branches in Saudi Arabia; the main branch is in Buraydah, Qassim. The nearest eligible branch requires actual branch locations and stock data. No pickup location or time is confirmed yet.')
                                 : draft.delivery === 'autogate_delivery'
                                     ? (ar ? 'تتولى AutoGate التوصيل بنفسها داخل المملكة. قبول العنوان ورسوم التوصيل والمدة النهائية بانتظار تأكيد تشغيل خدمة التوصيل.'
                                         : 'AutoGate will operate delivery within Saudi Arabia. Address serviceability, fee and timing await fleet-service confirmation.')
