@@ -1,4 +1,4 @@
-name: AutoGate Stages 3-7 commerce and fulfillment readiness tests
+name: AutoGate Stages 3-8 commerce, fulfillment and tracking readiness tests
 
 on:
   push:
@@ -13,6 +13,9 @@ on:
       - "scripts/test-odoo-payment.cjs"
       - "scripts/test-odoo-order-readiness.cjs"
       - "scripts/test-odoo-fulfillment.cjs"
+      - "scripts/test-odoo-tracking.cjs"
+      - "src/services/commerce/odooTrackingContract.ts"
+      - "src/components/shop/OdooTrackingPreview.tsx"
       - "src/services/commerce/odooFulfillmentPlan.ts"
       - "src/components/shop/OdooFulfillmentPreview.tsx"
       - "src/services/commerce/odooOrderReadiness.ts"
@@ -46,6 +49,8 @@ jobs:
         run: node scripts/test-odoo-order-readiness.cjs
       - name: Test fulfillment preview and no fake tracking
         run: node scripts/test-odoo-fulfillment.cjs
+      - name: Test authenticated tracking and carrier-source validation
+        run: node scripts/test-odoo-tracking.cjs
 
   production-build:
     name: Production build smoke test (Next.js)
