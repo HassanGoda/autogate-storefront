@@ -30,12 +30,12 @@ export function readOdooCheckoutDraft(): OdooCheckoutDraft {
         if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...blankOdooCheckout };
         const x = parsed as Record<string, unknown>;
         const value: OdooCheckoutDraft = { ...blankOdooCheckout };
-        const fields: (keyof OdooCheckoutDraft)[] = [
+        const fields: Array<'recipient' | 'mobile' | 'city' | 'district' | 'street' | 'building' | 'postalCode' | 'additionalNumber' | 'unit' | 'instructions'> = [
             'recipient', 'mobile', 'city', 'district', 'street', 'building',
             'postalCode', 'additionalNumber', 'unit', 'instructions',
         ];
         for (const field of fields) {
-            if (typeof x[field] === 'string') (value[field] as string) = String(x[field]).slice(0, 200);
+            if (typeof x[field] === 'string') value[field] = String(x[field]).slice(0, 400);
         }
         if (x.delivery === 'standard' || x.delivery === 'express' || x.delivery === 'pickup') value.delivery = x.delivery;
         value.reviewed = x.reviewed === true;
