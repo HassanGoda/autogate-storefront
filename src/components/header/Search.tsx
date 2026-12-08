@@ -94,8 +94,13 @@ export function Search() {
         event.preventDefault();
         const term = (query).trim();
         if (term) {
-            const filters = currentVehicle && !currentVehicle.fitmentUnverified
-                ? { filter_vehicle: currentVehicle.id.toString() }
+            const filters = currentVehicle
+                ? {
+                    vehicle_make: currentVehicle.make,
+                    vehicle_model: currentVehicle.model,
+                    vehicle_year: String(currentVehicle.year),
+                    vehicle_engine: currentVehicle.engine,
+                }
                 : {};
             router.push({ pathname: '/catalog/products', query: { filter_query: term, ...filters } }).then();
         }
