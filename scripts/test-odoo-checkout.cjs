@@ -39,6 +39,14 @@ for (const carrier of ['spl', 'smsa', 'aramex']) {
 assert.strictEqual(validate({ ...good, delivery: 'standard' }).includes('delivery'), true, 'Deprecated delivery type rejected');
 assert.strictEqual(validate({ ...good, delivery: 'express' }).includes('delivery'), true, 'External express rejected');
 console.log('PASS AutoGate own delivery, branch pickup and three Saudi carriers accepted');
+assert.strictEqual(validate({ ...good, delivery: 'pickup', pickupCity: 'Buraydah' }).length, 0, 'Buraydah preference accepted');
+assert.strictEqual(validate({ ...good, delivery: 'pickup', pickupCity: 'Riyadh' }).length, 0, 'Riyadh preference accepted');
+assert.strictEqual(validate({ ...good, delivery: 'pickup', pickupCity: 'Dammam' }).length, 0, 'Dammam preference accepted');
+assert.strictEqual(validate({ ...good, delivery: 'pickup', pickupCity: 'Jeddah' }).length, 0, 'Jeddah preference accepted');
+assert.strictEqual(validate({ ...good, delivery: 'pickup', pickupCity: '' }).length, 0, 'No fixed branch preference is valid');
+assert.strictEqual(validate({ ...good, delivery: 'pickup', pickupCity: 'Unknown' }).includes('pickupCity'), true, 'Unknown branch cannot be selected');
+console.log('PASS optional branch city preference restricted to four known cities');
+
 
 
 const basket1 = [{ id: 24318, quantity: 1, unit_price: 50 }];
@@ -48,11 +56,12 @@ assert.notStrictEqual(stamp1, draft.odooBasketFingerprint(basket2));
 assert.strictEqual(stamp1, draft.odooBasketFingerprint([...basket1]));
 console.log('PASS review fingerprint invalidates after cart quantity change');
 
-const saved = { ...good, reviewed: true, fingerprint: stamp1 };
+const saved = { ...good, pickupCity: 'Buraydah', delivery: 'pickup', reviewed: true, fingerprint: stamp1 };
 assert.strictEqual(draft.saveOdooCheckoutDraft(saved), true);
 const actual = draft.readOdooCheckoutDraft();
 assert.strictEqual(actual.recipient, 'Test Buyer');
-assert.strictEqual(actual.delivery, 'autogate_delivery');
+assert.strictEqual(actual.delivery, 'pickup');
+assert.strictEqual(actual.pickupCity, 'Buraydah');
 assert.strictEqual(actual.fingerprint, stamp1);
 assert.strictEqual(actual.reviewed, true);
 console.log('PASS session-only reviewed draft saves and reloads');
